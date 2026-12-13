@@ -1,4 +1,4 @@
-"""run_ibm_stab.py - frozen protocol ibm_stab_protocol.md: ALL tracker on unseen IBM ibm_berlin stability runs.
+"""run_ibm_stab.py: frozen protocol ibm_stab_protocol.md: ALL tracker on unseen IBM ibm_berlin stability runs.
 usage: python code/ibm_stability/run_ibm_stab.py --run T20 --stage calib|track|decode|analyze --procs 12
 (data: docs/DATA.md; outputs go to <LT_OUT>/ibmstab/<run>/)
 Stages calib/track read detection events only; decode/analyze read the logical outcomes."""

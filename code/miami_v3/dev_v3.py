@@ -1,4 +1,4 @@
-"""dev_v3.py - synthetic development harness for tracker v3 (rules: v3_dev_protocol.md).
+"""dev_v3.py: synthetic development harness for tracker v3 (rules: v3_dev_protocol.md).
 Usage: python3 dev_v3.py SCENARIO SEED   (SCENARIO in N1 L1 H1 N2 L2 N3 H3) -> one JSON line per guard on stdout."""
 import sys, os, json, time, pickle, numpy as np, multiprocessing as mp
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))

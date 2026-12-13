@@ -148,7 +148,7 @@ Rows on all 1e5 shots:
 | HMM tracker (lag 0) + soft rule | 100000 | 9967 | 0.0997 [0.0978, 0.1015] | 0.45 [0.43, 0.46] | to |
 | CNN tracker (lag 2) + soft rule | 100000 | 7038 | 0.0704 [0.0688, 0.0720] | 0.66 [0.65, 0.67] | to |
 
-## 3. Belief matching (referee point 3.3: 'correlated/belief matching on the same data')
+## 3. Belief matching on the same data
 
 Implementation: `beliefmatching` 0.2.0 (Higgott et al. 2023) with `ldpc` 2.4.1, product-sum BP, **10 iterations** (the Higgott default is 20; on a 1000-shot probe 10 and 20 iterations gave identical logical error, and 10 halves the run time, 37 vs 72 ms per shot at d = 5). BP runs on the full hyperedge DEM of the leakage-free circuit; when BP does not converge the BP marginals re-weight the matching graph and MWPM finishes the shot. `BM + CNN priors`: before BP, the prior of every hyperedge that leakage can flip is raised per shot with the same rule as decoder D, p_h' = p_h XOR c·π (c = ρ for the time-like hyperedges of the stabilisers adjacent to a leaked qubit, 2/3 for the X and Z return hyperedges, ρ for the final data hyperedge; π < 0.02 ignored), using `BpDecoder.update_channel_probs`. Every one of the simulator's leakage mechanisms maps onto an existing hyperedge column (0 missing at d = 3, 5, 7), so no new hyperedges were needed.
 

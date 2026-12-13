@@ -1,4 +1,4 @@
-"""dev_v3b.py - like dev_v3.py but caches calibration fits and per-shot per-qubit gains, and evaluates G0, G2, G2b.
+"""dev_v3b.py: like dev_v3.py but caches calibration fits and per-shot per-qubit gains, and evaluates G0, G2, G2b.
 Usage: python3 dev_v3b.py SCENARIO SEED"""
 import sys, os, json, time, numpy as np
 import dev_v3 as D

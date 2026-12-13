@@ -1,4 +1,4 @@
-"""gen_leaky.py - the LeakyCircuit interface (data qubits, adjacency, marker-based edge lookup, leakage
+"""gen_leaky.py: the LeakyCircuit interface (data qubits, adjacency, marker-based edge lookup, leakage
 injection, FlagMatcher compatibility) for ANY Stim circuit that measures its ancillas with M (+ separate R) each
 round and reads the data qubits in a final M layer (e.g. the IBM ibm_berlin stability circuit of Lange et al.).
 

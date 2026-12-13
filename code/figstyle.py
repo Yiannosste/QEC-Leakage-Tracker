@@ -1,4 +1,4 @@
-"""figstyle.py - the matplotlib settings used by the figure scripts (fig_detect2.py, fig_ibmstab.py).
+"""figstyle.py: the matplotlib settings used by the figure scripts (fig_detect2.py, fig_ibmstab.py).
 Mechanics only: a three-step font-size ladder, outward ticks, open frame, frameless legends, 300 dpi."""
 META_GREY = "#888888"   # colour of reference lines (zero lines) in all figures
 

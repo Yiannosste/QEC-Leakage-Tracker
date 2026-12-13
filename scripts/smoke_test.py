@@ -1,4 +1,4 @@
-"""smoke_test.py - a one-minute end-to-end check of the leakage tracker (SYNTHETIC data only).
+"""smoke_test.py: a quick end-to-end check (about 15 s) of the leakage tracker (SYNTHETIC data only).
 
 Steps: simulate a d = 3 rotated surface-code memory with injected data-qubit leakage (Stim + leakage_sim),
 calibrate the ALL tracker label-free on separate calibration shots (Baum-Welch), compute per-shot leakage

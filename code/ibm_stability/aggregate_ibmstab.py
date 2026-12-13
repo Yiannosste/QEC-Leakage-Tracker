@@ -1,4 +1,4 @@
-"""Apply the frozen rules of ibm_stab_protocol.md to c3/ibmstab/*/results.json."""
+"""Apply the frozen rules of ibm_stab_protocol.md to <LT_OUT>/ibmstab/*/results.json."""
 import json, os, sys
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import paths

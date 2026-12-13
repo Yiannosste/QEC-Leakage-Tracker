@@ -21,5 +21,5 @@ done
 python code/ibm_stability/aggregate_ibmstab.py        # pooled McNemar counts, pre-registered rules -> results/data/ibmstab_aggregate.json
 python code/ibm_stability/ibmstab_figdata.py          # per-run relative changes with bootstrap CIs -> results/data/ibmstab_figdata.json
 python code/ibm_stability/fig_ibmstab.py              # figures/ibmstab_figure.png
-# optional, facts.md F9: null check of the label-free evidence (about 2 to 6 min per run)
+# optional, facts.md F5: null check of the label-free evidence (about 2 to 6 min per run)
 # for RUN in T5 T10 T20 T50 T100 T20_alpha0.6 T100_alpha0.6 T100_alpha1.0; do python code/ibm_stability/null_evidence.py --run $RUN --seed 1 --procs "$PROCS"; done

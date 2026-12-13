@@ -1,4 +1,4 @@
-"""xa_tracker_r.py - variant R of the ALL tracker for circuits WITHOUT ancilla reset.
+"""xa_tracker_r.py: variant R of the ALL tracker for circuits WITHOUT ancilla reset.
 
 In such circuits a readout error of check j at round t-2 fires the detectors of j at rounds t-2 and t. The base tracker
 keeps this mechanism in the round-t background with its prior probability p, i.e. it treats the two detection events

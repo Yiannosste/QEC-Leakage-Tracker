@@ -1,17 +1,26 @@
 # QEC-Leakage-Tracker
 
-This is the code and the full record of my project C3: a leakage tracker for surface-code decoding that
-needs no labels. A small hidden Markov model per data qubit reads only the syndrome (the detection events)
-and estimates, for every shot and every round, the probability that the qubit is leaked, or in any other
-long-lived state that scrambles the checks around it. These probabilities become per-shot soft edge weights
-for minimum-weight perfect matching (PyMatching). The model's parameters are fitted on the device's own
-syndromes with Baum-Welch. The repository has the simulator, the tracker, every protocol I froze before
-looking at test data, every result (positive and null), the data behind the tables, and scripts that
-reproduce each result section.
+Code and full record of my project C3: a leakage tracker for surface-code decoding that needs no labels.
 
-All numbers in this file are copied from `results/facts.md`. That file is the only source of numbers for the course report and this README.
+**The problem.** A superconducting qubit can leave its two computational levels and get stuck in a higher
+one. This is leakage. While a data qubit is leaked, it flips each check next to it with probability 1/2,
+round after round, until it returns. The standard decoder, minimum-weight perfect matching (MWPM), does not
+expect this, so it makes more logical errors.
 
-The project quotes files from this repository by name: `results/facts.md` (every number), `protocols/` (the frozen protocols), the result reports in `results/`, `results/ibmstab/mwpm_vs_lange.md` and `docs/captions.md` (definitions of the figure variants). The paper source itself is not kept here, so it does not have to be updated with the code.
+**The idea.** A small hidden Markov model per data qubit reads only the syndrome (the detection events). For
+every shot and every round it estimates the probability that the qubit is leaked, or in any other
+long-lived state that scrambles the checks around it. These probabilities become per-shot soft edge
+weights for MWPM (PyMatching). The model fits its own parameters on the device's syndromes with
+Baum-Welch, so it needs no labels and no extra hardware signal.
+
+The repository has the simulator, the tracker, every protocol I froze before looking at test data, every
+result (positive and null), the data behind the tables, and scripts that reproduce each result section.
+
+All numbers below come from `results/facts.md`, the one source of numbers for this README, the paper and
+the course report. The paper cites these files by name: `results/facts.md`, `protocols/`, the result
+reports in `results/`, `results/ibmstab/mwpm_vs_lange.md` and `docs/captions.md`. The paper source is
+kept outside the repository, so the code does not change every time the text does.
+
 ## Main result and what it does not show
 
 The main result is a pre-registered test on 17 unseen IBM `ibm_berlin` stability runs (facts.md F5,
@@ -19,6 +28,8 @@ report `results/ibmstab_results.md`, protocol `protocols/ibm_stab_protocol.md`).
 al., arXiv:2610.03869, Zenodo 23335425, folder `stability_d3`: a d = 3 X-type stability experiment with
 7 data qubits and 8 measure qubits, T = 5, 10, 20, 50, 100 rounds with 100 000 shots each, plus a
 pre-readout rotation α ∈ {0.15, 0.3, 0.45, 0.6, 0.8, 1.0} rad at T = 20 and T = 100 with 50 000 shots each.
+A stability experiment checks how well the code keeps a product of stabilisers fixed over T rounds, so
+errors that last many rounds hurt it most.
 
 I froze the protocol before reading any logical outcome of these runs. The tracker itself was frozen
 earlier, in the simulation study detect2, and I did not change it. Before the test I gave the primary
@@ -64,10 +75,10 @@ I then built a guarded version, v3, on synthetic data only, with the selection r
 rule written down first. The confirmation on new seeds failed rule 1: reset leak-free d = 3 memory,
 88 / 121, p = 0.027, that is +3.4 % failures. So by my own rule v3 was not run on the ibm_miami data.
 
-My reading, scoped to what was tested: in the one synthetic stability circuit with two long-lived hot qubits
-the logical failures come mostly from those states, so the tracker has much to gain and little to lose; on
-ibm_berlin it removes at most 20 % of failures. In the memory scenarios the oracle gain is small (4 to 26 %)
-and a few false alarms cancel it.
+My reading, for the cases I tested. In the one synthetic stability circuit with two long-lived hot qubits,
+the logical failures come mostly from those states, so the tracker has much to gain and little to lose. On
+ibm_berlin it removes at most 20 % of failures. In the memory scenarios the oracle gain is small (4 to 26 %),
+so a few false alarms cancel it.
 
 ## Install
 
@@ -91,10 +102,8 @@ where to put it under `data/` (or under `$LT_DATA`). Simulations need no downloa
 ## How this was made
 
 The analysis code, the experiments and the drafts of every document in this repository (and of the paper)
-were produced with the help of an AI assistant (LLM) under my direction. I set the questions, the protocols
+were produced with the help of an AI assistant under my direction. I set the questions, the protocols
 and the rules, read the outputs, and checked the numbers that are quoted. I am responsible for the content.
-The files in `docs/working_notes/` are working notes from that process, kept for the record;
-`results/facts.md` supersedes them wherever they differ.
 
 ## Reproduce
 
@@ -104,7 +113,7 @@ The files in `docs/working_notes/` are working notes from that process, kept for
 | F3 | detect2 study, new tracker ALL, one cell | `scripts/reproduce_sim_detect2.sh CELL [PROCS]`, CELL ∈ 0..5 (primary cells 1 2 4 5); then `python code/detect2/aggregate_detect2.py` | `det2/<cell>/results.json`, `results/data/det2_aggregate.json` |
 | F3, pipeline check only | same cell with 2 000 test and 1 000 calibration shots, no CNN | `scripts/reproduce_sim_detect2.sh 1 12 --quick` | `det2/p0.002_hom_quick/`; too noisy to compare with F3 |
 | F4 | ibm_berlin memory null (old per-detector tracker) | `python code/ibm_memory/run_ibm.py memory_d5_q85/T50 100000 full 0.25 --controls --procs 12`, then `python code/ibm_memory/stats_ibm.py` | `results/ibm_results.md`, `results/data/ibm_stats.json` |
-| F4 | Google 2023 and Willow nulls | the scripts of these two analyses are not in this repository; the reports are `results/real_data_report.md`, `results/willow_scope_report.md`, `docs/working_notes/failure_analysis.md` | |
+| F4 | Google 2023 and Willow nulls | the scripts of these two analyses are not in this repository; the reports are `results/real_data_report.md` and `results/willow_scope_report.md` | |
 | F5 | ibm_berlin stability, 17 runs | `scripts/reproduce_ibm_stability.sh [PROCS]` | `ibmstab/<run>/results.json`, `results/data/ibmstab_aggregate.json`, `figures/ibmstab_figure.png` |
 | F5 | null check of the label-free evidence (leak-free shots from the shipped model, same calibration) | `python code/ibm_stability/null_evidence.py --run T20 --seed 1 --procs 12` (needs `ibmstab/<run>/calib.json` from the F5 run) | `ibmstab/<run>/null_evidence_seed1.json`; summary `results/ibmstab/null_evidence_summary.md` |
 | F5 | baseline check: our plain MWPM against the MWPM numbers shipped by Lange et al., and the origin of the detection-fraction overshoot of the shipped p_ij model | see `results/ibmstab/mwpm_vs_lange.md` (numbers from `ibmstab/<run>/results.json` and the authors' `results/ibm_stability_d3.json`) | `results/ibmstab/mwpm_vs_lange.md` |
@@ -113,14 +122,14 @@ The files in `docs/working_notes/` are working notes from that process, kept for
 | F6 | leak-free control, ibm_berlin-type stability circuit | `python code/miami_v3/zero_leak_reset.py stability 6e-3 20000 50` | stdout (JSON) |
 | F6 | synthetic ibm_miami no-reset scenarios | `SCALE=1.7 python code/miami_v3/synth_miami.py fig10 5 20000 0 8` (needs the ibm_miami download) | stdout (JSON) |
 | F6 | v3 development and confirmation | `python code/miami_v3/dev_v3.py N1 7000`, `python code/miami_v3/dev_v3b.py ...`, `python code/miami_v3/confirm_v3.py N1 8000`; scenarios N1 L1 H1 N2 L2 N3 H3 | `results/data/dev_v3*.jsonl`, `results/data/confirm_v3_results.jsonl` |
-| smoke | one-minute end-to-end check | `scripts/smoke_test.sh` | stdout |
+| smoke | end-to-end check, about 15 s | `scripts/smoke_test.sh` | stdout |
 
 | figure | made by | input |
 |---|---|---|
 | `figures/detect2_figure.png` | `python code/detect2/fig_detect2.py` | `results/data/det2_aggregate.json` |
 | `figures/ibmstab_figure.png` | `python code/ibm_stability/ibmstab_figdata.py && python code/ibm_stability/fig_ibmstab.py` | `ibmstab/*/`, `results/data/ibmstab_figdata.json` |
 | `g1_figure.png`, `fig1_model_and_grid.png`, `fig3_soft_vs_hard.png`, `oracle_map_figure.png`, `baselines_figure.png` | plotting scripts not in this repository | `results/data/g1_results.csv`, `g3_results.csv`, `final_cells.csv`, `control_baselines.csv`, `baselines_results.csv` (static baselines of the d = 5 centre cell; report `results/baselines_report.md`) |
-| `fig4_latency_streaming.png`, `latency_figure.png` | not in this repository | latency numbers in `docs/working_notes/c3_paper_readiness_report.md` |
+| `fig4_latency_streaming.png`, `latency_figure.png` | not in this repository | latency numbers in `results/facts.md` F2 |
 | `fig2_scope.png`, `fig5_real_data.png`, `real_data_figure.png`, `willow_detection_fraction.png` | not in this repository | `results/real_data_report.md`, `results/willow_scope_report.md` |
 | `ibm_results_figure.png` | not in this repository | `results/data/ibm_stats.json`, `ibm_ratio_table.json` |
 

@@ -1,4 +1,4 @@
-"""xa_tracker.py - per-data-qubit leakage tracker with explicit explaining-away of measurement errors.
+"""xa_tracker.py: per-data-qubit leakage tracker with explicit explaining-away of measurement errors.
 
 Ideas combined (switches):
   idea 1  basis='both'  : all neighbouring checks, X- and Z-type, in one joint emission ('z' = Z-type checks only)

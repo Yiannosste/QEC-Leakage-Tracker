@@ -1,4 +1,4 @@
-"""gen_leaky2.py - LeakyCircuit interface for circuits WITHOUT ancilla reset (e.g. IBM ibm_miami, Drouet et al.,
+"""gen_leaky2.py: LeakyCircuit interface for circuits WITHOUT ancilla reset (e.g. IBM ibm_miami, Drouet et al.,
 arXiv:2607.12118): one M instruction per qubit, noiseless reference measurements at the start, a single data reset,
 detectors d_t = m_t XOR m_(t-2), and a separate final data-readout moment.
 

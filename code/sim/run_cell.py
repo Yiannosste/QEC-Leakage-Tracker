@@ -1,4 +1,4 @@
-"""run_cell.py - one pre-registered grid cell: simulate, track (HMM + CNN), decode (A, B, D-HMM, D-CNN, E), report.
+"""run_cell.py: one pre-registered grid cell: simulate, track (HMM + CNN), decode (A, B, D-HMM, D-CNN, E), report.
 Memory-bounded (chunked tracking/decoding) and restart-safe (each decoder's per-shot outcomes are checkpointed to
 results/<name>_<decoder>.npy and skipped on re-run; CNN models are saved to models/ and reloaded).
 

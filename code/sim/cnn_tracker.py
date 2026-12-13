@@ -1,4 +1,4 @@
-"""cnn_tracker.py - learned leakage tracker: a small causal 3D convolutional network on the detector lattice.
+"""cnn_tracker.py: learned leakage tracker: a small causal 3D convolutional network on the detector lattice.
 
 Input  : detector volume (shots, 3, R+1, d+1, d+1): channel 0 = detection event, channels 1-2 = static masks of
          Z-type / X-type stabiliser sites.  For fixed lag ell the time axis is shifted so that the output for round t

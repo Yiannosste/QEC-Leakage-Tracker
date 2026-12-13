@@ -1,4 +1,4 @@
-"""paths.py - the one place where the scripts learn where things are.
+"""paths.py: the one place where the scripts learn where things are.
 
 Importing this module (a) puts every code/ sub-folder on sys.path, so `from leakage_sim import ...`,
 `from xa_tracker import ...`, `from gen_leaky import ...` work from any working directory, and (b) defines the

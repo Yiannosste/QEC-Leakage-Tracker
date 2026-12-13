@@ -1,4 +1,4 @@
-"""run_detect2.py - one cell of the detect2 study (see detect2_protocol.md). Stages are restart-safe (outputs cached).
+"""run_detect2.py: one cell of the detect2 study (see detect2_protocol.md). Stages are restart-safe (outputs cached).
 usage: python code/detect2/run_detect2.py --cell i | --dev  --stage sim|track|cnn|decode|analyze [--procs 10] [--quick]
 --quick is NOT part of the frozen protocol: 2 000 test shots, 1 000 calibration shots, CNN stage skipped, outputs in
 det2/<cell>_quick/. It only checks that the pipeline runs end to end; its numbers are too noisy to compare with F3.

@@ -1,4 +1,4 @@
-"""leakage_sim.py - multi-round data-qubit leakage on top of Stim's rotated surface code (SYNTHETIC).
+"""leakage_sim.py: multi-round data-qubit leakage on top of Stim's rotated surface code (SYNTHETIC).
 
 Model (per shot, hidden Markov state per data qubit q and round r):
   L[q, r] in {0, 1}.  Healthy -> leaked with probability p_L per round; leaked -> healthy with probability
@@ -13,7 +13,7 @@ Model (per shot, hidden Markov state per data qubit q and round r):
 The hidden-state effects are Pauli injections (X/Z on a data qubit at a round start, X on a measure qubit
 before its measurement, X on a data qubit before the final measurement).  For a stabiliser circuit every such
 injection flips a fixed set of detectors/observables (found once from single-marker detector error models), so
-the leaky sample = Stim's noisy detector sample XOR the injected patterns - exact and fast.  The oracle flag is
+the leaky sample = Stim's noisy detector sample XOR the injected patterns, which is exact and fast.  The oracle flag is
 the hidden state itself.
 
 Decoder side: leakage_edges() returns, for every (q, r), the detector-error-model edges that the leakage

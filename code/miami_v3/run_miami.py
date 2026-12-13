@@ -1,4 +1,5 @@
-"""run_miami.py - replication of the frozen ALL tracker on IBM ibm_miami (Zenodo 21336494), protocol miami_protocol.md.
+"""run_miami.py: replication of the frozen ALL tracker on IBM ibm_miami (Zenodo 21336494).
+Written for a planned replication; never run on real ibm_miami outcomes (see results/miami_precheck.md, results/v3_confirmation.md).
 usage: python code/miami_v3/run_miami.py --group fig10:5,Z --stage calib|track|decode|analyze --procs 12
 A group = all depths of one (figure, case-without-depth). Calibration (label-free Baum-Welch, frozen settings) pools
 the calibration shots of all depths of the group; per-qubit p_L and global p_ret are shared across depths.

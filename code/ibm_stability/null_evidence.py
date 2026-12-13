@@ -1,4 +1,4 @@
-"""C7 check: null distribution of the label-free evidence. For one ibm_berlin stability run, sample leak-free shots from the
+"""Null check: null distribution of the label-free evidence. For one ibm_berlin stability run, sample leak-free shots from the
 SHIPPED p_ij DEM, run the frozen calibration (12 Baum-Welch iterations, same settings as run_ibm_stab.py) and report
 ll_fit - ll_null per shot, next to the real-data value from ibmstab/<run>/calib.json.
 Usage: python3 code/ibm_stability/null_evidence.py --run T20 --seed 1 --procs 12

@@ -1,4 +1,4 @@
-"""hmm_tracker.py - per-data-qubit hidden Markov tracker of leakage from detection events only.
+"""hmm_tracker.py: per-data-qubit hidden Markov tracker of leakage from detection events only.
 
 Hidden state per qubit q and round r: s_r = (L_{r-1}, L_r) in {00, 01, 10, 11} (4 states), so that emissions that
 depend on two consecutive leakage states (a randomised measurement at round r flips detectors at r and r+1) are exact.
