@@ -27,7 +27,7 @@ def fit_stack(L, y):
     opt = torch.optim.LBFGS([w, b], max_iter=200)
     def closure():
         opt.zero_grad(); l = torch.nn.functional.binary_cross_entropy_with_logits(X @ w + b, t); l.backward(); return l
-    opt.step(closure); return w.detach().numpy(), float(b)
+    opt.step(closure); return w.detach().numpy(), float(b.detach())
 
 
 rows, fails = [], {}
@@ -36,6 +36,7 @@ for run in a.runs:
     F = {"mwpm": pymatching.Matching.from_detector_error_model(dem).decode_batch(dets[te])[:, 0].astype(bool) != obs[te]}
     logit = {n: np.load(f"{OUT}/{run}/{n}_logit.npy") for n in ([] if a.no_gnn else ["gnn"]) + a.decoders}
     for n, l in logit.items(): F[n] = (l[te] > 0) != obs[te]
+    for n in {m for c in a.stack for m in c} - set(logit): logit[n] = np.load(f"{OUT}/{run}/{n}_logit.npy")
     for combo in a.stack:
         Lv = np.stack([logit[n][va] for n in combo], 1); w, b = fit_stack(Lv, obs[va])
         Lt = np.clip(np.stack([logit[n][te] for n in combo], 1), -30, 30)

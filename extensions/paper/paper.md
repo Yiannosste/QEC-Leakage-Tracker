@@ -1,10 +1,16 @@
 # Stability decoding is a vote: a reliability-weighted recurrent decoder for hardware with bursts and drift
 
-**Draft.** Numbers marked [test] come from `results/test_main.json`. Everything else is on the validation split and says so.
+**Draft.** Test numbers come from `results/test_main.json` and `results/sim_test.json`. Every validation number is marked as such.
 
 ## Abstract
 
-[written last, see the end of the file]
+A stability experiment asks a decoder one question: is the measured product of all checks of one type right? I show that this is the decoding of a repetition code in time. The T rounds give T noisy readings of one bit, and the decoder has to vote. On the IBM device `ibm_berlin` the readings are far from independent: their error rate drifts from 16 % to 33 % within a shot and errors come in bursts. The right receiver for such a channel is a vote in which every round is weighted by its estimated reliability.
+
+I build two small recurrent networks on this idea. The vote network casts one vote per round. StreamNet keeps one stream per check, lets the checks exchange information by attention, and combines per-check votes with the parity rule of LDPC decoding. Both are trained in one stage on hardware shots only.
+
+On the 17 published runs (d = 3, T = 5 to 100, with and without rotated readout) I compare against the released GNN-RNN decoder of Lange et al. on the same held-out test shots. The average of my two networks has a lower failure rate in all 17 settings, and the 95 % interval excludes zero in 15 of them. Over 110 007 test shots it makes 7 309 errors, against 8 722 for the GNN-RNN (16 % fewer) and 9 252 for matching (21 % fewer). It has 363 000 parameters, 4.4 times fewer than the GNN-RNN.
+
+I also report the limits. In a simulation with known leakage, matching with the true leakage record stays ahead of my network. On memory experiments the same recipe is ahead only for short runs.
 
 ## 1. Introduction
 
@@ -18,9 +24,9 @@ The answer has three parts.
 
 1. **The task is a vote.** The detection events give T noisy readings of one bit. Decoding a stability experiment is decoding a repetition code of length T (Section 3). This is exact.
 2. **The channel has memory.** On the chip, the error rate of a reading drifts from 16 % to 33 % within one shot and errors come in bursts (Section 4). Communication theory calls this a Gilbert-Elliott channel. Its optimal receiver is a vote in which each round is weighted by its estimated reliability.
-3. **A small network that casts one vote per round beats the GNN-RNN.** It has 5 times fewer parameters, trains in one stage on hardware data only, and never sees a simulated shot (Sections 5 and 6).
+3. **Two small networks built on the vote beat the GNN-RNN.** Their average has a lower failure rate on all 17 runs of the test split, with 16 % fewer errors in total. Together they have 363 000 parameters, 4.4 times fewer than the GNN-RNN. They train in one stage on hardware data only and never see a simulated shot (Sections 5 and 6).
 
-I also report what does not work: a hidden Markov receiver with 150 parameters matches the GNN-RNN at native noise but breaks when the readout is rotated, and Section 5.3 explains why.
+I also report what does not work. A hidden Markov receiver with 150 parameters comes close to the GNN-RNN at native noise but breaks when the readout is rotated, and Section 5.3 explains why. In simulation, matching that knows the true leakage record beats my network (Section 7). On memory experiments the recipe wins only for short runs (Section 8).
 
 ## 2. Data and baselines
 
@@ -101,7 +107,7 @@ The first reading error e_0 is the XOR of six bits: the first-round error of eac
 
 **B. Product of votes.** Estimate the first-round error of each check from that check's own sequence, then combine the six estimates. One check is much cleaner than the product. The price: data errors change the true value of a single check over time, so only the rounds before the first nearby data error help.
 
-A is right when bursts and data errors dominate. B is right when single-check measurement errors dominate, which is the rotated readout. Matching behaves like B. This explains the pattern in the baselines: the HMM vote, a pure A estimator, matches the GNN-RNN at α = 0 and is twice as bad as matching at α = 0.8.
+A is right when bursts and data errors dominate. B is right when single-check measurement errors dominate, which is the rotated readout. Matching behaves like B. This explains the pattern in the baselines: the HMM vote, a pure A estimator, comes close to the GNN-RNN at α = 0 and is 1.6 to 1.9 times worse than matching at α = 0.8.
 
 If check c reports log-odds L_c for its own bit, the log-odds of the XOR of the six bits are given by
 
@@ -127,3 +133,149 @@ With hidden size 48 the network has 62 593 parameters, 25 times fewer than the G
 ### 5.5 Training
 
 AdamW with a one-cycle learning rate (peak 2 × 10⁻³), gradient clipping at 1, batches of 512 shots (vote network) or 256 and 128 shots (StreamNet, short and long runs). Each step draws one of the 17 runs at random. One model serves all 17 runs. The checkpoint with the lowest geometric-mean failure rate on the validation split is kept. Training takes two to three hours on four CPU cores, without a GPU.
+
+## 6. Results on hardware
+
+### 6.1 Main result
+
+The table gives the failure rate on the test split. The ensemble is the weighted sum of the logits of the vote network and StreamNet. It has two weights and one offset per run, fitted on the validation split. I chose the ensemble as the main decoder on the validation split, before the test split was scored.
+
+| run | shots | MWPM | GNN-RNN | vote network | StreamNet | ensemble | ensemble against GNN-RNN |
+|---|---|---|---|---|---|---|---|
+| T = 5 | 10002 | 0.1124 | 0.0904 | 0.0845 | 0.0873 | 0.0841 | -7.0 % [-11.1, -2.3] |
+| T = 10 | 10002 | 0.0694 | 0.0671 | 0.0583 | 0.0599 | 0.0575 | -14.3 % [-19.7, -8.6] |
+| T = 20 | 10001 | 0.0547 | 0.0499 | 0.0426 | 0.0446 | 0.0428 | -14.2 % [-20.7, -7.2] |
+| T = 50 | 10000 | 0.0389 | 0.0304 | 0.0242 | 0.0268 | 0.0241 | -20.7 % [-29.0, -11.3] |
+| T = 100 | 10000 | 0.0204 | 0.0133 | 0.0105 | 0.0117 | 0.0101 | -24.1 % [-37.3, -8.8] |
+| T = 20, α = 0.15 | 5002 | 0.0654 | 0.0558 | 0.0482 | 0.0506 | 0.0488 | -12.5 % [-21.4, -2.8] |
+| T = 20, α = 0.3 | 5000 | 0.0738 | 0.0580 | 0.0532 | 0.0554 | 0.0524 | -9.7 % [-17.7, -0.4] |
+| T = 20, α = 0.45 | 5000 | 0.0786 | 0.0670 | 0.0602 | 0.0632 | 0.0570 | -14.9 % [-22.5, -7.1] |
+| T = 20, α = 0.6 | 5000 | 0.1070 | 0.0936 | 0.0982 | 0.0954 | 0.0924 | -1.3 % [-8.0, +6.4] |
+| T = 20, α = 0.8 | 5000 | 0.1856 | 0.1882 | 0.1864 | 0.1656 | 0.1652 | -12.2 % [-16.8, -7.4] |
+| T = 20, α = 1.0 | 5000 | 0.3234 | 0.3688 | 0.3472 | 0.3158 | 0.3124 | -15.3 % [-18.8, -11.6] |
+| T = 100, α = 0.15 | 5000 | 0.0240 | 0.0156 | 0.0132 | 0.0152 | 0.0140 | -10.3 % [-27.9, +11.0] |
+| T = 100, α = 0.3 | 5000 | 0.0294 | 0.0192 | 0.0132 | 0.0144 | 0.0118 | -38.5 % [-52.2, -23.4] |
+| T = 100, α = 0.45 | 5000 | 0.0372 | 0.0240 | 0.0196 | 0.0188 | 0.0184 | -23.3 % [-35.6, -9.4] |
+| T = 100, α = 0.6 | 5000 | 0.0478 | 0.0324 | 0.0288 | 0.0272 | 0.0252 | -22.2 % [-33.3, -9.5] |
+| T = 100, α = 0.8 | 5000 | 0.0814 | 0.0764 | 0.0678 | 0.0624 | 0.0574 | -24.9 % [-32.5, -17.2] |
+| T = 100, α = 1.0 | 5000 | 0.2052 | 0.2432 | 0.2188 | 0.1698 | 0.1696 | -30.3 % [-34.5, -26.0] |
+| failures | 110007 | 9252 | 8722 | 7975 | 7572 | 7309 | |
+
+The last column is the relative change of the failure rate against the GNN-RNN on the same shots, with a paired bootstrap 95 % interval.
+
+![Failure rate on the test split](fig_main.png)
+
+![Change against the GNN-RNN](fig_gain.png)
+
+What the numbers say:
+
+- **All 17 settings.** The ensemble has a lower failure rate than the GNN-RNN and than MWPM in every run. Against the GNN-RNN the interval excludes zero in 15 of 17 runs. The two exceptions are T = 20 with α = 0.6 (−1.3 %) and T = 100 with α = 0.15 (−10.3 %, wide interval).
+- **Total.** Over 110 007 test shots the ensemble makes 7 309 errors. The GNN-RNN makes 8 722 (16.2 % more are avoided) and MWPM makes 9 252 (21.0 %).
+- **Paired test.** On the shots where the ensemble and the GNN-RNN disagree, the ensemble is right 3 675 times and the GNN-RNN 2 262 times (exact McNemar p = 10⁻⁷⁵).
+- **The gain grows with T.** At native readout it goes from 7 % at T = 5 to 24 % at T = 100. Longer shots give the vote more rounds to weight.
+- **Strong rotation.** At α = 1.0 the GNN-RNN loses to MWPM at both T (T = 100: 0.243 against 0.205). The ensemble does not (0.170).
+
+### 6.2 The two networks do different jobs
+
+The vote network is the better single model at native readout and small α. StreamNet is the better one under strong rotation, where it cuts the failure rate of the vote network by up to 22 % (T = 100, α = 1.0: 0.170 against 0.219). This is the pattern of Section 5.3. The vote network is close to estimator A. StreamNet can also use estimator B, which is what the rotated readout needs.
+
+Each network alone already makes fewer errors than the GNN-RNN in total: 7 975 for the vote network and 7 572 for StreamNet. Alone, neither is ahead in every run. The vote network is behind at T = 20 with α = 0.6 (+4.9 %), StreamNet at the same run (+1.9 %).
+
+Adding MWPM as a third member changes nothing (7 306 errors).
+
+The HMM vote makes 11 420 errors. It stays within about 5 % of the GNN-RNN at native readout (T = 20: 0.0473 against 0.0499) and fails under rotation (T = 100, α = 1.0: 0.374).
+
+### 6.3 Ablations
+
+These runs use a cheaper protocol: the seven T = 20 runs only, 12 epochs, validation split. They are not comparable with the table above.
+
+| model | α = 0 | 0.15 | 0.3 | 0.45 | 0.6 | 0.8 | 1.0 |
+|---|---|---|---|---|---|---|---|
+| MWPM | 0.0594 | 0.0632 | 0.0716 | 0.0732 | 0.1112 | 0.1810 | 0.3428 |
+| GNN-RNN | 0.0491 | 0.0572 | 0.0616 | 0.0696 | 0.0970 | 0.1962 | 0.3634 |
+| vote network | 0.0469 | 0.0556 | 0.0622 | 0.0742 | 0.1090 | 0.2068 | 0.3778 |
+| vote network with parity read-out | 0.0464 | 0.0572 | 0.0612 | 0.0746 | 0.1086 | 0.2048 | 0.3776 |
+| StreamNet without attention | 0.0561 | 0.0650 | 0.0740 | 0.1008 | 0.1654 | 0.2750 | 0.4088 |
+| StreamNet | 0.0436 | 0.0538 | 0.0588 | 0.0660 | 0.0928 | 0.1658 | 0.3208 |
+
+Two things follow. The parity read-out alone gives nothing: a single recurrent state does not produce useful per-check votes. And the streams without attention are worse than everything else. The gain of StreamNet comes from the exchange between checks in the same round.
+
+### 6.4 What I did not test
+
+Each network was trained once, with one seed. I have no seed-to-seed spread. The intervals above cover the sampling of test shots, not the randomness of training.
+
+## 7. Simulation with known leakage
+
+On hardware nobody knows which qubit leaked. In simulation I do. I use it to ask how much of the possible gain the network gets.
+
+**Setup.** The same d = 3 stability circuit with uniform circuit-level depolarising noise p = 6 × 10⁻³. Each data qubit leaks with probability p_L per round and stays leaked for a geometric time with mean 20 rounds. While leaked it flips each adjacent check outcome with probability 1/2. I generate 100 000 shots for each T and each p_L ∈ {0, 5 × 10⁻⁴, 2 × 10⁻³, 5 × 10⁻³}, with the same split as on hardware.
+
+**Decoders.**
+- *MWPM* with the exact leak-free circuit model.
+- *HMM tracker + MWPM*: a hidden Markov model per data qubit estimates leakage from the detection events and reweights the matching graph. It is given the true p_L and lifetime.
+- *Oracle + MWPM*: the same reweighting with the true leakage record of each shot. No real decoder has this.
+- *StreamNet*: one model for all 20 settings, 12 epochs, not told p_L.
+
+Failure rate on the test split (10 000 shots per cell):
+
+| p_L | decoder | T = 5 | T = 10 | T = 20 | T = 50 | T = 100 | failures |
+|---|---|---|---|---|---|---|---|
+| 0 | MWPM | 0.0330 | 0.0018 | 0.0000 | 0.0000 | 0.0000 | 348 |
+| 0 | StreamNet | 0.0390 | 0.0040 | 0.0001 | 0.0000 | 0.0000 | 431 |
+| 0 | oracle + MWPM | 0.0330 | 0.0018 | 0.0000 | 0.0000 | 0.0000 | 348 |
+| 0.0005 | MWPM | 0.0332 | 0.0059 | 0.0036 | 0.0015 | 0.0000 | 442 |
+| 0.0005 | HMM tracker + MWPM | 0.0338 | 0.0064 | 0.0030 | 0.0011 | 0.0000 | 443 |
+| 0.0005 | StreamNet | 0.0409 | 0.0088 | 0.0037 | 0.0010 | 0.0000 | 544 |
+| 0.0005 | oracle + MWPM | 0.0313 | 0.0048 | 0.0014 | 0.0006 | 0.0000 | 381 |
+| 0.002 | MWPM | 0.0436 | 0.0228 | 0.0149 | 0.0072 | 0.0015 | 900 |
+| 0.002 | HMM tracker + MWPM | 0.0444 | 0.0215 | 0.0111 | 0.0027 | 0.0007 | 804 |
+| 0.002 | StreamNet | 0.0466 | 0.0199 | 0.0104 | 0.0019 | 0.0008 | 796 |
+| 0.002 | oracle + MWPM | 0.0382 | 0.0120 | 0.0063 | 0.0009 | 0.0002 | 576 |
+| 0.005 | MWPM | 0.0617 | 0.0462 | 0.0396 | 0.0256 | 0.0102 | 1833 |
+| 0.005 | HMM tracker + MWPM | 0.0678 | 0.0405 | 0.0281 | 0.0148 | 0.0038 | 1550 |
+| 0.005 | StreamNet | 0.0676 | 0.0408 | 0.0278 | 0.0120 | 0.0032 | 1514 |
+| 0.005 | oracle + MWPM | 0.0514 | 0.0246 | 0.0164 | 0.0076 | 0.0014 | 1014 |
+
+What the numbers say:
+
+- **With leakage and T ≥ 20, StreamNet beats plain MWPM.** At p_L = 5 × 10⁻³ and T = 100 it fails 3 times less often (0.0032 against 0.0102).
+- **It reaches the level of the HMM tracker without being told the leakage parameters.** Over the 15 settings with leakage: 2 854 errors for StreamNet, 2 797 for the tracker, 3 175 for MWPM.
+- **The oracle stays ahead.** It makes 1 971 errors. StreamNet closes about a quarter of the gap between MWPM and the oracle.
+- **Without leakage, MWPM wins.** Here its error model is exact and the noise has no memory, so there is nothing for a learned vote to find. StreamNet is worse at T = 5 (0.039 against 0.033) and T = 10.
+
+So the simulation does not show a win. It shows where the hardware gain comes from: structure that the matching model lacks. When the model is exact, matching is hard to beat at d = 3. The simulated StreamNet was trained for less than half as long as the hardware one, so its numbers are a lower bound on what the architecture can do here.
+
+## 8. Does the recipe carry over to memory experiments?
+
+A memory experiment is not a vote. The logical outcome is not a product of readings of one bit, so the reduction of Section 3 does not apply. I still tried the recurrent network with summed votes on the memory runs of the same device, as a first check. This part is exploratory.
+
+**Setup.** Patch `memory_d3_q36`, T = 5, 10, 20, 30, 50. The network is the vote network of Section 5.2 without the reading q_r. Its input is the detection events and the running value of each check. One model for all five T, 300 000 parameters.
+
+| T | 5 | 10 | 20 | 30 | 50 |
+|---|---|---|---|---|---|
+| MWPM (published, test) | 0.1298 | 0.2508 | 0.3214 | 0.4313 | 0.4319 |
+| GNN-RNN (published, test) | 0.1001 | 0.1654 | 0.2319 | 0.2797 | 0.3616 |
+| vote network (validation) | 0.092 | 0.158 | 0.226 | 0.288 | 0.377 |
+
+The comparison is not paired: my numbers are on the validation split, theirs on the test split. With that caveat, the network is ahead for T ≤ 20, slightly behind at T = 30 and behind at T = 50. It overfits after about 15 epochs, and dropout with weight decay does not help.
+
+I read this as follows. The summed vote is the right shape for stability and only a regulariser for memory. For long memory runs the decoder has to track the Pauli frame through the whole shot, and the GNN-RNN does that better. A StreamNet-style memory decoder is the next thing to try. I have not scored the memory test split.
+
+## 9. Related work
+
+**Neural decoders.** AlphaQubit (Bausch et al., 2024) keeps one recurrent state per check and mixes the checks with attention. It decodes memory experiments on Sycamore and uses soft readout and leakage flags when the device provides them. StreamNet has the same skeleton at a much smaller size. The difference is the task structure: a product stream that carries the vote, and a parity read-out that combines per-check evidence by the LDPC rule. The GNN-RNN of Lange et al. encodes windows of two rounds with a graph network and carries the rest in a GRU. It is trained in three stages, two of them on simulated data.
+
+**Leakage-aware matching.** Matching decoders can use leakage information by changing edge weights per shot, from flags (Suchara et al., 2015), from a hidden Markov model on each qubit (Varbanov et al., 2020), or from the detection pattern itself. All of them keep matching as the last step. Section 7 compares against the best case of this family in simulation: matching with the true leakage record. It stays ahead of my network there.
+
+**Stability experiments.** Gidney (2022) introduced them and noted that time plays the role of distance. Google's recent study of long stability runs finds that leakage sets a floor on their failure rate (arXiv:2611.21578). To my knowledge, no earlier decoder treats the experiment as a repetition code over a channel with memory.
+
+**Channels with memory.** The Gilbert-Elliott model (Gilbert, 1960; Elliott, 1963), its capacity (Mushkin and Bar-David, 1989) and joint estimation-decoding receivers (Eckford et al., 2005) are standard in communications. Deep unfolding (Hershey et al., 2014) and neural belief propagation (Nachmani et al., 2016) replace hand-set message weights with trained ones. The vote network is that idea applied to the Gilbert-Elliott receiver.
+
+## 10. Limits
+
+- **One seed.** Each network was trained once. I report no spread over training runs.
+- **Simulation is not a win.** With an exact error model and no leakage, matching beats StreamNet at d = 3 (Section 7).
+- **One device, one distance.** All hardware results are for d = 3 on `ibm_berlin`. The vote picture holds for any distance, but I have no d = 5 stability data to test it.
+- **Labels are required.** The decoders are trained on 80 000 labelled shots per run. A stability experiment gives labels for free, since the expected product is known. Logical operations inside an algorithm do not.
+- **Bidirectional.** The networks read the whole shot before they answer. A real-time decoder would need a causal version with a short look-ahead.
+- **The vote is exact only for stability.** In a memory experiment the outcome is not a product of readings of one bit. Section 8 tests the same network there and reports what happens.

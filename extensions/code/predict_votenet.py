@@ -2,7 +2,7 @@
 Several checkpoints are averaged in logit space (seed ensemble). Saves <EXT_OUT>/<run>/<name>_logit.npy.
 usage: python predict_votenet.py --name vote_v1 --ckpt v1 [v1b ...] [--runs ...]"""
 import os, argparse, numpy as np, torch
-from common import RUNS, OUT, load_run, T_of, alpha_of, part_indices
+from common import RUNS, OUT, REPO, load_run, T_of, alpha_of, part_indices
 from votenet import VoteNet, featurize
 import streamnet
 
@@ -12,7 +12,8 @@ ap.add_argument("--all", type=int, default=0)   # 1: also the train shots (defau
 a = ap.parse_args(); torch.set_num_threads(a.threads)
 nets = []
 for c in a.ckpt:
-    ck = torch.load(f"{OUT}/models/{c}.pt")
+    f = f"{OUT}/models/{c}.pt"
+    ck = torch.load(f if os.path.exists(f) else f"{REPO}/extensions/models/{c}.pt")   # released checkpoints
     net = streamnet.StreamNet(**ck["cfg"]) if ck.get("model") == "stream" else VoteNet(**ck["cfg"])
     net.load_state_dict(ck["state_dict"]); net.eval(); nets.append((net, ck))
 for run in a.runs:

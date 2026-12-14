@@ -23,6 +23,7 @@ ap.add_argument("--train_frac", type=float, default=1.0)
 ap.add_argument("--model", default="vote", choices=["vote", "stream"]); ap.add_argument("--blocks", type=int, default=2)
 ap.add_argument("--readout", default="both"); ap.add_argument("--val_n", type=int, default=0)
 ap.add_argument("--parity", type=int, default=0)
+ap.add_argument("--att", type=int, default=1)
 ap.add_argument("--bs_long", type=int, default=0)   # batch size for runs with T >= 50 (0: same as --bs)
 a = ap.parse_args()
 torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
@@ -49,7 +50,7 @@ def batch(run, idx):
 
 
 if a.model == "stream":
-    _net = streamnet.StreamNet(a.hidden, a.blocks, readout=a.readout)
+    _net = streamnet.StreamNet(a.hidden, a.blocks, readout=a.readout, att=bool(a.att))
     class _Wrap(torch.nn.Module):                      # same call signature as VoteNet
         def __init__(self): super().__init__(); self.m = _net; self.cfg = _net.cfg
         def forward(self, x, cond=None): return self.m(x)

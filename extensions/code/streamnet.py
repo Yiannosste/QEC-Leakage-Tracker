@@ -42,8 +42,8 @@ def featurize(dets, run, alpha=0.0):
 
 
 class Block(nn.Module):
-    def __init__(self, h, heads=2):
-        super().__init__()
+    def __init__(self, h, heads=2, att=True):
+        super().__init__(); self.use_att = att
         self.rnn = nn.GRU(h, h // 2, 1, batch_first=True, bidirectional=True)
         self.att = nn.MultiheadAttention(h, heads, batch_first=True)
         self.n1, self.n2 = nn.LayerNorm(h), nn.LayerNorm(h)
@@ -52,24 +52,29 @@ class Block(nn.Module):
     def forward(self, x):                      # x [N, S, T, h]
         N, S, T, h = x.shape
         y, _ = self.rnn(x.reshape(N * S, T, h)); x = self.n1(x + y.reshape(N, S, T, h))
-        z = x.permute(0, 2, 1, 3).reshape(N * T, S, h); y, _ = self.att(z, z, z, need_weights=False)
-        x = self.n2(x + y.reshape(N, T, S, h).permute(0, 2, 1, 3))
+        if self.use_att:                       # att=False is the ablation "streams do not talk"
+            z = x.permute(0, 2, 1, 3).reshape(N * T, S, h); y, _ = self.att(z, z, z, need_weights=False)
+            x = self.n2(x + y.reshape(N, T, S, h).permute(0, 2, 1, 3))
         return self.n3(x + self.ff(x))
 
 
 class StreamNet(nn.Module):
-    def __init__(self, hidden=48, blocks=2, heads=2, readout="both"):
+    def __init__(self, hidden=48, blocks=2, heads=2, readout="both", att=True):
         super().__init__()
-        self.cfg = dict(hidden=hidden, blocks=blocks, heads=heads, readout=readout)
+        self.cfg = dict(hidden=hidden, blocks=blocks, heads=heads, readout=readout, att=att)
         self.inp = nn.Linear(6, hidden); self.emb = nn.Parameter(0.1 * torch.randn(9, hidden))
-        self.blocks = nn.ModuleList(Block(hidden, heads) for _ in range(blocks))
+        self.blocks = nn.ModuleList(Block(hidden, heads, att) for _ in range(blocks))
         self.vote = nn.Sequential(nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, 1))
         self.readout = readout
 
-    def forward(self, f):                      # f [N, 9, T+1, 6]
+    def votes(self, f):
+        """Per-round votes [N, 9, T+1]: the evidence each stream adds in each round for "my first reading was wrong"."""
         x = self.inp(f) + self.emb[None, :, None, :]
         for b in self.blocks: x = b(x)
-        L = self.vote(x)[..., 0].sum(2)        # [N, 9]: one logit per stream ("this stream's first reading was wrong")
+        return self.vote(x)[..., 0]
+
+    def forward(self, f):                      # f [N, 9, T+1, 6]
+        L = self.votes(f).sum(2)               # [N, 9]: one logit per stream ("this stream's first reading was wrong")
         LA = L[:, 8]
         e = torch.prod(-torch.tanh(L[:, XI] / 2), dim=1).clamp(-1 + 1e-6, 1 - 1e-6)   # E[(-1)^xor]
         LB = -2 * torch.atanh(e)
