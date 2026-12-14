@@ -21,6 +21,8 @@ On the same 110 007 held-out test shots:
 The ensemble has a lower failure rate than the GNN-RNN in all 17 settings.
 The 95 % paired interval excludes zero in 15 of them.
 Exact McNemar test on the pooled shots: p = 10⁻⁷⁵.
+A second training seed gives the same picture: 7 281 errors, again ahead in all 17 settings.
+Averaging all four networks gives 7 229 errors (17.1 % fewer than the GNN-RNN).
 
 ![Failure rate on the test split](paper/fig_main.png)
 
@@ -35,7 +37,7 @@ Exact McNemar test on the pooled shots: p = 10⁻⁷⁵.
 - A hidden Markov vote with 150 parameters breaks under rotated readout.
 - In simulation with known leakage, matching with the true leakage record beats StreamNet.
 - On memory experiments the recipe is ahead of the GNN-RNN only up to T = 20.
-- Each network was trained with one seed.
+- A per-check stream model for memory experiments is worse than the plain vote network.
 
 ## Layout
 
@@ -59,6 +61,7 @@ python predict_votenet.py --name vote_v1 --ckpt v1      # uses models/v1.pt
 python predict_votenet.py --name stream_s1 --ckpt s1    # uses models/s1.pt
 python benchmark.py --decoders stream_s1 vote_v1 --stack stream_s1 vote_v1 --part test --out test_main
 python figures.py --bench test_main --ours "stream_s1+vote_v1" --ours_label "This work (ensemble)"
+python analyze_votes.py                                 # what the votes look like, paper/fig_votes.png
 ```
 
 Training from scratch (four CPU cores, two to three hours each):

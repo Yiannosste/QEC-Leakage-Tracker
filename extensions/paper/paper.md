@@ -10,6 +10,8 @@ I build two small recurrent networks on this idea. The vote network casts one vo
 
 On the 17 published runs (d = 3, T = 5 to 100, with and without rotated readout) I compare against the released GNN-RNN decoder of Lange et al. on the same held-out test shots. The average of my two networks has a lower failure rate in all 17 settings, and the 95 % interval excludes zero in 15 of them. Over 110 007 test shots it makes 7 309 errors, against 8 722 for the GNN-RNN (16 % fewer) and 9 252 for matching (21 % fewer). It has 363 000 parameters, 4.4 times fewer than the GNN-RNN.
 
+In simulation the networks cast almost no vote in rounds where a data qubit is leaked, although they are never told about leakage.
+
 I also report the limits. In a simulation with known leakage, matching with the true leakage record stays ahead of my network. On memory experiments the same recipe is ahead only for short runs.
 
 ## 1. Introduction
@@ -200,9 +202,31 @@ These runs use a cheaper protocol: the seven T = 20 runs only, 12 epochs, valida
 
 Two things follow. The parity read-out alone gives nothing: a single recurrent state does not produce useful per-check votes. And the streams without attention are worse than everything else. The gain of StreamNet comes from the exchange between checks in the same round.
 
-### 6.4 What I did not test
+### 6.4 Second seed
 
-Each network was trained once, with one seed. I have no seed-to-seed spread. The intervals above cover the sampling of test shots, not the randomness of training.
+The intervals above cover the sampling of test shots, not the randomness of training. To check the second, I trained both networks again with another seed, after the main result was fixed.
+
+| errors on the test split | seed 0 | seed 1 |
+|---|---|---|
+| vote network | 7 975 | 7 876 |
+| StreamNet | 7 572 | 7 607 |
+| ensemble of the two | 7 309 | 7 281 |
+
+The two seeds differ by about 1 %. The gain over the GNN-RNN is 16 %. The seed-1 ensemble is again below the GNN-RNN in all 17 runs, with the same two runs inside the interval.
+
+Averaging all four networks gives 7 229 errors, 17.1 % fewer than the GNN-RNN and 21.9 % fewer than MWPM. I keep the two-network ensemble of seed 0 as the main result, because it was the one chosen before the test split was scored.
+
+### 6.5 What the votes look like
+
+The vote network outputs one number v_r per round, and the decision is their sum. The size |v_r| shows how much a round counts. I look at T = 100 on the 20 000 validation and test shots, where the truth of every reading is known from the label.
+
+![Size of the votes](fig_votes.png)
+
+- **The network abstains on bad rounds.** A reading is wrong in 29 % of the rounds. The mean vote is 0.32 when the reading is right and 0.04 when it is wrong, 8 times smaller. The size of the vote separates right from wrong readings with an AUC of 0.80. The round index alone gives 0.55.
+- **Early rounds count more.** The mean vote falls from 1.1 in round 1 to 0.23 in round 60. This follows the drift of Section 4: early readings are cleaner.
+- **In simulation the votes go silent under leakage.** I repeat the analysis for StreamNet on the simulated run with T = 50 and p_L = 5 × 10⁻³, where the leakage record is known. With no leaked data qubit the mean vote of the product stream is 0.76. With one leaked qubit it is 0.06, and the reading is then a coin flip (50 % wrong). The network was never told which rounds are leaked. The size of the vote detects a leak-free round with an AUC of 0.85.
+
+One caution. The networks are bidirectional, so the vote of a round can use all other rounds. The votes are not independent pieces of evidence. This is why I report their size and not their sign.
 
 ## 7. Simulation with known leakage
 
@@ -255,11 +279,14 @@ A memory experiment is not a vote. The logical outcome is not a product of readi
 |---|---|---|---|---|---|
 | MWPM (published, test) | 0.1298 | 0.2508 | 0.3214 | 0.4313 | 0.4319 |
 | GNN-RNN (published, test) | 0.1001 | 0.1654 | 0.2319 | 0.2797 | 0.3616 |
-| vote network (validation) | 0.092 | 0.158 | 0.226 | 0.288 | 0.377 |
+| vote network (validation) | 0.093 | 0.156 | 0.223 | 0.282 | 0.376 |
+| per-check streams with attention (validation) | 0.095 | 0.170 | 0.233 | 0.301 | 0.398 |
 
-The comparison is not paired: my numbers are on the validation split, theirs on the test split. With that caveat, the network is ahead for T ≤ 20, slightly behind at T = 30 and behind at T = 50. It overfits after about 15 epochs, and dropout with weight decay does not help.
+The comparison is not paired: my numbers are on the validation split, theirs on the test split. With that caveat, the vote network is ahead for T ≤ 20, level at T = 30 and behind at T = 50. It overfits after about 15 epochs, and dropout with weight decay does not help.
 
-I read this as follows. The summed vote is the right shape for stability and only a regulariser for memory. For long memory runs the decoder has to track the Pauli frame through the whole shot, and the GNN-RNN does that better. A StreamNet-style memory decoder is the next thing to try. I have not scored the memory test split.
+I also tried the StreamNet blocks here: one stream per check, attention between the checks of a round, and a pooled read-out (70 000 parameters). It is worse than the plain vote network at every T.
+
+I read this as follows. The summed vote is the right shape for stability and only a regulariser for memory. For long memory runs the decoder has to track the Pauli frame through the whole shot, and the GNN-RNN does that better. Attention between checks without the graph of the code does not fix it. I have not scored the memory test split.
 
 ## 9. Related work
 
@@ -273,7 +300,7 @@ I read this as follows. The summed vote is the right shape for stability and onl
 
 ## 10. Limits
 
-- **One seed.** Each network was trained once. I report no spread over training runs.
+- **Two seeds.** Each network was trained twice. The spread is about 1 % of the errors, but two runs are a small sample.
 - **Simulation is not a win.** With an exact error model and no leakage, matching beats StreamNet at d = 3 (Section 7).
 - **One device, one distance.** All hardware results are for d = 3 on `ibm_berlin`. The vote picture holds for any distance, but I have no d = 5 stability data to test it.
 - **Labels are required.** The decoders are trained on 80 000 labelled shots per run. A stability experiment gives labels for free, since the expected product is known. Logical operations inside an algorithm do not.
