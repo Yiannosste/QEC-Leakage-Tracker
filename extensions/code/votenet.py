@@ -46,12 +46,16 @@ def n_channels(variant="full"):
 
 
 class VoteNet(nn.Module):
-    def __init__(self, c_in, hidden=96, layers=2, n_cond=0, dropout=0.0, pool="sum"):
+    def __init__(self, c_in, hidden=96, layers=2, n_cond=0, dropout=0.0, pool="sum", parity=False):
+        """parity=True: the network also casts one vote per round for each X check's own first-round error and the
+        six summed votes are combined with the parity rule tanh(L/2) = prod tanh(L_c/2) (see streamnet.py):
+        logit = L_product + boxplus(L_1..L_6)."""
         super().__init__()
-        self.cfg = dict(c_in=c_in, hidden=hidden, layers=layers, n_cond=n_cond, dropout=dropout, pool=pool)
+        self.cfg = dict(c_in=c_in, hidden=hidden, layers=layers, n_cond=n_cond, dropout=dropout, pool=pool, parity=parity)
+        self.parity = parity
         self.inp = nn.Sequential(nn.Linear(c_in + n_cond, hidden), nn.ReLU())
         self.rnn = nn.GRU(hidden, hidden, layers, batch_first=True, bidirectional=True, dropout=dropout)
-        self.vote = nn.Sequential(nn.Linear(2 * hidden, hidden), nn.ReLU(), nn.Linear(hidden, 1))
+        self.vote = nn.Sequential(nn.Linear(2 * hidden, hidden), nn.ReLU(), nn.Linear(hidden, 7 if parity else 1))
         self.pool = pool
         self.n_cond = n_cond
 
@@ -59,5 +63,9 @@ class VoteNet(nn.Module):
         if self.n_cond:
             x = torch.cat([x, cond[:, None, :].expand(-1, x.shape[1], -1)], dim=2)
         h, _ = self.rnn(self.inp(x))
-        v = self.vote(h)[:, :, 0]
-        return v.sum(1) if self.pool == "sum" else v.mean(1)
+        v = self.vote(h)
+        if not self.parity:
+            return v[:, :, 0].sum(1) if self.pool == "sum" else v[:, :, 0].mean(1)
+        L = v.sum(1)                                                     # [N, 7]: product vote, then one per X check
+        e = torch.prod(-torch.tanh(L[:, 1:] / 2), dim=1).clamp(-1 + 1e-6, 1 - 1e-6)
+        return L[:, 0] - 2 * torch.atanh(e)
