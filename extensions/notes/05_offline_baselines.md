@@ -1,12 +1,12 @@
 # Against every strong offline decoder
 
 So far the only rival was the GNN-RNN. A referee will ask for more: the best classical decoders and a modern transformer.
-Here I run all of them on the same 110 007 test shots as our ensemble (Lange et al.'s split, seed 42).
+Here I run all of them on the same 110 007 test shots as my ensemble (Lange et al.'s split, seed 42).
 
 ## Rules
 
 - Anything fitted is fitted on the train split. Choices are made on val. Every baseline is scored on test once.
-- Our networks were not touched. The ensemble is the same stack of StreamNet s1 and VoteNet v1 as in `results/test_main.json` (7309 failures, reproduced in `results/check_repro.json`).
+- My networks were not touched. The ensemble is the same stack of StreamNet s1 and VoteNet v1 as in `results/test_main.json` (7309 failures, reproduced in `results/check_repro.json`).
 - The classical decoders need an error model. The shipped p_ij model was fitted on all shots, test included. So I refit it on the train shots only, with the same estimator (Appendix E of arXiv:2502.17722). Its structure, 3 and 4 detector errors included, equals Lange's circuit template exactly.
 
 ## The decoders
@@ -24,15 +24,15 @@ Max-likelihood is exact, not approximate. I sum over all errors with a sweep in 
 
 Tesseract (a search decoder) is too slow here: up to 520 s for 4000 short shots. I left it out.
 
-The AlphaQubit-style model gets the same data, sampler, optimiser and model selection as our networks. Two changes were needed to make it train at all, both chosen on val:
+The AlphaQubit-style model gets the same data, sampler, optimiser and model selection as my networks. Two changes were needed to make it train at all, both chosen on val:
 1. Trained on all 17 runs from the start, it gets stuck predicting the base rate of each run. So the first 5 epochs use T = 5, 10, 20 only.
 2. Batches of T = 50 and 100 at learning rate 10⁻³ throw it back onto that plateau within ten steps. So after the warm start the rate drops to 2·10⁻⁴.
 
 ## Result on test
 
-Failure rate per run. Ours is the stacked ensemble.
+Failure rate per run. "Mine" is the stacked ensemble.
 
-| run | MWPM (shipped) | GNN-RNN | MWPM | corr. | BM | BP-OSD | ML | AQ-style | ours |
+| run | MWPM (shipped) | GNN-RNN | MWPM | corr. | BM | BP-OSD | ML | AQ-style | mine |
 |---|---|---|---|---|---|---|---|---|---|
 | T5 | 0.1124 | 0.0904 | 0.1029 | 0.1011 | 0.1050 | 0.1089 | 0.1051 | 0.0929 | **0.0841** |
 | T10 | 0.0694 | 0.0671 | 0.0670 | 0.0659 | 0.0675 | 0.0739 | 0.0688 | 0.0638 | **0.0575** |
@@ -53,9 +53,9 @@ Failure rate per run. Ours is the stacked ensemble.
 | T100 α1.0 | 0.2052 | 0.2432 | 0.2270 | 0.2340 | 0.2298 | 0.2636 | 0.2688 | 0.2002 | **0.1696** |
 | **failures** | 9252 | 8722 | 9224 | 9200 | 8790 | 10355 | 9148 | 8451 | **7309** |
 
-Paired against ours on the same shots. "Only it right" counts shots the baseline gets right and we get wrong. Per run: paired bootstrap 95 % interval of the relative change in failure rate.
+Paired against mine on the same shots. "Only it right" counts shots the baseline gets right and mine gets wrong. Per run: paired bootstrap 95 % interval of the relative change in failure rate.
 
-| decoder | only it right | only ours right | McNemar p | runs where ours is significantly better | runs where it is |
+| decoder | only it right | only mine right | McNemar p | runs where mine is significantly better | runs where it is |
 |---|---|---|---|---|---|
 | GNN-RNN | 2262 | 3675 | 10⁻⁷⁵ | 15 | 0 |
 | MWPM | 2303 | 4218 | 10⁻¹²⁶ | 17 | 0 |
@@ -67,18 +67,18 @@ Paired against ours on the same shots. "Only it right" counts shots the baseline
 
 Full per-run numbers: `results/offline_vs_ours.json`.
 
-No baseline beats us on any run. The gap is not significant on a few: belief-matching on T20 α0.6, T20 α0.8 and T100 α0.15; max-likelihood on T20 α0.8; the AlphaQubit-style model on T20 α0.15; the GNN-RNN on T20 α0.6 and T100 α0.15.
+No baseline beats mine on any run. The gap is not significant on a few: belief-matching on T20 α0.6, T20 α0.8 and T100 α0.15; max-likelihood on T20 α0.8; the AlphaQubit-style model on T20 α0.15; the GNN-RNN on T20 α0.6 and T100 α0.15.
 
 ## What this tells me
 
-**The error model is the ceiling, not the decoder.** Exact max-likelihood under the refit model makes 9148 failures. That is only 1 % fewer than MWPM. So no decoder that trusts this model can get much further. Our networks learn from labels and never use the model. They make 20 % fewer failures than max-likelihood.
+**The error model is the ceiling, not the decoder.** Exact max-likelihood under the refit model makes 9148 failures. That is only 1 % fewer than MWPM. So no decoder that trusts this model can get much further. My networks learn from labels and never use the model. They make 20 % fewer failures than max-likelihood.
 
-**A modern transformer helps, but less than our design.** The AlphaQubit-style model beats the GNN-RNN (8451 against 8722). It loses to us on 16 of 17 runs, most at T = 50 and 100 (+41 % and +81 % failures). The gap grows with length. My guess: our product stream and parity read-out carry the logical bit through the rounds, and the transformer has to learn that from scratch. I have not tested this.
+**A modern transformer helps, but less than my design.** The AlphaQubit-style model beats the GNN-RNN (8451 against 8722). It loses to mine on 16 of 17 runs, most at T = 50 and 100 (+41 % and +81 % failures). The gap grows with length. My guess: the product stream and parity read-out carry the logical bit through the rounds, and the transformer has to learn that from scratch. I have not tested this.
 
 ## Honest limits
 
-- The AlphaQubit-style model is small (131 649 weights, 30 epochs on 4 CPU cores). The real AlphaQubit is larger and is pretrained on billions of simulated shots. A bigger budget could close part of the gap. I report what I could train under the same budget as ours.
-- Correlated matching is worse than plain MWPM on our simulated memory sets. This is not my setup: on Stim's own generated d = 3 memory circuit, PyMatching 2.4 with correlations makes 882 failures against 772 without (40 000 shots). On the hardware it is level with MWPM.
+- The AlphaQubit-style model is small (131 649 weights, 30 epochs on 4 CPU cores). The real AlphaQubit is larger and is pretrained on billions of simulated shots. A bigger budget could close part of the gap. I report what I could train under the same budget as mine.
+- Correlated matching is worse than plain MWPM on the simulated memory sets. This is not my setup: on Stim's own generated d = 3 memory circuit, PyMatching 2.4 with correlations makes 882 failures against 772 without (40 000 shots). On the hardware it is level with MWPM.
 - On the noisiest runs (α = 1.0) the refit model hurts: train-refit MWPM 0.2270 against 0.2052 with the shipped model. The refit estimator gets unstable when the detection fraction is high. I keep the train-only model anyway, since the shipped one has seen the test shots.
 - The stability data has no leakage flags and no soft read-out. So no leakage-aware matching can run on it. In simulation, where the true leakage record exists, see `04_general_decoder.md` and below.
 
