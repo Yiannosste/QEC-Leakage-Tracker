@@ -60,19 +60,53 @@ class CodeGraph:
         self.static = np.stack([bnd / tot, obsw / tot, self.valid[:, 0], self.valid[:, -1], deg / 8.0], 1).astype(np.float32)
         self.indeg = np.maximum(deg, 1).astype(np.float32)
 
-    def featurize(self, dets):
-        """dets [N, nd] bool -> [N, nc, T1, 5] float32."""
+    def featurize(self, dets, match=None):
+        """dets [N, nd] bool -> [N, nc, T1, 5] float32; with match = (H, mwpm) from MatchFeatures -> [N, nc, T1, 9]."""
         N = len(dets)
         D = np.zeros((N, self.nc, self.T1), np.float32); D[:, self.det_check, self.det_slot] = dets
         C = 1 - 2 * (np.cumsum(D, axis=2) % 2)
         V = np.broadcast_to(self.valid[None], D.shape)
         first = np.zeros(self.T1, np.float32); first[0] = 1; last = np.zeros(self.T1, np.float32); last[-1] = 1
-        return np.stack([D, V, C * V, np.broadcast_to(first, D.shape), np.broadcast_to(last, D.shape)], 3).astype(np.float32)
+        F = np.stack([D, V, C * V, np.broadcast_to(first, D.shape), np.broadcast_to(last, D.shape)], 3).astype(np.float32)
+        if match is None: return F
+        H, pred = match
+        M = np.zeros((N, self.nc, self.T1, 4), np.float32); M[:, self.det_check, self.det_slot, :3] = H
+        M[..., 3] = (2 * pred.astype(np.float32) - 1)[:, None, None]
+        return np.concatenate([F, M], 3)
 
     def tensors(self):
         return dict(static=torch.from_numpy(self.static), src=torch.from_numpy(self.src), dst=torch.from_numpy(self.dst),
                     rel=torch.from_numpy(self.rel), indeg=torch.from_numpy(self.indeg), valid=torch.from_numpy(self.valid),
                     A=torch.from_numpy(self.A))
+
+
+class MatchFeatures:
+    """Per-detector hints from minimum-weight perfect matching on the leak-free error model (pymatching).
+    For every shot: is the detector touched by the matching correction, does a correction edge at it flip the logical
+    observable, is it matched to the boundary; plus the MWPM decision itself. GenNet+M starts from the MWPM decision
+    and learns when to overturn it, which is cheap to learn and keeps the network local and size-independent."""
+    def __init__(self, dem):
+        import pymatching
+        self.m = pymatching.Matching.from_detector_error_model(dem)
+        self.obs = {}
+        for u, v, dd in self.m.edges():
+            v = -1 if v is None else v
+            self.obs[(min(u, v), max(u, v))] = bool(dd["fault_ids"])
+        self.nd = dem.num_detectors
+
+    def __call__(self, dets):
+        """dets [N, nd] -> (H [N, nd, 3] float32, mwpm [N] bool)."""
+        N = len(dets); H = np.zeros((N, self.nd + 1, 3), np.float32)
+        pred = self.m.decode_batch(dets)[:, 0].astype(bool)
+        for i in range(N):
+            if not dets[i].any(): continue
+            E = self.m.decode_to_edges_array(dets[i])
+            for u, v in E:
+                ob = self.obs.get((min(u, v), max(u, v)), False)
+                for x in (u, v):
+                    H[i, x, 0] = 1; H[i, x, 1] = max(H[i, x, 1], ob)
+                    if u == -1 or v == -1: H[i, x, 2] = 1
+        return H[:, :self.nd], pred
 
 
 class Block(nn.Module):
@@ -107,10 +141,11 @@ class Block(nn.Module):
 
 
 class GenNet(nn.Module):
-    def __init__(self, hidden=48, blocks=3, heads=2, window=8, causal=False):
+    def __init__(self, hidden=48, blocks=3, heads=2, window=8, causal=False, match=False):
         super().__init__()
-        self.cfg = dict(hidden=hidden, blocks=blocks, heads=heads, window=window, causal=causal)
-        self.inp = nn.Linear(5, hidden); self.stat = nn.Sequential(nn.Linear(5, hidden), nn.Tanh(), nn.Linear(hidden, hidden))
+        self.cfg = dict(hidden=hidden, blocks=blocks, heads=heads, window=window, causal=causal, match=match)
+        self.inp = nn.Linear(9 if match else 5, hidden)
+        if match: self.prior = nn.Parameter(torch.tensor(3.0)); self.stat = nn.Sequential(nn.Linear(5, hidden), nn.Tanh(), nn.Linear(hidden, hidden))
         self.blocks = nn.ModuleList(Block(hidden, heads, window, causal) for _ in range(blocks))
         self.vote = nn.Sequential(nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, 1))
         self.pool = nn.Sequential(nn.Linear(2 * hidden, hidden), nn.ReLU(), nn.Linear(hidden, 1))
@@ -120,4 +155,6 @@ class GenNet(nn.Module):
         for b in self.blocks: x = b(x, g)
         v = self.vote(x)[..., 0] * g["valid"][None]
         pooled = torch.cat([x.mean((1, 2)), x[:, :, -1].mean(1)], 1)
-        return v.sum((1, 2)) / 10 + self.pool(pooled)[:, 0]
+        out = v.sum((1, 2)) / 10 + self.pool(pooled)[:, 0]
+        if self.cfg["match"]: out = out + self.prior * f[:, 0, 0, 8]          # start from the MWPM decision
+        return out

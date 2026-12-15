@@ -9,7 +9,7 @@ usage: python eval_gen.py --ckpt work/models/g1.pt --tag g1 [--d 3 5 7] [--T 10 
 import os, json, argparse, time
 import numpy as np, torch, pymatching
 from common import OUT, wilson, mcnemar
-from gennet import GenNet, CodeGraph
+from gennet import GenNet, CodeGraph, MatchFeatures
 from leaky_sampler import LeakySampler, memory_circuit
 
 ap = argparse.ArgumentParser(); ap.add_argument("--ckpt", required=True); ap.add_argument("--tag", required=True)
@@ -32,10 +32,12 @@ for i, (d, T, pL) in enumerate(SETS):
     f_mw = m.decode_batch(D)[:, 0] != O
     g = CodeGraph(c.detector_error_model()); gt = g.tensors(); pred = np.zeros(len(D), bool)
     nt = np.nonzero(D.any(1))[0]
+    mf = MatchFeatures(c.detector_error_model(decompose_errors=True)) if net.cfg.get("match") else None
     bs = max(32, 40000 // (g.nc * g.T1))
     with torch.no_grad():
         for s in range(0, len(nt), bs):
-            ix = nt[s:s + bs]; pred[ix] = (net(torch.from_numpy(g.featurize(D[ix])), gt) > 0).numpy()
+            ix = nt[s:s + bs]; mm = None if mf is None else mf(D[ix])
+            pred[ix] = (net(torch.from_numpy(g.featurize(D[ix], mm)), gt) > 0).numpy()
     f_nn = pred != O
     b, cc, pv = mcnemar(f_nn, f_mw)
     res[key] = dict(d=d, T=T, pL=pL, shots=len(O), gen=dict(fails=int(f_nn.sum()), ci=wilson(int(f_nn.sum()), len(O))),
