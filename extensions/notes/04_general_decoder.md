@@ -51,7 +51,7 @@ All 27 sets are in `results/leak_test_lf1.json`.
 
 - MWPM is the only baseline here. Correlated matching, belief matching, BP-OSD and tensor-network decoders come from the baseline benchmark.
 - No comparison with the GNN-RNN on these sets: its released models are trained without leakage and live on Zenodo.
-- Simulation only. LeakFlag needs the circuit, not just an error model, so the ibm_berlin memory runs need another route. GenNet+M on those runs is in [05_ibm_memory.md](05_ibm_memory.md).
+- Simulation only. LeakFlag needs the circuit, not just an error model, so the ibm_berlin memory runs need another route. GenNet+M on those runs is in [06_ibm_memory.md](06_ibm_memory.md).
 - One seed, one leakage model (τ = 10, every qubit leaks at the same rate).
 - ρ and the threshold were picked on validation sets, not the test sets.
 
