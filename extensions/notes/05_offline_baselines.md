@@ -94,8 +94,36 @@ These are the d = 3, 5, 7 memory sets of `04_general_decoder.md` (20 000 shots e
 | 3 | 20 | 0 | 802 | 929 | 658 | 646 | **538** | 810 |  |
 | 3 | 20 | 0.001 | 1708 | 1784 | 1505 | 1418 | **1268** | 1861 | 1844 |
 | 3 | 20 | 0.002 | 2566 | 2674 | 2366 | 2220 | **1980** | 2761 | 2707 |
-| 3 | 50 | 0 | 1969 | 2181 | **1588** |  |  | 2020 |  |
+| 3 | 50 | 0 | 1969 | 2181 | 1588 | 1497 | **1321** | 2020 |  |
+| 3 | 50 | 0.001 | 3944 | 4138 | 3539 | 3454 | **3040** | 4238 | 4131 |
+| 3 | 50 | 0.002 | 5546 | 5654 | 5103 | 4972 | **4506** | 5864 | 5785 |
+| 5 | 10 | 0 | 137 | 86 | **85** |  |  | 122 |  |
+| 5 | 10 | 0.001 | 489 | 375 | **341** |  |  | 325 | 262 |
+| 5 | 10 | 0.002 | 922 | 836 | **763** |  |  | 612 | 477 |
+| 5 | 20 | 0 | 261 | 155 | **148** |  |  | 256 |  |
+| 5 | 20 | 0.001 | 1248 | 1086 | **964** |  |  | 842 | 740 |
+| 5 | 20 | 0.002 | 2400 | 2224 | **1989** |  |  | 1610 | 1354 |
+| 5 | 50 | 0 | 710 | 424 | **395** |  |  | 679 |  |
+| 5 | 50 | 0.001 | 3460 | 3101 | **2901** |  |  | 2512 | 2207 |
+| 5 | 50 | 0.002 | 5858 | 5462 | **5214** |  |  | 4425 | 3860 |
+| 7 | 10 | 0 | 41 | **22** | **22** |  |  | 36 |  |
+| 7 | 10 | 0.001 | 337 | 252 | **229** |  |  | 161 | 122 |
+| 7 | 10 | 0.002 | 712 | 592 | **513** |  |  | 335 | 254 |
+| 7 | 20 | 0 | 91 | **36** | 53 |  |  | 82 |  |
+| 7 | 20 | 0.001 | 1012 | 869 | **782** |  |  | 508 | 403 |
+| 7 | 20 | 0.002 | 2311 | 2122 | **1896** |  |  | 1127 | 866 |
+| 7 | 50 | 0 | 227 | **92** |  |  |  | 218 |  |
+| 7 | 50 | 0.001 | 3378 | **2879** |  |  |  | 1788 | 1482 |
+| 7 | 50 | 0.002 | 6449 | 6092 | **5617** |  |  | 4152 | 3206 |
 
-At d = 3 this changes the bar for leakage decoders. Max-likelihood, blind to leakage, makes 30 % fewer failures than matching given the true leakage record (970 against 1376 at T = 10, p_L = 2·10⁻³). So at d = 3 a flag-plus-matching decoder has to beat max-likelihood, not MWPM. The d = 5 and 7 sets are still running (ML is out of reach there; the open detector set is too wide).
+Bold: the best offline decoder. LeakFlag and oracle flags are the reweighted matching of `04_general_decoder.md`.
+
+Three things stand out.
+
+1. **At d = 3 max-likelihood is the bar.** Blind to leakage, it makes 30 % fewer failures than matching given the true leakage record (970 against 1376 at T = 10, p_L = 2·10⁻³).
+2. **Without leakage, belief-matching and correlated matching beat LeakFlag by far at d = 5 and 7** (d = 7, T = 50: 92 against 218). Plain MWPM is a weak bar.
+3. **With leakage, LeakFlag still beats every offline decoder at d = 5 and 7** (d = 7, T = 20, p_L = 2·10⁻³: 1127 against 1896 for belief-matching). So leakage information is worth more than a better decoder there.
+
+BP-OSD and max-likelihood are too slow above d = 3. Belief-matching on two d = 7, T = 50 sets is still running.
 
 Per-shot failure indices for every set: `results/offline_memory_leak.json`, keys as in `results/leak_test_lf1.json`.

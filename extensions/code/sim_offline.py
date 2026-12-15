@@ -24,10 +24,11 @@ for i in a.sets:
     dem = c.detector_error_model(decompose_errors=True)
     names = [n for n in a.names if not (n == "ml_tr" and d > 3)]
     key = f"set{i}_d{d}_T{T}_pL{pL}"
-    names = [n for n in names if n.replace("_tr", "") not in summ.get(key, {})]
+    names = [n for n in names if not os.path.exists(f"{od}/set{i}_{n.replace('_tr', '')}_fail.npy")]   # resumable, safe with parallel jobs
     for name, fn in decoders(dem, names).items():
         t = time.time(); fail = (fn(dets) > 0) != obs
         np.save(f"{od}/set{i}_{name.replace('_tr', '')}_fail.npy", fail)
+        summ = json.load(open(summ_path)) if os.path.exists(summ_path) else {}                     # re-read: another job may have written
         summ.setdefault(f"set{i}_d{d}_T{T}_pL{pL}", {})[name.replace("_tr", "")] = dict(pfail=float(fail.mean()), fails=int(fail.sum()))
         print(f"set {i} d={d} T={T} pL={pL} {name}: P_fail {fail.mean():.4f} ({time.time() - t:.0f} s)", flush=True)
         json.dump(summ, open(summ_path, "w"), indent=1)

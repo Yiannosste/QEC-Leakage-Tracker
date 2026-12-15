@@ -143,6 +143,302 @@
   "bm": {
    "pfail": 0.0794,
    "fails": 1588
+  },
+  "bposd": {
+   "pfail": 0.07485,
+   "fails": 1497
+  },
+  "ml": {
+   "pfail": 0.06605,
+   "fails": 1321
+  }
+ },
+ "set7_d3_T50_pL0.001": {
+  "mwpm": {
+   "pfail": 0.1972,
+   "fails": 3944
+  },
+  "corr": {
+   "pfail": 0.2069,
+   "fails": 4138
+  },
+  "bm": {
+   "pfail": 0.17695,
+   "fails": 3539
+  },
+  "bposd": {
+   "pfail": 0.1727,
+   "fails": 3454
+  },
+  "ml": {
+   "pfail": 0.152,
+   "fails": 3040
+  }
+ },
+ "set8_d3_T50_pL0.002": {
+  "mwpm": {
+   "pfail": 0.2773,
+   "fails": 5546
+  },
+  "corr": {
+   "pfail": 0.2827,
+   "fails": 5654
+  },
+  "bm": {
+   "pfail": 0.25515,
+   "fails": 5103
+  },
+  "bposd": {
+   "pfail": 0.2486,
+   "fails": 4972
+  },
+  "ml": {
+   "pfail": 0.2253,
+   "fails": 4506
+  }
+ },
+ "set9_d5_T10_pL0": {
+  "mwpm": {
+   "pfail": 0.00685,
+   "fails": 137
+  },
+  "corr": {
+   "pfail": 0.0043,
+   "fails": 86
+  },
+  "bm": {
+   "pfail": 0.00425,
+   "fails": 85
+  }
+ },
+ "set10_d5_T10_pL0.001": {
+  "mwpm": {
+   "pfail": 0.02445,
+   "fails": 489
+  },
+  "corr": {
+   "pfail": 0.01875,
+   "fails": 375
+  },
+  "bm": {
+   "pfail": 0.01705,
+   "fails": 341
+  }
+ },
+ "set11_d5_T10_pL0.002": {
+  "mwpm": {
+   "pfail": 0.0461,
+   "fails": 922
+  },
+  "corr": {
+   "pfail": 0.0418,
+   "fails": 836
+  },
+  "bm": {
+   "pfail": 0.03815,
+   "fails": 763
+  }
+ },
+ "set12_d5_T20_pL0": {
+  "mwpm": {
+   "pfail": 0.01305,
+   "fails": 261
+  },
+  "corr": {
+   "pfail": 0.00775,
+   "fails": 155
+  },
+  "bm": {
+   "pfail": 0.0074,
+   "fails": 148
+  }
+ },
+ "set13_d5_T20_pL0.001": {
+  "mwpm": {
+   "pfail": 0.0624,
+   "fails": 1248
+  },
+  "corr": {
+   "pfail": 0.0543,
+   "fails": 1086
+  },
+  "bm": {
+   "pfail": 0.0482,
+   "fails": 964
+  }
+ },
+ "set14_d5_T20_pL0.002": {
+  "mwpm": {
+   "pfail": 0.12,
+   "fails": 2400
+  },
+  "corr": {
+   "pfail": 0.1112,
+   "fails": 2224
+  },
+  "bm": {
+   "pfail": 0.09945,
+   "fails": 1989
+  }
+ },
+ "set15_d5_T50_pL0": {
+  "mwpm": {
+   "pfail": 0.0355,
+   "fails": 710
+  },
+  "corr": {
+   "pfail": 0.0212,
+   "fails": 424
+  },
+  "bm": {
+   "pfail": 0.01975,
+   "fails": 395
+  }
+ },
+ "set16_d5_T50_pL0.001": {
+  "mwpm": {
+   "pfail": 0.173,
+   "fails": 3460
+  },
+  "corr": {
+   "pfail": 0.15505,
+   "fails": 3101
+  },
+  "bm": {
+   "pfail": 0.14505,
+   "fails": 2901
+  }
+ },
+ "set17_d5_T50_pL0.002": {
+  "mwpm": {
+   "pfail": 0.2929,
+   "fails": 5858
+  },
+  "corr": {
+   "pfail": 0.2731,
+   "fails": 5462
+  },
+  "bm": {
+   "pfail": 0.2607,
+   "fails": 5214
+  }
+ },
+ "set18_d7_T10_pL0": {
+  "mwpm": {
+   "pfail": 0.00205,
+   "fails": 41
+  },
+  "corr": {
+   "pfail": 0.0011,
+   "fails": 22
+  },
+  "bm": {
+   "pfail": 0.0011,
+   "fails": 22
+  }
+ },
+ "set19_d7_T10_pL0.001": {
+  "mwpm": {
+   "pfail": 0.01685,
+   "fails": 337
+  },
+  "corr": {
+   "pfail": 0.0126,
+   "fails": 252
+  },
+  "bm": {
+   "pfail": 0.01145,
+   "fails": 229
+  }
+ },
+ "set20_d7_T10_pL0.002": {
+  "mwpm": {
+   "pfail": 0.0356,
+   "fails": 712
+  },
+  "corr": {
+   "pfail": 0.0296,
+   "fails": 592
+  },
+  "bm": {
+   "pfail": 0.02565,
+   "fails": 513
+  }
+ },
+ "set21_d7_T20_pL0": {
+  "mwpm": {
+   "pfail": 0.00455,
+   "fails": 91
+  },
+  "corr": {
+   "pfail": 0.0018,
+   "fails": 36
+  },
+  "bm": {
+   "pfail": 0.00265,
+   "fails": 53
+  }
+ },
+ "set22_d7_T20_pL0.001": {
+  "mwpm": {
+   "pfail": 0.0506,
+   "fails": 1012
+  },
+  "corr": {
+   "pfail": 0.04345,
+   "fails": 869
+  },
+  "bm": {
+   "pfail": 0.0391,
+   "fails": 782
+  }
+ },
+ "set23_d7_T20_pL0.002": {
+  "mwpm": {
+   "pfail": 0.11555,
+   "fails": 2311
+  },
+  "corr": {
+   "pfail": 0.1061,
+   "fails": 2122
+  },
+  "bm": {
+   "pfail": 0.0948,
+   "fails": 1896
+  }
+ },
+ "set24_d7_T50_pL0": {
+  "mwpm": {
+   "pfail": 0.01135,
+   "fails": 227
+  },
+  "corr": {
+   "pfail": 0.0046,
+   "fails": 92
+  }
+ },
+ "set25_d7_T50_pL0.001": {
+  "mwpm": {
+   "pfail": 0.1689,
+   "fails": 3378
+  },
+  "corr": {
+   "pfail": 0.14395,
+   "fails": 2879
+  }
+ },
+ "set26_d7_T50_pL0.002": {
+  "mwpm": {
+   "pfail": 0.32245,
+   "fails": 6449
+  },
+  "corr": {
+   "pfail": 0.3046,
+   "fails": 6092
+  },
+  "bm": {
+   "pfail": 0.28085,
+   "fails": 5617
   }
  }
 }
