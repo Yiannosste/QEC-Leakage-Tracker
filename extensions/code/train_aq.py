@@ -2,7 +2,7 @@
 
 Same data, same split (train for fitting, val for model selection, test never read here), same sampler
 (a random run per step), same optimiser and schedule as train_votenet.py. One model for all 17 runs.
-usage: python train_aq.py --tag aq2 --epochs 30 --steps 300 --warm 5
+usage: python train_aq.py --tag aq3 --epochs 30 --steps 300 --warm 5
        python train_aq.py --tag aq1 --predict 1          # writes <EXT_OUT>/<run>/aq_<tag>_logit.npy (val + test)
 """
 import os, json, time, argparse
@@ -20,6 +20,7 @@ ap.add_argument("--hidden", type=int, default=64); ap.add_argument("--layers", t
 ap.add_argument("--heads", type=int, default=4); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--threads", type=int, default=2); ap.add_argument("--val_n", type=int, default=3000)
 ap.add_argument("--predict", type=int, default=0)
+ap.add_argument("--lr_long", type=float, default=2e-4)
 ap.add_argument("--warm", type=int, default=5)   # first epochs on T5, T10, T20 only (see below)
 a = ap.parse_args()
 torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
@@ -57,7 +58,20 @@ def batch(run, idx):
 
 net = AQNet(a.hidden, a.layers, a.heads)
 opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=a.wd)
-sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=a.epochs * a.steps, pct_start=0.1)
+import math
+W, TOT = max(a.warm, 1) * a.steps, a.epochs * a.steps
+
+
+def lr_mult(k):
+    """Warm phase: 10 % linear ramp to lr, cosine down to lr_long. Then cosine from lr_long to ~0."""
+    f = a.lr_long / a.lr
+    if k < W:
+        if k < 0.1 * W: return 0.04 + 0.96 * k / (0.1 * W)
+        u = (k - 0.1 * W) / (0.9 * W); return f + (1 - f) * 0.5 * (1 + math.cos(math.pi * u))
+    u = (k - W) / max(TOT - W, 1); return 0.01 * f + 0.99 * f * 0.5 * (1 + math.cos(math.pi * min(u, 1.0)))
+
+
+sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_mult)
 print("params", sum(p.numel() for p in net.parameters()), flush=True)
 
 
@@ -75,7 +89,8 @@ def evaluate():
 # Warm start: trained on all 17 runs from step one, this network sits on the "predict the per-run base rate"
 # plateau and never leaves it (tested: collapse with and without the noisy alpha runs at lr 3e-4..1e-3,
 # but it leaves the plateau within a few hundred steps on T5 alone and on T5, T10, T20 mixed). So the first
-# `warm` epochs use T5, T10, T20 only, then all 17. Like AlphaQubit's pretrain then fine-tune; selection stays on val of all runs.
+# `warm` epochs use T5, T10, T20 only, then all 17. The T50 and T100 batches at lr 1e-3 then give gradient spikes
+# that throw it back onto the plateau within ten steps (tested); at lr 2e-4 they do not. Hence lr_long. Like AlphaQubit's pretrain then fine-tune; selection stays on val of all runs.
 warm_runs = [r for r in a.runs if "alpha" not in r and T_of(r) <= 20]
 best, hist, start = 1e9, [], 1
 state_f = f"{out}/{a.tag}_state.pt"                    # resume after an interruption (one file, rewritten each epoch)

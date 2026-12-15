@@ -24,6 +24,10 @@ Exact McNemar test on the pooled shots: p = 10⁻⁷⁵.
 A second training seed gives the same picture: 7 281 errors, again ahead in all 17 settings.
 Averaging all four networks gives 7 229 errors (17.1 % fewer than the GNN-RNN).
 
+The GNN-RNN is not the only rival. I also ran belief-matching, BP-OSD, correlated matching, exact max-likelihood (noise model refit on train shots only) and an AlphaQubit-style transformer on the same shots.
+The best of them, the AlphaQubit-style model, makes 8 451 errors; the best classical one, belief-matching, 8 790.
+None beats the ensemble on any run. Details in [notes/05_offline_baselines.md](notes/05_offline_baselines.md).
+
 ![Failure rate on the test split](paper/fig_main.png)
 
 ## The idea
@@ -44,7 +48,7 @@ Averaging all four networks gives 7 229 errors (17.1 % fewer than the GNN-RNN).
 | folder | content |
 |---|---|
 | `paper/` | the write-up and its figures |
-| `notes/` | working notes: where the old tracker stood, the mapping to communications, the two estimators |
+| `notes/` | working notes: where the old tracker stood, the mapping to communications, the two estimators, the general decoder, the offline baselines |
 | `code/` | all scripts |
 | `models/` | trained checkpoints (`v1` vote network, `s1` StreamNet, `sim_s` simulation) |
 | `results/` | benchmark outputs as JSON |

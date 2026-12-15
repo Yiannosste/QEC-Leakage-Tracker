@@ -1,0 +1,148 @@
+{
+ "set0_d3_T10_pL0": {
+  "mwpm": {
+   "pfail": 0.0219,
+   "fails": 438
+  },
+  "corr": {
+   "pfail": 0.0247,
+   "fails": 494
+  },
+  "bm": {
+   "pfail": 0.01905,
+   "fails": 381
+  },
+  "bposd": {
+   "pfail": 0.0178,
+   "fails": 356
+  },
+  "ml": {
+   "pfail": 0.0161,
+   "fails": 322
+  }
+ },
+ "set1_d3_T10_pL0.001": {
+  "mwpm": {
+   "pfail": 0.0416,
+   "fails": 832
+  },
+  "corr": {
+   "pfail": 0.0436,
+   "fails": 872
+  },
+  "bm": {
+   "pfail": 0.03665,
+   "fails": 733
+  },
+  "bposd": {
+   "pfail": 0.03485,
+   "fails": 697
+  },
+  "ml": {
+   "pfail": 0.02995,
+   "fails": 599
+  }
+ },
+ "set2_d3_T10_pL0.002": {
+  "mwpm": {
+   "pfail": 0.0624,
+   "fails": 1248
+  },
+  "corr": {
+   "pfail": 0.06505,
+   "fails": 1301
+  },
+  "bm": {
+   "pfail": 0.05505,
+   "fails": 1101
+  },
+  "bposd": {
+   "pfail": 0.0538,
+   "fails": 1076
+  },
+  "ml": {
+   "pfail": 0.0485,
+   "fails": 970
+  }
+ },
+ "set3_d3_T20_pL0": {
+  "mwpm": {
+   "pfail": 0.0401,
+   "fails": 802
+  },
+  "corr": {
+   "pfail": 0.04645,
+   "fails": 929
+  },
+  "bm": {
+   "pfail": 0.0329,
+   "fails": 658
+  },
+  "bposd": {
+   "pfail": 0.0323,
+   "fails": 646
+  },
+  "ml": {
+   "pfail": 0.0269,
+   "fails": 538
+  }
+ },
+ "set4_d3_T20_pL0.001": {
+  "mwpm": {
+   "pfail": 0.0854,
+   "fails": 1708
+  },
+  "corr": {
+   "pfail": 0.0892,
+   "fails": 1784
+  },
+  "bm": {
+   "pfail": 0.07525,
+   "fails": 1505
+  },
+  "bposd": {
+   "pfail": 0.0709,
+   "fails": 1418
+  },
+  "ml": {
+   "pfail": 0.0634,
+   "fails": 1268
+  }
+ },
+ "set5_d3_T20_pL0.002": {
+  "mwpm": {
+   "pfail": 0.1283,
+   "fails": 2566
+  },
+  "corr": {
+   "pfail": 0.1337,
+   "fails": 2674
+  },
+  "bm": {
+   "pfail": 0.1183,
+   "fails": 2366
+  },
+  "bposd": {
+   "pfail": 0.111,
+   "fails": 2220
+  },
+  "ml": {
+   "pfail": 0.099,
+   "fails": 1980
+  }
+ },
+ "set6_d3_T50_pL0": {
+  "mwpm": {
+   "pfail": 0.09845,
+   "fails": 1969
+  },
+  "corr": {
+   "pfail": 0.10905,
+   "fails": 2181
+  },
+  "bm": {
+   "pfail": 0.0794,
+   "fails": 1588
+  }
+ }
+}

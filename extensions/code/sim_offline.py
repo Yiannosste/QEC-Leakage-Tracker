@@ -31,3 +31,14 @@ for i in a.sets:
         summ.setdefault(f"set{i}_d{d}_T{T}_pL{pL}", {})[name.replace("_tr", "")] = dict(pfail=float(fail.mean()), fails=int(fail.sum()))
         print(f"set {i} d={d} T={T} pL={pL} {name}: P_fail {fail.mean():.4f} ({time.time() - t:.0f} s)", flush=True)
         json.dump(summ, open(summ_path, "w"), indent=1)
+
+# Same numbers in the key format of eval_leak.py (d{d}_T{T}_pL{pL}), with the failing shot indices,
+# so any pair of decoders on these sets can be compared with a paired test.
+exp = {}
+for i, (d, T, pL) in enumerate(SETS):
+    for name in ["mwpm", "corr", "bm", "bposd", "ml"]:
+        f = f"{od}/set{i}_{name}_fail.npy"
+        if not os.path.exists(f): continue
+        fail = np.load(f); e = exp.setdefault(f"d{d}_T{T}_pL{pL}", dict(d=d, T=T, pL=pL, shots=len(fail)))
+        e[name] = dict(fails=int(fail.sum()), pfail=float(fail.mean()), fail_idx=np.nonzero(fail)[0].tolist())
+json.dump(exp, open(f"{REPO}/extensions/results/offline_memory_leak.json", "w"))
