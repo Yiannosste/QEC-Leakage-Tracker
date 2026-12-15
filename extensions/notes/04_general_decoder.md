@@ -115,6 +115,7 @@ Without leakage, against belief-matching on the same shots:
 - No comparison with the GNN-RNN on these sets: its released models are trained without leakage and live on Zenodo.
 - Simulation only. LeakFlag needs the circuit, not just an error model, so the ibm_berlin memory runs need another route. GenNet+M on those runs is in [06_ibm_memory.md](06_ibm_memory.md).
 - One seed, one leakage model (τ = 10, every qubit leaks at the same rate).
+- A sampler bug (found later, see note 08): in each 20 000-shot test set the last 32 shots got no leakage noise, though their leak record says they did. That is 0.16 % of shots, and only the oracle reads the record. The sets are kept as they were (`legacy=True`) so all numbers here stay reproducible.
 - ρ, the threshold and the gate were picked on validation sets, not the test sets.
 - Belief-matching is slow: about 60 ms per shot at d = 7, T = 50 on one core.
 
