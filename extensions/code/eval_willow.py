@@ -44,7 +44,13 @@ def _dec(args):
     return lo, G["bm"].decode_flags(G["D"][lo:hi], G["PI"][lo:hi], G["qs"], rho, TH, gate)
 
 
-def decode(bm, D, PI, qs, rho, gate, use=True):
+def decode(bm, D, PI, qs, rho, gate, use=True, base=None):
+    """base: plain belief-matching predictions. With a gate, shots whose top flag is below it decode exactly as plain
+    belief-matching, so only the other shots are decoded again."""
+    if use and base is not None and gate > 0:
+        idx = np.nonzero(PI.max((1, 2)) > gate)[0]; pred = base.copy()
+        if len(idx): pred[idx] = decode(bm, D[idx], PI[idx], qs, rho, gate)
+        return pred
     torch.set_num_threads(1); G.update(bm=bm, D=D, PI=PI, qs=qs); pred = np.zeros(len(D), bool)
     with mp.get_context("fork").Pool(a.procs) as pool:
         for lo, p in pool.imap_unordered(_dec, [(lo, min(len(D), lo + 200), rho, gate, use) for lo in range(0, len(D), 200)]): pred[lo:lo + len(p)] = p
@@ -63,8 +69,8 @@ if a.tune:
     tune = [e for e in experiments(cycles=10) + experiments(cycles=30) if e["patch"] in ("d3_at_q6_7", "d3_at_q4_9", "d5_at_q4_7", "d5_at_q6_9")]
     for e in tune:
         cn, D, O, bm = setup(e, TUNE); PI, qs = flags(cn, D)
-        base = (decode(bm, D, PI, qs, 0, 0, use=False) != O).sum()
-        for k in grid: score[k] += np.log(((decode(bm, D, PI, qs, *k) != O).sum() + 1) / (base + 1))
+        bp = decode(bm, D, PI, qs, 0, 0, use=False); base = (bp != O).sum()
+        for k in grid: score[k] += np.log(((decode(bm, D, PI, qs, *k, base=bp) != O).sum() + 1) / (base + 1))
         print("tune", e["patch"], e["basis"], e["rounds"], "BM", base, {f"{r}/{g}": round(v, 3) for (r, g), v in score.items()}, flush=True)
     best = min(score, key=score.get)
     json.dump(dict(rho=best[0], gate=best[1], thresh=TH, scores={f"{r}/{g}": v for (r, g), v in score.items()}), open(cfg_path, "w"), indent=1)
@@ -76,7 +82,8 @@ for e in sorted(experiments(), key=lambda e: (e["distance"], e["rounds"], e["pat
     key = f"{e['patch']}_{e['basis']}_r{e['rounds']}"
     if key in res: continue
     t0 = time.time(); cn, D, O, bm = setup(e, TEST); PI, qs = flags(cn, D)
-    f = {"bm": decode(bm, D, PI, qs, 0, 0, use=False) != O, "lbm": decode(bm, D, PI, qs, cfg["rho"], cfg["gate"]) != O}
+    bp = decode(bm, D, PI, qs, 0, 0, use=False)
+    f = {"bm": bp != O, "lbm": decode(bm, D, PI, qs, cfg["rho"], cfg["gate"], base=bp) != O}
     for k, pw in GOOGLE.items(): f[k] = google(e["path"], pw)[0][TEST] != O
     r = dict(patch=e["patch"], basis=e["basis"], rounds=e["rounds"], d=e["distance"], shots=len(O), max_flag_mean=float(PI.max((1, 2)).mean()))
     for k, v in f.items(): r[k] = dict(fails=int(v.sum()), ci=wilson(int(v.sum()), len(O)), fail_idx=np.nonzero(v)[0].tolist())
