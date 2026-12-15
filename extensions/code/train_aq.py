@@ -2,7 +2,7 @@
 
 Same data, same split (train for fitting, val for model selection, test never read here), same sampler
 (a random run per step), same optimiser and schedule as train_votenet.py. One model for all 17 runs.
-usage: python train_aq.py --tag aq1 --epochs 30 --steps 300
+usage: python train_aq.py --tag aq2 --epochs 30 --steps 300 --warm 5
        python train_aq.py --tag aq1 --predict 1          # writes <EXT_OUT>/<run>/aq_<tag>_logit.npy (val + test)
 """
 import os, json, time, argparse
@@ -20,6 +20,7 @@ ap.add_argument("--hidden", type=int, default=64); ap.add_argument("--layers", t
 ap.add_argument("--heads", type=int, default=4); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--threads", type=int, default=2); ap.add_argument("--val_n", type=int, default=3000)
 ap.add_argument("--predict", type=int, default=0)
+ap.add_argument("--warm", type=int, default=5)   # first epochs on T5, T10, T20 only (see below)
 a = ap.parse_args()
 torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
 out = f"{OUT}/models"; os.makedirs(out, exist_ok=True)
@@ -71,11 +72,23 @@ def evaluate():
     net.train(); return res
 
 
-best, hist = 1e9, []
-for ep in range(1, a.epochs + 1):
+# Warm start: trained on all 17 runs from step one, this network sits on the "predict the per-run base rate"
+# plateau and never leaves it (tested: collapse with and without the noisy alpha runs at lr 3e-4..1e-3,
+# but it leaves the plateau within a few hundred steps on T5 alone and on T5, T10, T20 mixed). So the first
+# `warm` epochs use T5, T10, T20 only, then all 17. Like AlphaQubit's pretrain then fine-tune; selection stays on val of all runs.
+warm_runs = [r for r in a.runs if "alpha" not in r and T_of(r) <= 20]
+best, hist, start = 1e9, [], 1
+state_f = f"{out}/{a.tag}_state.pt"                    # resume after an interruption (one file, rewritten each epoch)
+if os.path.exists(state_f):
+    st = torch.load(state_f, weights_only=False)
+    net.load_state_dict(st["net"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
+    rng = st["rng"]; torch.set_rng_state(st["torch_rng"]); best, hist, start = st["best"], st["hist"], st["epoch"] + 1
+    print("resumed at epoch", start, flush=True)
+for ep in range(start, a.epochs + 1):
     t0 = time.time(); ls = 0.0
     for _ in range(a.steps):
-        run = a.runs[rng.integers(len(a.runs))]
+        pool = warm_runs if ep <= a.warm else a.runs
+        run = pool[rng.integers(len(pool))]
         idx = np.sort(rng.choice(data[run]["tr"], a.bs_long if T_of(run) >= 50 else a.bs, replace=False))
         x, y = batch(run, idx)
         loss = F.binary_cross_entropy_with_logits(net(x), y)
@@ -88,3 +101,6 @@ for ep in range(1, a.epochs + 1):
         best = score
         torch.save(dict(cfg=net.cfg, state_dict=net.state_dict(), args=vars(a), epoch=ep), f"{out}/{a.tag}.pt")
     json.dump(hist, open(f"{out}/{a.tag}_hist.json", "w"))
+    torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), rng=rng, torch_rng=torch.get_rng_state(),
+                    best=best, hist=hist, epoch=ep), state_f + ".tmp")
+    os.replace(state_f + ".tmp", state_f)

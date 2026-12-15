@@ -11,14 +11,14 @@ Decoders (suffix _tr = train-fitted DEM):
     bposd_tr   BP-OSD (ldpc, min-sum BP + OSD-CS order 10)
     tess_tr    Tesseract (A* search for the most likely error); off by default, too slow at T = 100 and never above ml_tr
     ml_tr      exact maximum likelihood (ml_sweep.py): the optimum for this DEM; soft output
-Only the val and test shots are decoded (val for the stack weights, test for the score).
+Only the test shots are decoded by default (--parts val test for stacking a soft decoder such as ml_tr).
 Output: <EXT_OUT>/<run>/<name>_logit.npy (file order, 0 for shots not decoded), read by benchmark.py.
 """
 import os, sys, time, json, argparse
 from collections import defaultdict
 from itertools import combinations
 import numpy as np, stim, torch
-from common import RUNS, OUT, load_run, part_indices
+from common import RUNS, OUT, load_run, part_indices, T_of, paths
 
 HARD = 8.0   # logit magnitude given to hard decisions
 
@@ -62,6 +62,31 @@ def refit_dem(dem, events):
     for inst, ds in insts:
         p = prob(ds) if 1 <= len(ds) <= 4 else 0.0
         out.append("error", min(max(p, 1e-10), 0.5 - 1e-10), inst.targets_copy())
+    return out
+
+
+def decompose_like(dem, run):
+    """The shipped DEM has undecomposed hyperedges (3 or 4 detectors). Correlated matching and belief-matching need
+    each one split into graph-like pieces ('^'). The error structure is exactly that of the stability template circuit,
+    so each instruction takes the decomposition stim gives for the same (detectors, observable) in the template."""
+    sys.path.insert(0, paths.GNNRNN_REPO)
+    from gnnrnn import circuits
+    tmpl = circuits.stability_circuit(T_of(run), 1e-3).detector_error_model(decompose_errors=True)
+    def xor_key(ts):
+        d, o = set(), 0
+        for t in ts:
+            if t.is_relative_detector_id(): d ^= {t.val}
+            elif t.is_logical_observable_id(): o ^= 1
+        return tuple(sorted(d)), o
+    best = {}
+    for inst in tmpl.flattened():
+        if inst.type == "error":
+            k = xor_key(inst.targets_copy()); p = inst.args_copy()[0]
+            if k not in best or p > best[k][0]: best[k] = (p, inst.targets_copy())
+    out = stim.DetectorErrorModel()
+    for inst in dem.flattened():
+        if inst.type != "error": continue
+        out.append("error", inst.args_copy()[0], best[xor_key(inst.targets_copy())][1])
     return out
 
 
@@ -113,7 +138,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="*", default=RUNS)
     ap.add_argument("--names", nargs="*", default=["mwpm_tr", "corr_tr", "bm_tr", "bposd_tr", "ml_tr"])
-    ap.add_argument("--parts", nargs="*", default=["val", "test"])
+    ap.add_argument("--parts", nargs="*", default=["test"])
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
@@ -122,7 +147,7 @@ if __name__ == "__main__":
         os.makedirs(f"{OUT}/{run}", exist_ok=True)
         path = f"{OUT}/{run}/dem_train.dem"
         if not os.path.exists(path):
-            refit_dem(dem, dets[part_indices(dets, "train")]).to_file(path)
+            decompose_like(refit_dem(dem, dets[part_indices(dets, "train")]), run).to_file(path)
         dem_tr = stim.DetectorErrorModel.from_file(path)
         idx = np.sort(np.concatenate([part_indices(dets, p) for p in a.parts]))
         nz = idx[dets[idx].any(1)]                      # trivial shots: every decoder says "no flip"
@@ -133,5 +158,5 @@ if __name__ == "__main__":
             t = time.time(); logit = np.zeros(len(dets)); logit[idx] = -HARD
             logit[nz] = fn(dets[nz])
             np.save(fout, logit)
-            te = part_indices(dets, "val")
-            print(f"{run} {name}: {time.time() - t:.0f} s, val P_fail {((logit[te] > 0) != obs[te]).mean():.4f}", flush=True)
+            te = part_indices(dets, a.parts[-1])
+            print(f"{run} {name}: {time.time() - t:.0f} s, {a.parts[-1]} P_fail {((logit[te] > 0) != obs[te]).mean():.4f}", flush=True)
