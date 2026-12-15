@@ -199,8 +199,18 @@ These runs use a cheaper protocol: the seven T = 20 runs only, 12 epochs, valida
 | vote network with parity read-out | 0.0464 | 0.0572 | 0.0612 | 0.0746 | 0.1086 | 0.2048 | 0.3776 |
 | StreamNet without attention | 0.0561 | 0.0650 | 0.0740 | 0.1008 | 0.1654 | 0.2750 | 0.4088 |
 | StreamNet | 0.0436 | 0.0538 | 0.0588 | 0.0660 | 0.0928 | 0.1658 | 0.3208 |
+| StreamNet, hidden size 96 (4 times the parameters) | 0.0450 | 0.0534 | 0.0598 | 0.0670 | 0.0936 | 0.1716 | 0.3214 |
+| StreamNet, 30 % of the training shots | 0.0432 | 0.0534 | 0.0620 | 0.0680 | 0.0910 | 0.1700 | 0.3196 |
+| StreamNet, 10 % of the training shots | 0.0475 | 0.0536 | 0.0654 | 0.0702 | 0.1040 | 0.1770 | 0.3364 |
 
-Two things follow. The parity read-out alone gives nothing: a single recurrent state does not produce useful per-check votes. And the streams without attention are worse than everything else. The gain of StreamNet comes from the exchange between checks in the same round.
+The runs with hidden size 96 and with 30 % of the shots stopped one epoch early (11 of 12), when the machine restarted.
+
+Four things follow.
+
+- The parity read-out alone gives nothing: a single recurrent state does not produce useful per-check votes.
+- The streams without attention are worse than everything else. The gain of StreamNet comes from the exchange between checks in the same round.
+- A wider network does not help. Capacity is not the limit at this size.
+- The network needs few labels. With 30 % of the training shots (24 000 at α = 0, 12 000 per rotated run) it matches the full-data model within the noise. With 10 % it still beats MWPM in all seven runs and the GNN-RNN in four.
 
 ### 6.4 Second seed
 
@@ -303,6 +313,6 @@ I read this as follows. The summed vote is the right shape for stability and onl
 - **Two seeds.** Each network was trained twice. The spread is about 1 % of the errors, but two runs are a small sample.
 - **Simulation is not a win.** With an exact error model and no leakage, matching beats StreamNet at d = 3 (Section 7).
 - **One device, one distance.** All hardware results are for d = 3 on `ibm_berlin`. The vote picture holds for any distance, but I have no d = 5 stability data to test it.
-- **Labels are required.** The decoders are trained on 80 000 labelled shots per run. A stability experiment gives labels for free, since the expected product is known. Logical operations inside an algorithm do not.
+- **Labels are required.** The decoders are trained on 80 000 labelled shots per run, although 30 % of them give the same result on the T = 20 runs (Section 6.3). A stability experiment gives labels for free, since the expected product is known. Logical operations inside an algorithm do not.
 - **Bidirectional.** The networks read the whole shot before they answer. A real-time decoder would need a causal version with a short look-ahead.
 - **The vote is exact only for stability.** In a memory experiment the outcome is not a product of readings of one bit. Section 8 tests the same network there and reports what happens.
