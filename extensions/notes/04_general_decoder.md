@@ -77,7 +77,8 @@ p is the exact McNemar test against the best blind decoder of each set, on the s
 - **d = 5 and 7 with leakage:** 32 to 58 % fewer errors than belief-matching, in all 12 sets, p < 10⁻⁹.
 - **d = 3 with leakage:** better than exact maximum likelihood at p_L = 2·10⁻³ (−5 to −11 %, p < 0.003), level at p_L = 10⁻³. Maximum likelihood is the best any decoder can do with the leak-free model. Knowing where leakage is beats it.
 - **The gain grows with distance again:** about 35 % at d = 5, about 50 % at d = 7, which LeakFlag never saw.
-- **Without leakage it loses:** 18 to 67 % more errors than the best blind decoder (+30 % against exact ML at d = 3). LeakFlag never saw p_L = 0 in training, so it flags qubits that are fine. Next step: train with p_L = 0 included.
+- **Without leakage it loses:** 18 to 67 % more errors than the best blind decoder (+30 % against exact ML at d = 3). It flags qubits that are fine.
+- I tried to fix that by fine-tuning LeakFlag for 25 minutes with p_L = 0 shots included (`lf2`), and by a grid over ρ and the flag threshold. On fresh validation sets (8 sets, 3 000 shots each, `results/lbm_select_val.json`) the best setting beat the current one by about 2 % on average, within noise. So I did not score it on the test sets. The no-leakage gap stays open. A fix needs more than a retrained guesser, for example a switch back to plain belief-matching when no flag is confident.
 - LeakFlag + BM gets about 60 to 80 % of the way from belief-matching to the oracle.
 
 ## What this does not show yet
