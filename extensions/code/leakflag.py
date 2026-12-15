@@ -69,6 +69,7 @@ if __name__ == "__main__":
     ap.add_argument("--bs", type=int, default=64); ap.add_argument("--hidden", type=int, default=48); ap.add_argument("--blocks", type=int, default=3)
     ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--hours", type=float, default=1.5); ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--eval_every", type=int, default=300); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--init", default="", help="start from this checkpoint (fine-tuning)")
     a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed)
     GRID = [(d, T, p, pL) for d in a.train_d for T in a.train_T for p in a.ps for pL in a.pLs if (d * d - 1) * (T + 1) <= a.max_nodes or d == 3]
     _S, _G = {}, {}
@@ -89,12 +90,14 @@ if __name__ == "__main__":
         qg = graph(d, T)[2]
         return (d, T), D, L[:, qg.qubits, :]
 
-    VAL = [(d, 10, 3e-3, pL) for d in (3, 5, 7) for pL in (1e-3, 2e-3)]
+    VAL = [(d, 10, 3e-3, pL) for d in (3, 5, 7) for pL in (1e-3, 2e-3)] + [(d, 10, 3e-3, 0.0) for d in (3, 5)]
     val = []
     for i, (d, T, p, pL) in enumerate(VAL):
         D, O, L = sampler(d, T, p).sample(1000, pL, a.tau, seed=10**6 + 50 + i); val.append(((d, T), D, L[:, graph(d, T)[2].qubits, :]))
 
-    net = LeakFlag(a.hidden, a.blocks); opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-4)
+    net = LeakFlag(a.hidden, a.blocks)
+    if a.init: net.load_state_dict(torch.load(a.init)["state_dict"])
+    opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-4)
     print("params", sum(p.numel() for p in net.parameters()), flush=True)
 
     @torch.no_grad()

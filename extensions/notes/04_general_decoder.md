@@ -47,18 +47,54 @@ All 27 sets are in `results/leak_test_lf1.json`.
 - **d = 3:** LeakFlag is 1 to 12 % worse than MWPM. The oracle is worse too, so the problem is the reweighting, not the guess. At d = 3 a cheap edge near a leaked qubit is already most of a logical error.
 - LeakFlag gets 70 to 85 % of the way from MWPM to the oracle.
 
+## LeakFlag on top of belief-matching
+
+The baseline benchmark ([05_offline_baselines.md](05_offline_baselines.md)) showed that MWPM is too weak a bar.
+Belief-matching and correlated matching beat LeakFlag + MWPM without leakage, and at d = 3 exact maximum likelihood beats even the oracle.
+So I moved the flags one step earlier (`code/leak_bm.py`).
+Belief-matching first runs belief propagation (BP) on the full error model, then matches with the BP posteriors.
+I raise the BP prior of every error mechanism that acts on a flagged qubit in that round: p → p + (1 − 2p) ρ π.
+ρ = 0.15, picked on validation sets. Same LeakFlag model `lf1`, same 27 test sets, scored once.
+
+All decoders on the same shots (`results/memory_leak_table.md`, built by `code/compare_memory.py`):
+
+| d | T | p_L | belief-matching | best blind decoder | LeakFlag + BM | oracle + BM | vs best blind |
+|---|---|---|---|---|---|---|---|
+| 3 | 10 | 0.002 | 0.0551 | 0.0485 (exact ML) | 0.0430 | 0.0357 | −11 % |
+| 3 | 20 | 0.002 | 0.1183 | 0.0990 (exact ML) | 0.0930 | 0.0772 | −6 % |
+| 5 | 10 | 0.002 | 0.0382 | 0.0382 (BM) | 0.0227 | 0.0165 | −40 % |
+| 5 | 20 | 0.001 | 0.0482 | 0.0482 (BM) | 0.0280 | 0.0237 | −42 % |
+| 5 | 50 | 0.002 | 0.2607 | 0.2607 (BM) | 0.1782 | 0.1450 | −32 % |
+| 7 | 10 | 0.002 | 0.0256 | 0.0256 (BM) | 0.0126 | 0.0077 | −51 % |
+| 7 | 20 | 0.002 | 0.0948 | 0.0948 (BM) | 0.0401 | 0.0282 | −58 % |
+| 7 | 50 | 0.002 | 0.2808 | 0.2808 (BM) | 0.1567 | | −44 % |
+| 5 | 20 | 0 | 0.0074 | 0.0074 (BM) | 0.0087 | | +18 % |
+| 7 | 50 | 0 | 0.0055 | 0.0046 (corr.) | 0.0067 | | +46 % |
+
+"Blind" means the decoder gets the leak-free error model: MWPM, correlated matching, belief-matching, BP-OSD, exact ML (d = 3 only).
+p is the exact McNemar test against the best blind decoder of each set, on the same shots.
+
+- **d = 5 and 7 with leakage:** 32 to 58 % fewer errors than belief-matching, in all 12 sets, p < 10⁻⁹.
+- **d = 3 with leakage:** better than exact maximum likelihood at p_L = 2·10⁻³ (−5 to −11 %, p < 0.003), level at p_L = 10⁻³. Maximum likelihood is the best any decoder can do with the leak-free model. Knowing where leakage is beats it.
+- **The gain grows with distance again:** about 35 % at d = 5, about 50 % at d = 7, which LeakFlag never saw.
+- **Without leakage it loses:** 18 to 67 % more errors than the best blind decoder (+30 % against exact ML at d = 3). LeakFlag never saw p_L = 0 in training, so it flags qubits that are fine. Next step: train with p_L = 0 included.
+- LeakFlag + BM gets about 60 to 80 % of the way from belief-matching to the oracle.
+
 ## What this does not show yet
 
-- MWPM is the only baseline here. Correlated matching, belief matching, BP-OSD and tensor-network decoders come from the baseline benchmark.
+- No tensor-network decoder at d = 5 and 7, and no exact ML beyond d = 3.
 - No comparison with the GNN-RNN on these sets: its released models are trained without leakage and live on Zenodo.
 - Simulation only. LeakFlag needs the circuit, not just an error model, so the ibm_berlin memory runs need another route. GenNet+M on those runs is in [06_ibm_memory.md](06_ibm_memory.md).
 - One seed, one leakage model (τ = 10, every qubit leaks at the same rate).
 - ρ and the threshold were picked on validation sets, not the test sets.
+- Belief-matching is slow: about 60 ms per shot at d = 7, T = 50 on one core.
 
 ## Reproduce
 
 ```bash
 cd extensions/code
 python leakflag.py --tag lf1 --hours 1.5                       # or use models/lf1.pt
-python eval_leak.py --ckpt ../models/lf1.pt --tag lf1 --tune 1 # tune on validation, then score the test sets
+python eval_leak.py --ckpt ../models/lf1.pt --tag lf1 --tune 1 # LeakFlag + MWPM: tune on validation, then score the test sets
+python eval_leak_bm.py --ckpt ../models/lf1.pt --tag lf1 --tune 1 # LeakFlag + belief-matching
+python compare_memory.py                                       # one table with the offline baselines
 ```
