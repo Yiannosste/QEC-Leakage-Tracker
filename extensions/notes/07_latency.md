@@ -47,8 +47,34 @@ These are estimates from counting multiply-adds, not a measurement.
 - To keep up with a 1.1 µs round: about 1, 3 and 6 TMAC/s. FPGAs with AI engines (AMD Versal class) list this much 8-bit throughput on paper. A mid-range FPGA does not.
 - Two changes would make it realistic:
   1. **Stream it.** The GRU reads time in both directions, so LeakFlag waits for the whole shot. A causal GRU with a fixed look-ahead of the attention window (8 rounds, about 9 µs on Willow) would let it run round by round.
-  2. **Shrink it.** Hidden size 48 → 24 cuts the work about 4 times. Distilling `lf1` into a smaller network is a standard next step. I have not tried it yet.
+  2. **Shrink it.** Hidden size 48 → 24 cuts the work about 4 times.
+  I tried both in one model, next section.
 - The flag only reweights the matching graph. So the FPGA side is LeakFlag plus a matcher that accepts new weights each round, for example a sparse-blossom or union-find core.
+
+## A streaming, smaller LeakFlag
+
+I trained `lfs1` exactly like `lf1` (1.5 h, d = 3 and 5 only), with three changes:
+
+- **Causal.** The GRU and the attention only look back. A flag for round r is ready 3 rounds later (`--causal 1 --look 3` in `code/leakflag.py`). I checked it: changing one round moves only the flags from 3 rounds before it onward.
+- **Smaller.** Hidden size 24 instead of 48: 39 k parameters instead of 135 k.
+- **Cheaper.** 1.95 M multiply-adds per round at d = 7 instead of 6.8 M, so about 1.8 TMAC/s to keep up with a 1.1 µs round.
+
+ρ and the threshold were tuned on validation sets, then I scored the 27 test sets once with reweighted MWPM (`results/leak_test_lfs1.json`).
+
+| d | T | p_L | MWPM | `lf1` + MWPM | `lfs1` + MWPM | `lfs1` vs `lf1` | p |
+|---|---|---|---|---|---|---|---|
+| 5 | 10 | 0.002 | 0.0461 | 0.0306 | 0.0298 | −3 % | 0.31 |
+| 5 | 50 | 0.002 | 0.2929 | 0.2213 | 0.2186 | −1 % | 0.28 |
+| 7 | 10 | 0.002 | 0.0356 | 0.0168 | 0.0170 | +1 % | 0.74 |
+| 7 | 20 | 0.002 | 0.1155 | 0.0563 | 0.0546 | −3 % | 0.17 |
+| 7 | 50 | 0.002 | 0.3225 | 0.2076 | 0.2024 | −3 % | 0.03 |
+| 7 | 50 | 0 | 0.0114 | 0.0109 | 0.0123 | +12 % | 0.002 |
+| 3 | 10 | 0.002 | 0.0624 | 0.0699 | 0.0732 | +5 % | 0.001 |
+
+- **At d = 5 and 7 the streaming model is as good as the full one.** Within ±6 % in 17 of 18 sets, and still 25 to 55 % fewer errors than MWPM with leakage.
+- **At d = 3 it is 3 to 8 % worse than `lf1`.** Neither helps MWPM at d = 3 (see note 04).
+- **One bad set:** d = 7, T = 50 without leakage, +12 % against `lf1`. A gate as in note 04 should fix it. I have not tried it on `lfs1`.
+- **On a CPU it is barely faster** (16.7 ms instead of 23 ms per shot at d = 7, T = 50, `results/latency_lfs1.json`). PyTorch overhead dominates at this size. The gain is for hardware: 3.5 times fewer multiply-adds, and it can run round by round. This benchmark still decodes the whole shot at once.
 
 ## Caveats
 

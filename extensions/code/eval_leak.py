@@ -20,6 +20,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("--ckpt", required=True); ap.add
 ap.add_argument("--d", type=int, nargs="+", default=[3, 5, 7]); ap.add_argument("--T", type=int, nargs="+", default=[10, 20, 50])
 ap.add_argument("--pLs", type=float, nargs="+", default=[0, 1e-3, 2e-3]); ap.add_argument("--n", type=int, default=20000)
 ap.add_argument("--tune", type=int, default=0); ap.add_argument("--procs", type=int, default=4); ap.add_argument("--threads", type=int, default=4)
+ap.add_argument("--oracle", type=int, default=1)
 a = ap.parse_args(); torch.set_num_threads(a.threads)
 P, TAU = 3e-3, 10.0
 net, ck = load(a.ckpt)
@@ -73,11 +74,11 @@ for i, (d, T, pL) in enumerate(SETS):
     D, O, L = LeakySampler(c).sample(a.n, pL, TAU, seed=2 * 10**6 + i); O = O[:, 0]
     qm = QubitEdgeMap(c); f = {"mwpm": qm.m.decode_batch(D)[:, 0].astype(bool) != O}
     PI, qs = flag_probs(c, D); f["lflag"] = decode(c, D, PI, qs, cfg["rho"], cfg["thresh"]) != O
-    if pL > 0: f["oracle"] = decode(c, D, L.astype(np.float32), np.arange(c.num_qubits), 0.25, 0.05) != O
+    if pL > 0 and a.oracle: f["oracle"] = decode(c, D, L.astype(np.float32), np.arange(c.num_qubits), 0.25, 0.05) != O
     np.savez_compressed(f"{OUT}/fails/{a.tag}_{key}.npz", **f)
     r = dict(d=d, T=T, pL=pL, shots=len(O))
     for k2, v in f.items(): r[k2] = dict(fails=int(v.sum()), ci=wilson(int(v.sum()), len(O)))
     b, cc, pv = mcnemar(f["lflag"], f["mwpm"]); r["lflag_vs_mwpm"] = dict(only_lflag_right=b, only_mwpm_right=cc, p=pv)
     res[key] = r; json.dump(res, open(out_path, "w"), indent=1)
-    print(f"{key}: MWPM {f['mwpm'].mean():.4f}  LeakFlag {f['lflag'].mean():.4f}" + (f"  oracle {f['oracle'].mean():.4f}" if pL > 0 else "") +
+    print(f"{key}: MWPM {f['mwpm'].mean():.4f}  LeakFlag {f['lflag'].mean():.4f}" + (f"  oracle {f['oracle'].mean():.4f}" if "oracle" in f else "") +
           f"  p={pv:.1e} ({time.time() - t0:.0f}s)", flush=True)

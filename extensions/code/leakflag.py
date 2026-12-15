@@ -39,20 +39,24 @@ class QubitGraph:
 
 
 class LeakFlag(nn.Module):
-    def __init__(self, hidden=48, blocks=3, heads=2, window=8):
-        super().__init__(); self.cfg = dict(hidden=hidden, blocks=blocks, heads=heads, window=window)
+    def __init__(self, hidden=48, blocks=3, heads=2, window=8, causal=False, look=1):
+        """causal: blocks see only past rounds (streaming). look: the head reads slots r .. r + look, so a causal
+        model decides on round r after `look` more rounds. causal=False, look=1 is the original lf1 model."""
+        super().__init__(); self.cfg = dict(hidden=hidden, blocks=blocks, heads=heads, window=window, causal=causal, look=look)
+        self.look = look
         self.inp = nn.Linear(5, hidden); self.stat = nn.Sequential(nn.Linear(5, hidden), nn.Tanh(), nn.Linear(hidden, hidden))
-        self.blocks = nn.ModuleList(Block(hidden, heads, window) for _ in range(blocks))
-        self.head = nn.Sequential(nn.Linear(2 * hidden + 1, hidden), nn.ReLU(), nn.Linear(hidden, 1))
+        self.blocks = nn.ModuleList(Block(hidden, heads, window, causal) for _ in range(blocks))
+        self.head = nn.Sequential(nn.Linear((look + 1) * hidden + 1, hidden), nn.ReLU(), nn.Linear(hidden, 1))
 
     def forward(self, f, g, B, ism, rounds):
         """f [N, C, T1, 5] -> leak logits [N, Q, rounds]."""
         x = self.inp(f) + self.stat(g["static"])[None, :, None, :]
         for b in self.blocks: x = b(x, g)
         q = torch.einsum("qc,ncth->nqth", B, x)                          # [N, Q, T1, h]
-        a, b = q[:, :, :rounds], q[:, :, 1:rounds + 1]
-        m = ism[None, :, None, None].expand(a.shape[0], -1, rounds, 1)
-        return self.head(torch.cat([a, b, m], -1))[..., 0]
+        if q.shape[2] < rounds + self.look: q = F.pad(q, (0, 0, 0, rounds + self.look - q.shape[2]))
+        parts = [q[:, :, j:j + rounds] for j in range(self.look + 1)]
+        m = ism[None, :, None, None].expand(q.shape[0], -1, rounds, 1)
+        return self.head(torch.cat(parts + [m], -1))[..., 0]
 
 
 def load(path):
@@ -67,6 +71,7 @@ if __name__ == "__main__":
     ap.add_argument("--max_nodes", type=int, default=24 * 11); ap.add_argument("--ps", type=float, nargs="+", default=[2e-3, 3e-3, 4e-3])
     ap.add_argument("--pLs", type=float, nargs="+", default=[5e-4, 1e-3, 2e-3, 4e-3]); ap.add_argument("--tau", type=float, default=10.0)
     ap.add_argument("--bs", type=int, default=64); ap.add_argument("--hidden", type=int, default=48); ap.add_argument("--blocks", type=int, default=3)
+    ap.add_argument("--causal", type=int, default=0); ap.add_argument("--look", type=int, default=1)
     ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--hours", type=float, default=1.5); ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--eval_every", type=int, default=300); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--init", default="", help="start from this checkpoint (fine-tuning)")
@@ -95,7 +100,7 @@ if __name__ == "__main__":
     for i, (d, T, p, pL) in enumerate(VAL):
         D, O, L = sampler(d, T, p).sample(1000, pL, a.tau, seed=10**6 + 50 + i); val.append(((d, T), D, L[:, graph(d, T)[2].qubits, :]))
 
-    net = LeakFlag(a.hidden, a.blocks)
+    net = LeakFlag(a.hidden, a.blocks, causal=bool(a.causal), look=a.look)
     if a.init: net.load_state_dict(torch.load(a.init)["state_dict"])
     opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-4)
     print("params", sum(p.numel() for p in net.parameters()), flush=True)
