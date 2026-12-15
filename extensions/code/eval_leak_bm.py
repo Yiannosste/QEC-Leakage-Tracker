@@ -57,7 +57,7 @@ cfg_path = f"{OUT}/lbm_cfg_{a.tag}.json"
 if a.tune:
     grid = (0.08, 0.15, 0.25); score = {r: 0.0 for r in grid}
     for i, (d, T, pL) in enumerate([(3, 10, 1e-3), (3, 10, 0), (5, 10, 2e-3), (5, 10, 0), (5, 20, 1e-3)]):
-        c = memory_circuit(d, T, P); D, O, _ = LeakySampler(c).sample(3000, pL, TAU, seed=3 * 10**6 + 100 + i); O = O[:, 0]
+        c = memory_circuit(d, T, P); D, O, _ = LeakySampler(c).sample(3000, pL, TAU, seed=3 * 10**6 + 100 + i, legacy=True); O = O[:, 0]
         PI, qs = flag_probs(c, D)
         for r in grid: score[r] += np.log((decode(c, D, PI, qs, r) != O).mean() + 1e-4)
         print(f"tune d{d} T{T} pL{pL:g}:", {r: round(v, 3) for r, v in score.items()}, flush=True)
@@ -71,7 +71,7 @@ for i, (d, T, pL) in enumerate(SETS):
     key = f"d{d}_T{T}_pL{pL:g}"
     if key in res: continue
     t0 = time.time(); c = memory_circuit(d, T, P)
-    D, O, L = LeakySampler(c).sample(a.n, pL, TAU, seed=2 * 10**6 + i); O = O[:, 0]
+    D, O, L = LeakySampler(c).sample(a.n, pL, TAU, seed=2 * 10**6 + i, legacy=True); O = O[:, 0]
     PI, qs = flag_probs(c, D); f = {"lbm": decode(c, D, PI, qs, rho) != O}
     if pL > 0 and a.oracle:
         gate = G["gate"]; G["gate"] = 0.0

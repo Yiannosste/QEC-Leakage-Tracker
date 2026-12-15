@@ -20,7 +20,7 @@ summ_path = f"{REPO}/extensions/results/sim_mem_offline.json"
 summ = json.load(open(summ_path)) if os.path.exists(summ_path) else {}
 for i in a.sets:
     d, T, pL = SETS[i]; c = memory_circuit(d, T, 3e-3)
-    dets, obs, _ = LeakySampler(c).sample(20000, pL, 10.0, seed=2 * 10**6 + i); obs = np.asarray(obs).reshape(len(dets), -1)[:, 0]
+    dets, obs, _ = LeakySampler(c).sample(20000, pL, 10.0, seed=2 * 10**6 + i, legacy=True); obs = np.asarray(obs).reshape(len(dets), -1)[:, 0]
     dem = c.detector_error_model(decompose_errors=True)
     names = [n for n in a.names if not (n == "ml_tr" and d > 3)]
     key = f"set{i}_d{d}_T{T}_pL{pL}"

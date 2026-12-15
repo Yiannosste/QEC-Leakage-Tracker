@@ -13,8 +13,10 @@ from beliefmatching.belief_matching import iter_set_xor
 
 
 class LeakBM(BeliefMatching):
-    def __init__(self, circuit: stim.Circuit, max_bp_iters=20):
-        dem = circuit.detector_error_model(decompose_errors=True)
+    def __init__(self, circuit: stim.Circuit, max_bp_iters=20, dem=None):
+        """dem: optional prior (for example Google's RL-optimized model). The (qubit, round) groups still come
+        from the circuit's own error explanations, matched to the prior's hyperedges by their detector sets."""
+        dem = circuit.detector_error_model(decompose_errors=True) if dem is None else dem
         super().__init__(dem, max_bp_iters=max_bp_iters)
         M = self._matrices; H = M.check_matrix.tocsc()
         hid = {frozenset(H.indices[H.indptr[j]:H.indptr[j + 1]].tolist()): j for j in range(H.shape[1])}

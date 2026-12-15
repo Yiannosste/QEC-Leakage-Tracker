@@ -32,7 +32,7 @@ def _dec(args):
 nets = {p: load(p)[0] for p in a.ckpts}
 score = {(p, r, t, gt_): 0.0 for p in a.ckpts for r, t, gt_ in GRID}; table = {}
 for i, (d, T, pL) in enumerate(SETS):
-    c = memory_circuit(d, T, 3e-3); D, O, _ = LeakySampler(c).sample(a.n, pL, 10.0, seed=3 * 10**6 + (400 if a.sets == 'gate' else 300) + i); O = O[:, 0]
+    c = memory_circuit(d, T, 3e-3); D, O, _ = LeakySampler(c).sample(a.n, pL, 10.0, seed=3 * 10**6 + (400 if a.sets == 'gate' else 300) + i, legacy=True); O = O[:, 0]
     g = CodeGraph(c.detector_error_model()); qg = QubitGraph(c, g); gt = g.tensors(); G.update(bm=LeakBM(c), D=D, qs=np.array(qg.qubits))
     for p, net in nets.items():
         torch.set_num_threads(4)

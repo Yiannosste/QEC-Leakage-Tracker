@@ -36,8 +36,13 @@ class LeakySampler:
         self.rounds = len(self.round_end)
         self.started_at = next(i for i, ins in enumerate(self.flat) if ins.name == "TICK")
 
-    def sample(self, n, pL, tau=10.0, seed=None, pL_measure=None):
+    def sample(self, n, pL, tau=10.0, seed=None, pL_measure=None, legacy=False):
+        """legacy=True reproduces the sets made before 15 Dec 2026. Back then the batch was not padded to a multiple
+        of 64, and Stim's FlipSimulator then skips the leak Paulis for the shots after the last full 64-shot word
+        (for 20 000 shots: the last 32 get no leakage noise, though their leak record says otherwise)."""
         rng = np.random.default_rng(seed)
+        n_out = n
+        if not legacy: n = -(-n // 64) * 64
         sim = stim.FlipSimulator(batch_size=n, num_qubits=self.nq, disable_stabilizer_randomization=True,
                                  seed=int(rng.integers(2**62)))
         pm = pL if pL_measure is None else pL_measure
@@ -59,7 +64,7 @@ class LeakySampler:
                     # measure qubits are reset right after M / MR: a qubit that is still leaked stays leaked
         dets = sim.get_detector_flips().T.astype(bool)
         obs = sim.get_observable_flips().T.astype(bool)
-        return dets, obs, rec
+        return dets[:n_out], obs[:n_out], rec[:n_out]
 
     @staticmethod
     def _step(leaked, p_leak, tau, rng):

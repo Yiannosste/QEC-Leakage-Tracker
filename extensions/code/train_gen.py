@@ -69,7 +69,7 @@ def graph(d, T):
 
 val = []
 for i, (d, T, p, pL) in enumerate(VAL):
-    D, O, _ = sampler(d, T, p).sample(a.val_n, pL, a.tau, seed=10**6 + i)
+    D, O, _ = sampler(d, T, p).sample(a.val_n, pL, a.tau, seed=10**6 + i, legacy=True)
     val.append(((d, T, p, pL), D, O[:, 0], matcher(d, T, p)(D) if a.match else None))
 import pymatching
 mw = {}

@@ -56,7 +56,7 @@ if a.tune:
     grid = [(rho, th) for rho in (0.15, 0.25, 0.35, 0.5) for th in (0.02, 0.1, 0.3)]
     score = {k: 0.0 for k in grid}
     for i, (d, T, pL) in enumerate([(3, 10, 1e-3), (5, 10, 1e-3), (5, 10, 2e-3), (5, 20, 2e-3), (5, 10, 0)]):
-        c = memory_circuit(d, T, P); D, O, L = LeakySampler(c).sample(5000, pL, TAU, seed=3 * 10**6 + i); O = O[:, 0]
+        c = memory_circuit(d, T, P); D, O, L = LeakySampler(c).sample(5000, pL, TAU, seed=3 * 10**6 + i, legacy=True); O = O[:, 0]
         PI, qs = flag_probs(c, D)
         for k in grid:
             f = (decode(c, D, PI, qs, *k) != O).mean(); score[k] += np.log(f + 1e-4)
@@ -71,7 +71,7 @@ for i, (d, T, pL) in enumerate(SETS):
     key = f"d{d}_T{T}_pL{pL:g}"
     if key in res: continue
     t0 = time.time(); c = memory_circuit(d, T, P)
-    D, O, L = LeakySampler(c).sample(a.n, pL, TAU, seed=2 * 10**6 + i); O = O[:, 0]
+    D, O, L = LeakySampler(c).sample(a.n, pL, TAU, seed=2 * 10**6 + i, legacy=True); O = O[:, 0]
     qm = QubitEdgeMap(c); f = {"mwpm": qm.m.decode_batch(D)[:, 0].astype(bool) != O}
     PI, qs = flag_probs(c, D); f["lflag"] = decode(c, D, PI, qs, cfg["rho"], cfg["thresh"]) != O
     if pL > 0 and a.oracle: f["oracle"] = decode(c, D, L.astype(np.float32), np.arange(c.num_qubits), 0.25, 0.05) != O

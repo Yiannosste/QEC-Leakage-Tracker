@@ -27,7 +27,7 @@ for i, (d, T, pL) in enumerate(SETS):
     key = f"d{d}_T{T}_pL{pL:g}"
     if key in res: continue
     t0 = time.time(); c = memory_circuit(d, T, a.p)
-    D, O, _ = LeakySampler(c).sample(a.n, pL, a.tau, seed=2 * 10**6 + i); O = O[:, 0]
+    D, O, _ = LeakySampler(c).sample(a.n, pL, a.tau, seed=2 * 10**6 + i, legacy=True); O = O[:, 0]
     m = pymatching.Matching.from_detector_error_model(c.detector_error_model(decompose_errors=True))
     f_mw = m.decode_batch(D)[:, 0] != O
     g = CodeGraph(c.detector_error_model()); gt = g.tensors(); pred = np.zeros(len(D), bool)

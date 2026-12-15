@@ -22,10 +22,23 @@ def experiments(d=None, basis=None, cycles=None):
     return out
 
 
+def fix_coords(c: stim.Circuit) -> stim.Circuit:
+    """Google's final-round detectors carry a list of (x, y, t) triples: the data qubits, then the check last.
+    CodeGraph and QubitGraph expect one (x, y, t) per detector at the check's position, so keep the check's (x, y)
+    and the final round's t."""
+    out = stim.Circuit()
+    for ins in c:
+        if ins.name == "DETECTOR" and len(ins.gate_args_copy()) > 3:
+            g = ins.gate_args_copy(); out.append("DETECTOR", ins.targets_copy(), [g[-3], g[-2], g[2]])
+        else:
+            out.append(ins)
+    return out
+
+
 def load(path):
-    """Returns circuit_ideal, circuit_noisy_si1000, detection events [N, D] bool, actual flips [N] bool."""
-    ci = stim.Circuit.from_file(os.path.join(path, "circuit_ideal.stim"))
-    cn = stim.Circuit.from_file(os.path.join(path, "circuit_noisy_si1000.stim"))
+    """Returns circuit_ideal, circuit_noisy_si1000 (detector coordinates fixed), detection events [N, D] bool, actual flips [N] bool."""
+    ci = fix_coords(stim.Circuit.from_file(os.path.join(path, "circuit_ideal.stim")))
+    cn = fix_coords(stim.Circuit.from_file(os.path.join(path, "circuit_noisy_si1000.stim")))
     D = stim.read_shot_data_file(path=os.path.join(path, "detection_events.b8"), format="b8", num_detectors=ci.num_detectors)
     O = stim.read_shot_data_file(path=os.path.join(path, "obs_flips_actual.b8"), format="b8", num_observables=1)[:, 0]
     return ci, cn, D.astype(bool), O.astype(bool)
