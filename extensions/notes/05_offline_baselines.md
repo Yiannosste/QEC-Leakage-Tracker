@@ -112,8 +112,8 @@ These are the d = 3, 5, 7 memory sets of `04_general_decoder.md` (20 000 shots e
 | 7 | 20 | 0 | 91 | **36** | 53 |  |  | 82 |  |
 | 7 | 20 | 0.001 | 1012 | 869 | **782** |  |  | 508 | 403 |
 | 7 | 20 | 0.002 | 2311 | 2122 | **1896** |  |  | 1127 | 866 |
-| 7 | 50 | 0 | 227 | **92** |  |  |  | 218 |  |
-| 7 | 50 | 0.001 | 3378 | **2879** |  |  |  | 1788 | 1482 |
+| 7 | 50 | 0 | 227 | **92** | 110 |  |  | 218 |  |
+| 7 | 50 | 0.001 | 3378 | 2879 | **2577** |  |  | 1788 | 1482 |
 | 7 | 50 | 0.002 | 6449 | 6092 | **5617** |  |  | 4152 | 3206 |
 
 Bold: the best offline decoder. LeakFlag and oracle flags are the reweighted matching of `04_general_decoder.md`.
@@ -124,6 +124,6 @@ Three things stand out.
 2. **Without leakage, belief-matching and correlated matching beat LeakFlag by far at d = 5 and 7** (d = 7, T = 50: 92 against 218). Plain MWPM is a weak bar.
 3. **With leakage, LeakFlag still beats every offline decoder at d = 5 and 7** (d = 7, T = 20, p_L = 2·10⁻³: 1127 against 1896 for belief-matching). So leakage information is worth more than a better decoder there.
 
-BP-OSD and max-likelihood are too slow above d = 3. Belief-matching on two d = 7, T = 50 sets is still running.
+BP-OSD and max-likelihood are too slow above d = 3, so those cells are empty.
 
 Per-shot failure indices for every set: `results/offline_memory_leak.json`, keys as in `results/leak_test_lf1.json`.
