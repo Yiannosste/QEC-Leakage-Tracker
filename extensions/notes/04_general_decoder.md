@@ -78,8 +78,36 @@ p is the exact McNemar test against the best blind decoder of each set, on the s
 - **d = 3 with leakage:** better than exact maximum likelihood at p_L = 2·10⁻³ (−5 to −11 %, p < 0.003), level at p_L = 10⁻³. Maximum likelihood is the best any decoder can do with the leak-free model. Knowing where leakage is beats it.
 - **The gain grows with distance again:** about 35 % at d = 5, about 50 % at d = 7, which LeakFlag never saw.
 - **Without leakage it loses:** 18 to 67 % more errors than the best blind decoder (+30 % against exact ML at d = 3). It flags qubits that are fine.
-- I tried to fix that by fine-tuning LeakFlag for 25 minutes with p_L = 0 shots included (`lf2`), and by a grid over ρ and the flag threshold. On fresh validation sets (8 sets, 3 000 shots each, `results/lbm_select_val.json`) the best setting beat the current one by about 2 % on average, within noise. So I did not score it on the test sets. The no-leakage gap stays open. A fix needs more than a retrained guesser, for example a switch back to plain belief-matching when no flag is confident.
+- I tried to fix that by fine-tuning LeakFlag for 25 minutes with p_L = 0 shots included (`lf2`), and by a grid over ρ and the flag threshold. On fresh validation sets (8 sets, 3 000 shots each, `results/lbm_select_val.json`) the best setting beat the current one by about 2 % on average, within noise. So I did not score it on the test sets. A retrained guesser was not the fix. A gate was (next section).
 - LeakFlag + BM gets about 60 to 80 % of the way from belief-matching to the oracle.
+
+## A gate for shots without leakage
+
+LeakFlag gives every healthy qubit a small leak probability, and those small flags add up.
+So I added a gate (`code/leak_bm.py`, `gate`).
+If no qubit in a shot has a flag above 0.5, the shot goes to plain belief-matching.
+Otherwise it gets the flags as before.
+I picked 0.5 out of {0, 0.3, 0.5, 0.7} on fresh validation sets (`results/lbm_select_gate_val.json`), with ρ = 0.15 kept.
+Then I scored the 27 test sets once (`results/lbm_test_lf1g.json`, column "LeakFlag+BM gated" in `results/memory_leak_table.md`).
+
+Without leakage, against belief-matching on the same shots:
+
+| d | T | belief-matching | LeakFlag + BM | gated | gated vs BM | p |
+|---|---|---|---|---|---|---|
+| 3 | 10 | 0.0191 | 0.0209 | 0.0191 | +0 % | 1 |
+| 3 | 20 | 0.0329 | 0.0352 | 0.0329 | +0 % | 1 |
+| 3 | 50 | 0.0794 | 0.0840 | 0.0802 | +1 % | 0.06 |
+| 5 | 10 | 0.0043 | 0.0050 | 0.0046 | +7 % | 0.11 |
+| 5 | 20 | 0.0074 | 0.0087 | 0.0076 | +3 % | 0.45 |
+| 5 | 50 | 0.0198 | 0.0237 | 0.0207 | +5 % | 0.013 |
+| 7 | 10 | 0.0011 | 0.0014 | 0.0013 | +14 % | 0.25 |
+| 7 | 20 | 0.0027 | 0.0030 | 0.0028 | +6 % | 0.45 |
+| 7 | 50 | 0.0055 | 0.0067 | 0.0059 | +7 % | 0.15 |
+
+- **Without leakage the gate removes most of the loss.** The gated decoder sits 0 to 7 % above belief-matching (one set at +14 % with 25 vs 22 failures). Only d = 5, T = 50 is below p = 0.05. Before the gate it was 6 to 27 % above.
+- **With leakage nothing is lost.** In all 18 leaky sets the gated decoder is within 4 % of the ungated one. d = 5 and 7 still have 32 to 58 % fewer errors than belief-matching, p < 10⁻¹³.
+- **d = 3 with leakage:** still below exact ML at p_L = 2·10⁻³ (−3 to −8 %), now significant in 2 of 3 sets (p = 0.001 and 2·10⁻⁵).
+- **What is left is the base decoder.** Belief-matching itself loses to exact ML at d = 3 (about 20 %) and to correlated matching at d = 7 without leakage. The gated decoder inherits that gap. Closing it means putting the flags on a stronger base decoder, not a better LeakFlag.
 
 ## What this does not show yet
 
@@ -87,7 +115,7 @@ p is the exact McNemar test against the best blind decoder of each set, on the s
 - No comparison with the GNN-RNN on these sets: its released models are trained without leakage and live on Zenodo.
 - Simulation only. LeakFlag needs the circuit, not just an error model, so the ibm_berlin memory runs need another route. GenNet+M on those runs is in [06_ibm_memory.md](06_ibm_memory.md).
 - One seed, one leakage model (τ = 10, every qubit leaks at the same rate).
-- ρ and the threshold were picked on validation sets, not the test sets.
+- ρ, the threshold and the gate were picked on validation sets, not the test sets.
 - Belief-matching is slow: about 60 ms per shot at d = 7, T = 50 on one core.
 
 ## Reproduce
@@ -97,5 +125,8 @@ cd extensions/code
 python leakflag.py --tag lf1 --hours 1.5                       # or use models/lf1.pt
 python eval_leak.py --ckpt ../models/lf1.pt --tag lf1 --tune 1 # LeakFlag + MWPM: tune on validation, then score the test sets
 python eval_leak_bm.py --ckpt ../models/lf1.pt --tag lf1 --tune 1 # LeakFlag + belief-matching
+python select_lbm.py --ckpts ../models/lf1.pt --rhos 0.15 --ths 0.05 --gates 0 0.3 0.5 0.7 --sets gate --out lbm_select_gate_val.json
+cp ../results/lbm_cfg_lf1g.json ../work/                       # gate 0.5, from the selection above
+python eval_leak_bm.py --ckpt ../models/lf1.pt --tag lf1g --oracle 0 # gated, scored once
 python compare_memory.py                                       # one table with the offline baselines
 ```

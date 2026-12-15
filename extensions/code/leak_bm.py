@@ -47,13 +47,15 @@ class LeakBM(BeliefMatching):
                                                  faults_matrix=self._matrices.edge_observables_matrix, use_virtual_boundary_node=True)
         return bool(m.decode(syndrome)[0])
 
-    def decode_flags(self, D, PI=None, qubits=None, rho=0.25, thresh=0.05):
+    def decode_flags(self, D, PI=None, qubits=None, rho=0.25, thresh=0.05, gate=0.0):
+        """gate > 0: use the flags of a shot only if its most confident flag exceeds gate, else plain belief-matching."""
         pred = np.zeros(len(D), bool); flagged_last = False
         for s in range(len(D)):
             if not D[s].any(): continue
             pri = self.priors0
             if PI is not None:
                 qi, rs = np.nonzero(PI[s] > thresh)
+                if gate > 0 and PI[s].max() <= gate: qi = rs = np.zeros(0, int)
                 if len(qi):
                     pri = self.priors0.copy()
                     for i, r in zip(qi, rs):

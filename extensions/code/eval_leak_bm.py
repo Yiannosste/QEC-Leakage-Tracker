@@ -6,6 +6,8 @@ Plain belief-matching, correlated matching, BP-OSD and exact ML on these sets co
 (results/offline_memory_leak.json); the MWPM fails there and in leak_test_lf1.json agree shot for shot.
 rho is picked on validation sets (seeds 3 * 10^6 + 100 + i) with --tune 1, then frozen. Fail masks go to
 <EXT_OUT>/fails/lbm_<key>.npz for paired tests.
+The gated variant (tag lf1g: flags used only in shots whose most confident flag exceeds 0.5, gate picked by
+select_lbm.py --sets gate) reads its setting from <EXT_OUT>/lbm_cfg_lf1g.json.
 usage: python eval_leak_bm.py --ckpt ../models/lf1.pt --tag lf1 [--tune 1] [--d 3 5 7] [--T 10 20 50] [--procs 4]
 """
 import os, json, argparse, time
@@ -40,7 +42,7 @@ def flag_probs(c, D):
 
 def _dec(args):
     lo, hi, rho = args
-    return lo, G["bm"].decode_flags(G["D"][lo:hi], G["PI"][lo:hi], G["qs"], rho, TH)
+    return lo, G["bm"].decode_flags(G["D"][lo:hi], G["PI"][lo:hi], G["qs"], rho, TH, G.get("gate", 0.0))
 
 
 def decode(c, D, PI, qs, rho):
@@ -61,7 +63,7 @@ if a.tune:
         print(f"tune d{d} T{T} pL{pL:g}:", {r: round(v, 3) for r, v in score.items()}, flush=True)
     best = min(score, key=score.get); json.dump(dict(rho=best, thresh=TH, scores={str(k): v for k, v in score.items()}), open(cfg_path, "w"), indent=1)
     print("chosen rho", best, flush=True)
-rho = json.load(open(cfg_path))["rho"]
+cfg = json.load(open(cfg_path)); rho = cfg["rho"]; G["gate"] = cfg.get("gate", 0.0)   # gate: see leak_bm.decode_flags
 out_path = f"{OUT}/lbm_test_{a.tag}.json"; res = json.load(open(out_path)) if os.path.exists(out_path) else {}
 os.makedirs(f"{OUT}/fails", exist_ok=True)
 for i, (d, T, pL) in enumerate(SETS):
@@ -71,9 +73,11 @@ for i, (d, T, pL) in enumerate(SETS):
     t0 = time.time(); c = memory_circuit(d, T, P)
     D, O, L = LeakySampler(c).sample(a.n, pL, TAU, seed=2 * 10**6 + i); O = O[:, 0]
     PI, qs = flag_probs(c, D); f = {"lbm": decode(c, D, PI, qs, rho) != O}
-    if pL > 0 and a.oracle: f["oracle_bm"] = decode(c, D, L.astype(np.float32), np.arange(c.num_qubits), 0.25) != O
+    if pL > 0 and a.oracle:
+        gate = G["gate"]; G["gate"] = 0.0
+        f["oracle_bm"] = decode(c, D, L.astype(np.float32), np.arange(c.num_qubits), 0.25) != O; G["gate"] = gate
     np.savez_compressed(f"{OUT}/fails/lbm_{a.tag}_{key}.npz", **f)
-    r = dict(d=d, T=T, pL=pL, shots=len(O), rho=rho)
+    r = dict(d=d, T=T, pL=pL, shots=len(O), rho=rho, gate=G["gate"])
     for k2, v in f.items(): r[k2] = dict(fails=int(v.sum()), ci=wilson(int(v.sum()), len(O)), fail_idx=np.nonzero(v)[0].tolist())
     res[key] = r; json.dump(res, open(out_path, "w"))
     print(f"{key}: LeakFlag+BM {f['lbm'].mean():.4f}" + (f"  oracle BM {f['oracle_bm'].mean():.4f}" if "oracle_bm" in f else "") + f" ({time.time() - t0:.0f}s)", flush=True)
