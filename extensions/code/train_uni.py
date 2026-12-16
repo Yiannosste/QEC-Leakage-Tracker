@@ -24,10 +24,13 @@ ap.add_argument("--val_max", type=int, default=1500); ap.add_argument("--stab_w"
 ap.add_argument("--parts", nargs="+", default=["val"]); ap.add_argument("--ckpt", default="")
 ap.add_argument("--distill", type=float, nargs=2, default=[0, 0], help="weight of the teacher loss at start and end (0 0 = off)")
 ap.add_argument("--teachers", nargs="+", default=["v1", "s1"], help="stability teachers (logits averaged); memory teacher = --mem_teacher")
+ap.add_argument("--device", default="cpu")
 ap.add_argument("--residual", type=int, default=0)
 ap.add_argument("--skip_mem", type=int, default=0)
 ap.add_argument("--mem_teacher", default="../models/gmi2.pt")
 a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
+DEV = torch.device(a.device)
+TN = lambda arr: torch.from_numpy(np.ascontiguousarray(arr)).to(DEV)
 CACHE = f"{OUT}/uni_match"; os.makedirs(CACHE, exist_ok=True); os.makedirs(f"{OUT}/models", exist_ok=True)
 
 
@@ -48,7 +51,7 @@ def add(key, dets, obs, dem, c, alpha):
     nt, tv = np.nonzero(dets.any(1))[0], np.nonzero(~dets.any(1))[0]
     part = {p: (nt[split_indices(len(nt), p)], tv[split_indices(len(tv), p)]) for p in ("train", "val", "test")}
     g = CodeGraph(dem, c); mf = MatchFeatures(dem)
-    x = dict(dets=dets, obs=obs, part=part, g=g, gt=g.tensors(), mf=mf, alpha=alpha,
+    x = dict(dets=dets, obs=obs, part=part, g=g, gt={kk: vv.to(DEV) for kk, vv in g.tensors().items()}, mf=mf, alpha=alpha,
              sampler=dem.compile_sampler(seed=a.seed * 1000 + len(data)))
     x["ev"] = {p: (part[p][0], match_cached(f"{key[0]}_{key[1]}_{p}", mf, dets[part[p][0]]))
                for p in (a.parts if a.final else ("val",))}
@@ -70,9 +73,10 @@ SK = [k for k in data if k[0] == "stability_d3"]; MK = [k for k in data if k[0] 
 
 net = UniNet(a.hidden, a.blocks, 2, a.window, bool(a.residual))
 if a.init:
-    st0 = torch.load(a.init, weights_only=False)
+    st0 = torch.load(a.init, weights_only=False, map_location="cpu")
     if "residual" in st0.get("cfg", {}): net.load_state_dict(st0["state_dict"])   # a UniNet checkpoint
     else: net.load_gennet(st0["state_dict"])                                     # a GenNet+M checkpoint
+net.to(DEV)
 opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-4)
 
 # teachers (distillation): the stability specialists (VoteNet v1, StreamNet s1) and the memory GenNet+M gmi2.
@@ -83,24 +87,24 @@ if a.distill[0] > 0:
     from gennet import GenNet
     from common import REPO
     for c in a.teachers:
-        ck = torch.load(f"{REPO}/extensions/models/{c}.pt", weights_only=False)
+        ck = torch.load(f"{REPO}/extensions/models/{c}.pt", weights_only=False, map_location="cpu")
         tn = streamnet.StreamNet(**ck["cfg"]) if ck.get("model") == "stream" else votenet.VoteNet(**ck["cfg"])
-        tn.load_state_dict(ck["state_dict"]); tn.eval(); TS.append((tn, ck))
-    ck = torch.load(a.mem_teacher, weights_only=False); TM = GenNet(**ck["cfg"]); TM.load_state_dict(ck["state_dict"]); TM.eval()
+        tn.load_state_dict(ck["state_dict"]); tn.to(DEV).eval(); TS.append((tn, ck))
+    ck = torch.load(a.mem_teacher, weights_only=False, map_location="cpu"); TM = GenNet(**ck["cfg"]); TM.load_state_dict(ck["state_dict"]); TM.to(DEV).eval()
 
 
 @torch.no_grad()
 def teacher_logit(k, D, f):
-    if k[0] != "stability_d3": return TM(torch.from_numpy(f[..., :9]), data[k]["gt"])
+    if k[0] != "stability_d3": return TM(TN(f[..., :9]), data[k]["gt"])
     run, acc = k[1], 0
     for tn, ck in TS:
         if ck.get("model") == "stream":
-            ft, ql = streamnet.featurize(D, run, alpha_of(run) if ck.get("cond", 1) else 0.0); acc = acc + tn(torch.from_numpy(ft))
+            ft, ql = streamnet.featurize(D, run, alpha_of(run) if ck.get("cond", 1) else 0.0); acc = acc + tn(TN(ft))
         else:
             ft, ql = votenet.featurize(D, run, ck["variant"])
-            cond = torch.full((len(ft), 1), alpha_of(run)) if tn.n_cond else None
-            acc = acc + tn(torch.from_numpy(ft), cond)
-    return (acc / len(TS)) * torch.from_numpy(np.where(ql, -1.0, 1.0).astype(np.float32))
+            cond = torch.full((len(ft), 1), alpha_of(run), device=DEV) if tn.n_cond else None
+            acc = acc + tn(TN(ft), cond)
+    return (acc / len(TS)) * TN(np.where(ql, -1.0, 1.0).astype(np.float32))
 
 
 @torch.no_grad()
@@ -116,7 +120,7 @@ def evaluate(part, cap=0, keep_logits=False):
         for s in range(0, len(ix), 256):
             sl = slice(s, s + 256)
             f = featurize(x["g"], x["dets"][ix[sl]], (H[sl].astype(np.float32), pred[sl]), x["alpha"])
-            lg = net(torch.from_numpy(f), x["gt"]).numpy(); L.append(lg); wrong += int(((lg > 0) != x["obs"][ix[sl]]).sum())
+            lg = net(TN(f), x["gt"]).cpu().numpy(); L.append(lg); wrong += int(((lg > 0) != x["obs"][ix[sl]]).sum())
         mw += int((pred != x["obs"][ix]).sum())
         res[k] = (wrong, mw, len(ix) + (0 if cap else len(tv)))
         if keep_logits: logits[k] = (ix, np.concatenate(L))
@@ -131,7 +135,7 @@ def summary(r):
 
 LAST = f"{OUT}/models/{a.tag}_last.pt"; best, hist, step, t_start = 1e9, [], 0, time.time()
 if os.path.exists(LAST) and not a.final:
-    st = torch.load(LAST, weights_only=False); net.load_state_dict(st["state_dict"]); opt.load_state_dict(st["opt"])
+    st = torch.load(LAST, weights_only=False, map_location="cpu"); net.load_state_dict(st["state_dict"]); opt.load_state_dict(st["opt"])
     best, hist, step = st["best"], st["hist"], st["step"]; t_start = time.time() - 3600 * st["hours"]
     rng = np.random.default_rng(a.seed + step); print(f"resumed at step {step} ({st['hours']:.2f} h)", flush=True)
 elif not a.final:
@@ -147,8 +151,8 @@ while not a.final and time.time() - t_start < 3600 * a.hours:
     else:
         ix = np.sort(rng.choice(x["part"]["train"][0], a.bs, replace=False)); D, O = x["dets"][ix], x["obs"][ix]
     H, pred = x["mf"](D)
-    fe = featurize(x["g"], D, (H, pred), x["alpha"]); lg = net(torch.from_numpy(fe), x["gt"])
-    loss = F.binary_cross_entropy_with_logits(lg, torch.from_numpy(O.astype(np.float32)))
+    fe = featurize(x["g"], D, (H, pred), x["alpha"]); lg = net(TN(fe), x["gt"])
+    loss = F.binary_cross_entropy_with_logits(lg, TN(O.astype(np.float32)))
     lam = a.distill[0] + (a.distill[1] - a.distill[0]) * frac
     if lam > 0: loss = loss + lam * F.binary_cross_entropy_with_logits(lg, torch.sigmoid(teacher_logit(k, D, fe)))
     opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step(); step += 1
@@ -162,7 +166,7 @@ while not a.final and time.time() - t_start < 3600 * a.hours:
         json.dump(hist, open(f"{OUT}/models/{a.tag}_hist.json", "w"), indent=1)
 
 if a.final:
-    ck = torch.load(a.ckpt or f"{OUT}/models/{a.tag}.pt", weights_only=False); net = UniNet(**ck["cfg"]); net.load_state_dict(ck["state_dict"])
+    ck = torch.load(a.ckpt or f"{OUT}/models/{a.tag}.pt", weights_only=False, map_location="cpu"); net = UniNet(**ck["cfg"]); net.load_state_dict(ck["state_dict"]); net.to(DEV)
     for part in a.parts:
         r, lg = evaluate(part, keep_logits=True); print(part.upper(), summary(r)[1], flush=True)
         out = []
