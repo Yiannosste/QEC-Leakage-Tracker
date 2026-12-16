@@ -26,6 +26,7 @@ ap.add_argument("--dem_frac", type=float, default=0.25); ap.add_argument("--eval
 ap.add_argument("--threads", type=int, default=4); ap.add_argument("--final", type=int, default=0); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--hidden", type=int, default=48); ap.add_argument("--blocks", type=int, default=3); ap.add_argument("--window", type=int, default=8)
 ap.add_argument("--val_max", type=int, default=0, help="cap on non-trivial val shots per run during training (0 = all)")
+ap.add_argument("--parts", nargs="+", default=["val", "test"], help="with --final: which splits to score (val alone first, to compare models before the single test scoring)")
 a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
 CACHE = f"{OUT}/ibm_match"; os.makedirs(CACHE, exist_ok=True); os.makedirs(f"{OUT}/models", exist_ok=True)
 
@@ -55,7 +56,7 @@ for patch in a.patches:
         g = CodeGraph(dem, coords(patch, T)); mf = MatchFeatures(dem)
         x = dict(dets=dets, obs=obs, part=part, g=g, gt=g.tensors(), mf=mf, sampler=dem.compile_sampler(seed=a.seed * 100 + T))
         ev = {}
-        for p in ("val", "test") if a.final else ("val",):
+        for p in a.parts if a.final else ("val",):
             ix = part[p][0]; ev[p] = (ix, match_cached(f"{patch}_T{T}_{p}", mf, dets[ix]))
         x["ev"] = ev; data[patch, T] = x
         print(f"loaded {patch} T{T}: {nd} detectors, {len(part['train'][0])} non-trivial train shots", flush=True)
@@ -118,7 +119,7 @@ while not a.final and time.time() - t_start < 3600 * a.hours:
 
 if a.final:
     net.load_state_dict(torch.load(f"{OUT}/models/{a.tag}.pt")["state_dict"])
-    for part in ("val", "test"):
+    for part in a.parts:
         r = evaluate(part); out = []
         for (p, T), (w, m, n) in r.items():
             ship = {q["decoder"]: q for q in json.load(open(f"{paths.GNNRNN_REPO}/results/ibm_{p}.json")) if q["rounds"] == T}
