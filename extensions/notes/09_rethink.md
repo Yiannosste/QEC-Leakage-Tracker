@@ -1,0 +1,96 @@
+# Starting over: what worked, what did not, and a new decoder
+
+A week of work produced six decoders. Before building a seventh, I stopped and asked three questions. Where did I win? Where did I lose, and why? What has the field published since?
+
+## Where I stand
+
+| test (scored once) | best of mine | best rival | verdict |
+|---|---|---|---|
+| ibm_berlin stability, 17 runs | 7309 (VoteNet + StreamNet stack) | 8451 (AlphaQubit-style), 8722 (GNN-RNN) | win, 17/17 runs |
+| same, one model for all | 7807 (UniNet) | 8722 (GNN-RNN) | win, 16/17 runs |
+| ibm_berlin memory, 15 runs | 37232 (UniNet) | 36688 (GNN-RNN) | loss, +1.5 % |
+| simulated leakage, d = 5, 7 | LeakFlag + belief-matching | belief-matching | win, 32 to 58 % fewer errors |
+| simulated, no leakage | gated LeakFlag + BM | correlated matching, exact ML | loss, up to +7 % |
+| Willow d = 3, 5, 7 (validation) | belief-matching | Libra | loss, 6 % |
+
+## What the losses have in common
+
+1. **The noise model is the ceiling.** Exact maximum likelihood (ML) under the p_ij model makes only 1 % fewer stability errors than matching. My networks make 20 % fewer. The decoder was never the problem; the model it trusts was.
+2. **Networks learn the logic of the code from scratch.** That costs data and time. On memory runs, at long T and at d = 5, 80 000 shots and 4 CPU cores were not enough to catch the GNN-RNN.
+3. **Leakage tools help only where leakage lives long.** On Willow, which removes leakage every round, LeakFlag found nothing.
+
+So the next decoder should keep the logic exact and learn only the noise.
+
+## What is new in the field (Oct to Dec 2026)
+
+| work | idea | data | relevance |
+|---|---|---|---|
+| CoDecoder (arXiv:2610.28748) | small CNN answers confident shots, the rest go to correlated matching or Relay-BP | simulation | a speed and accuracy trick, not a stronger decoder on hardware |
+| Cluster decoders (arXiv:2612.06400) | cluster expansion of the ML sum, closes 82 to 99.6 % of the gap to exact ML | simulation | near-ML for a GIVEN model; still trusts the model |
+| DEM augmentation, Riverlane (arXiv:2611.06605) | finds missing correlated error mechanisms from detector statistics | Willow | 14 % fewer errors at d = 7 than Google's RL prior: a better model pays |
+| Differentiable ML noise estimation (arXiv:2602.19722), DEM estimation on Willow (arXiv:2512.10814) | fit the model to syndrome statistics | sim, Willow | same lesson |
+| Diting (arXiv:2612.28191), BSD (arXiv:2612.01694) | better correlated matching | simulation | stronger graph decoders |
+| AlphaQubit 2 (arXiv:2512.07737) | real-time transformer, near-optimal | sim, Willow | not public; the bar for Willow |
+| Modular GNN-RNN (arXiv:2610.03869) | Lange et al. | ibm_berlin | still the only neural rival on IBM hardware |
+
+Two lines meet here. Better models give large gains (Riverlane). Near-optimal decoding of a given model is solved for small codes (cluster decoders, exact sweeps). Nobody learns the model THROUGH the optimal decoder, from the labels.
+
+## The new decoder
+
+**Exact ML whose noise model is learned from the labels.**
+
+- The ML sum over all errors is a sweep over the detectors (`ml_sweep.py`). I rewrote it as a differentiable torch program (`learned_ml.py`). The probability of every error mechanism becomes a trainable weight. Training minimises the cross-entropy of the logical label, so the model is fitted for decoding, not for detector statistics.
+- **A per-shot correction.** A small network (`prior_net.py`, dilated convolutions in time, about 50 k weights) reads the whole syndrome and shifts the log-odds of the mechanisms near each detector. It can say "this check misbehaved for 10 rounds" (a burst, a leaked qubit). The decision is still exact ML under the shifted model.
+- **One model per chip patch, any T.** Mechanisms that are the same error in a different round share one weight (`train_uml.py`). The network is convolutional in time. So short runs teach the long ones.
+- **d = 5 stays exact.** Exact ML on all checks of a d = 5 memory run needs 2³⁴ numbers per shot. On the Z checks alone it needs about 2²¹. The network still sees the X checks, so it can bring back the X/Z correlation that correlated matching uses.
+- **Speed.** Reordering the detectors inside each round cuts the cost of the sweep 13 to 30 times. The old exact ML took 12 s for 512 stability shots at T = 20; now 0.3 s.
+
+## Results
+
+All choices were made on val. The memory d = 3 test split was then scored once.
+
+### Memory d = 3, one model per patch for T = 5 to 50
+
+Trained 1.2 to 1.5 h on 4 CPU cores per patch (`train_uml.py`, tag u1). Errors on the test split, about 10 000 shots per run:
+
+| patch | T | mine (exact ML + learned noise) | GNN-RNN | GenNet+M (gmi2) | MWPM |
+|---|---|---|---|---|---|
+| q85 | 5 | **647** | 704 | 662 | 1098 |
+| q85 | 10 | **1128** | 1208 | 1165 | 2107 |
+| q85 | 20 | **1966** | 2064 | 2072 | 3270 |
+| q85 | 30 | **2559** | 2718 | 2794 | 3994 |
+| q85 | 50 | **3505** | 3595 | 3889 | 4580 |
+| q36 | 5 | **966** | 1001 | 995 | 1298 |
+| q36 | 10 | **1566** | 1654 | 1609 | 2508 |
+| q36 | 20 | **2199** | 2319 | 2354 | 3214 |
+| q36 | 30 | **2713** | 2797 | 3000 | 4313 |
+| q36 | 50 | **3547** | 3616 | 3860 | 4319 |
+| total | | **20796** | 21676 | 22410 | 32701 |
+
+- 4.1 % fewer errors than the GNN-RNN, ahead on 10 of 10 runs. Unpaired z = 4.8 (I have no per-shot GNN-RNN predictions for memory).
+- The gain holds at T = 30 and 50, where every network of mine used to lose.
+- Val agreed: 20641 against about 21674 for the GNN-RNN's test rate.
+- The model is small: 190 noise classes per patch plus a 50 k weight network. The noise weights can be read as error rates.
+
+Full numbers: `results/uml_memory_d3_test.json`.
+
+### Stability, one model for T = 5 to 100 (val only)
+
+| T | mine | VoteNet v1 | StreamNet s1 | GNN-RNN |
+|---|---|---|---|---|
+| 5 | 827 | **823** | 864 | 879 |
+| 10 | 657 | **631** | 638 | 732 |
+| 20 | 427 | **398** | 434 | 491 |
+| 50 | 256 | **221** | 263 | 325 |
+| 100 | 118 | **95** | 103 | 140 |
+| total | 2285 | **2168** | 2302 | 2567 |
+
+On stability the new decoder beats the GNN-RNN by 11 % but stays 5 % behind VoteNet. Stacked with VoteNet it is level with the old VoteNet + StreamNet stack (2-fold CV on val). Stability runs are a vote over noisy readings with bursts; VoteNet was built for exactly that. I did not score test.
+
+### Memory d = 5
+
+Exact ML on the Z checks only. Untrained, it already makes 885 errors on val at T = 5 (GNN-RNN rate: about 904). Training is slow on 4 cores; it runs on a second machine. [pending]
+
+## What this means
+
+On memory, the task the field cares about, keeping the logic exact and learning only the noise beats every network I tried and the GNN-RNN. It also uses far fewer weights, and its noise model can be inspected. On stability, a task-specific network still wins.
