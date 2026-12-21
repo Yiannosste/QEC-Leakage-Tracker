@@ -89,7 +89,18 @@ On stability the new decoder beats the GNN-RNN by 11 % but stays 5 % behind Vote
 
 ### Memory d = 5
 
-Exact ML on the Z checks only. Untrained, it already makes 885 errors on val at T = 5 (GNN-RNN rate: about 904). Training is slow on 4 cores; it runs on a second machine. [pending]
+Exact ML on the Z checks only, one model for all T. I trained it on T = 5, 10 and 20 only, so T = 30 and 50 test whether it carries over to longer runs it never saw. Errors on val (10 000 shots per run):
+
+| T | new | GNN-RNN (test rate) | GenNet+M gmi2 | UniNet uni3 | MWPM |
+|---|---|---|---|---|---|
+| 5 | **691** | 904 | 930 | 924 | 1240 |
+| 10 | **1594** | 1931 | 1989 | 1938 | 2692 |
+| 20 | **2820** | 3221 | 3511 | 3458 | 4080 |
+| 30 (unseen) | **3747** | 4109 | 4333 | 4258 | 4765 |
+| 50 (unseen) | **4594** | 4847 | 4849 | 4859 | 5010 |
+| total | **13446** | 15012 | 15612 | 15437 | 19787 |
+
+10 % fewer errors than the GNN-RNN rate on val, ahead at every T, also at the two lengths it was not trained on. Training ran 1000 steps (6 h, 8 cores); val stopped improving after step 200. Test not scored yet.
 
 ## What this means
 
