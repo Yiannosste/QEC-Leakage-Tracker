@@ -39,9 +39,9 @@ def split_indices(n, part, seed=42, fractions=(0.8, 0.1)):
     return np.sort(order[slice(*bounds[part])])
 
 
-def load_run(run):
-    """dets [N, nd] bool, obs [N] bool, dem, in file order."""
-    d = f"{STAB}/{run}"
+def load_run(run, patch="stability_d3"):
+    """dets [N, nd] bool, obs [N] bool, dem, in file order. patch: another ibm_berlin folder (e.g. memory_d3_q85)."""
+    d = f"{STAB}/{run}" if patch == "stability_d3" else f"{paths.IBM_BERLIN}/{patch}/{run}"
     dem = stim.DetectorErrorModel.from_file(f"{d}/error_model.dem")
     dets = stim.read_shot_data_file(path=f"{d}/detection_events.b8", format="b8",
                                     num_measurements=dem.num_detectors).astype(bool)
@@ -68,6 +68,18 @@ def detector_layout(run):
     T = T_of(run)
     z = [i for i in range(len(ANCILLAS)) if i not in X_TYPE]
     rows = [(i, 0) for i in z] + [(i, r) for r in range(1, T) for i in range(len(ANCILLAS))] + [(i, T) for i in z]
+    return np.array(rows, dtype=np.int64)
+
+
+def patch_layout(patch, run):
+    """(check index, round) of every detector for any ibm_berlin patch, Lange et al.'s order."""
+    if patch == "stability_d3":
+        return detector_layout(run)
+    sys.path.insert(0, paths.GNNRNN_REPO)
+    from gnnrnn.data import IBM_PATCHES
+    anc, xt = IBM_PATCHES[patch]
+    T = T_of(run); z = [i for i in range(len(anc)) if i not in xt]
+    rows = [(i, 0) for i in z] + [(i, r) for r in range(1, T) for i in range(len(anc))] + [(i, T) for i in z]
     return np.array(rows, dtype=np.int64)
 
 
