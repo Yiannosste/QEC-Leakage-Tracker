@@ -1,0 +1,57 @@
+[
+ {
+  "patch": "memory_d5_q85",
+  "run": "T5",
+  "shots": 10000,
+  "uml_test": 665,
+  "uml_val": 691,
+  "gnnrnn_test": 904,
+  "gmi2_test": 923,
+  "mwpm_test": 1270,
+  "trained_on": true
+ },
+ {
+  "patch": "memory_d5_q85",
+  "run": "T10",
+  "shots": 10000,
+  "uml_test": 1572,
+  "uml_val": 1594,
+  "gnnrnn_test": 1931,
+  "gmi2_test": 1992,
+  "mwpm_test": 2769,
+  "trained_on": true
+ },
+ {
+  "patch": "memory_d5_q85",
+  "run": "T20",
+  "shots": 10000,
+  "uml_test": 2874,
+  "uml_val": 2820,
+  "gnnrnn_test": 3221,
+  "gmi2_test": 3492,
+  "mwpm_test": 4092,
+  "trained_on": true
+ },
+ {
+  "patch": "memory_d5_q85",
+  "run": "T30",
+  "shots": 10000,
+  "uml_test": 3819,
+  "uml_val": 3747,
+  "gnnrnn_test": 4109,
+  "gmi2_test": 4369,
+  "mwpm_test": 4699,
+  "trained_on": false
+ },
+ {
+  "patch": "memory_d5_q85",
+  "run": "T50",
+  "shots": 10000,
+  "uml_test": 4517,
+  "uml_val": 4594,
+  "gnnrnn_test": 4847,
+  "gmi2_test": 4901,
+  "mwpm_test": 4937,
+  "trained_on": false
+ }
+]

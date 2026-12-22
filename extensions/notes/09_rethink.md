@@ -100,7 +100,22 @@ Exact ML on the Z checks only, one model for all T. I trained it on T = 5, 10 an
 | 50 (unseen) | **4594** | 4847 | 4849 | 4859 | 5010 |
 | total | **13446** | 15012 | 15612 | 15437 | 19787 |
 
-10 % fewer errors than the GNN-RNN rate on val, ahead at every T, also at the two lengths it was not trained on. Training ran 1000 steps (6 h, 8 cores); val stopped improving after step 200. Test not scored yet.
+10 % fewer errors than the GNN-RNN rate on val, ahead at every T, also at the two lengths it was not trained on. Training ran 1000 steps (6 h, 8 cores); val stopped improving after step 200.
+
+Since it won on val, I scored test once, with the frozen checkpoint:
+
+| T | new | GNN-RNN | GenNet+M gmi2 | MWPM |
+|---|---|---|---|---|
+| 5 | **665** | 904 | 923 | 1270 |
+| 10 | **1572** | 1931 | 1992 | 2769 |
+| 20 | **2874** | 3221 | 3492 | 4092 |
+| 30 (unseen) | **3819** | 4109 | 4369 | 4699 |
+| 50 (unseen) | **4517** | 4847 | 4901 | 4937 |
+| total | **13447** | 15012 | 15677 | 17767 |
+
+Test (13447) matches val (13446). 10.4 % fewer errors than the GNN-RNN, ahead on 5 of 5 runs (unpaired z 4.2 to 6.7 per run). Results: `results/uml_memory_d5_test.json`.
+
+All 15 memory runs together: 34243 errors against 36688 for the GNN-RNN, 6.7 % fewer, ahead on 15 of 15.
 
 ## What this means
 
