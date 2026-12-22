@@ -158,7 +158,7 @@ if not a.final:
                              dict(params=[m.theta, m.bias], lr=a.lr_dem, weight_decay=0.0)])
     w = np.array([1 / np.sqrt(r.T) for r in train_runs]); w /= w.sum()
     tri = [runs.index(r) for r in train_runs]
-    rng = np.random.default_rng(1)
+    rng = np.random.default_rng(1 + a.seed)
     t0, step = time.time(), 0
     best, hist = None, []
     tot, res = val_all(a.val_max)
