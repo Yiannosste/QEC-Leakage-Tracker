@@ -86,7 +86,7 @@ I trained the same recipe with two more seeds. I fixed the four runs in advance 
 | mean | 9763 | 11072 | 20835 | −3.9 % |
 | GNN-RNN | 10288 | 11387 | 21675 | |
 
-The seeds differ by about 50 errors (standard deviation of the total). The gap to the GNN-RNN is about 840. The new decoder is ahead in 29 of 30 cases. The one loss is q36, seed 2, T = 50: 3623 against 3616. The d = 5 model still has one seed. Results: `results/uml_memory_d3_seeds.json`.
+The seeds differ by about 50 errors (standard deviation of the total). The gap to the GNN-RNN is about 840. The new decoder is ahead in 29 of 30 cases. The one loss is q36, seed 2, T = 50: 3623 against 3616. The d = 5 repeat is further down. Results: `results/uml_memory_d3_seeds.json`.
 
 ### Stability, one model for T = 5 to 100 (val only)
 
@@ -129,7 +129,9 @@ Since it won on val, I scored test once, with the frozen checkpoint:
 
 Test (13447) matches val (13446). 10.4 % fewer errors than the GNN-RNN, ahead on 5 of 5 runs (unpaired z 4.2 to 6.7 per run). Results: `results/uml_memory_d5_test.json`.
 
-All 15 memory runs together: 34243 errors against 36688 for the GNN-RNN, 6.7 % fewer, ahead on 15 of 15.
+I trained the same recipe with a second seed, fixed in advance, and scored it on test once: 681 / 1569 / 2919 / 3789 / 4517, total 13475. That is 28 errors more than seed 0. It is 10.2 % below the GNN-RNN and again ahead at every T. Mean of the two seeds: 13461, 10.3 % below. Results: `results/uml_memory_d5_seeds.json`.
+
+All 15 memory runs together (seed 0): 34243 errors against 36688 for the GNN-RNN, 6.7 % fewer, ahead on 15 of 15.
 
 ## What this means
 
