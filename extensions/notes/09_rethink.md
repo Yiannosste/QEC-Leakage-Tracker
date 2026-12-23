@@ -74,6 +74,20 @@ Trained 1.2 to 1.5 h on 4 CPU cores per patch (`train_uml.py`, tag u1). Errors o
 
 Full numbers: `results/uml_memory_d3_test.json`.
 
+### Memory d = 3, does the seed matter?
+
+I trained the same recipe with two more seeds. I fixed the four runs in advance and I report all of them. Each was scored on test once. Total test errors over T = 5 to 50:
+
+| seed | q85 | q36 | both | against GNN-RNN |
+|---|---|---|---|---|
+| 0 | 9805 | 10991 | 20796 | −4.1 % |
+| 1 | 9735 | 11085 | 20820 | −3.9 % |
+| 2 | 9750 | 11139 | 20889 | −3.6 % |
+| mean | 9763 | 11072 | 20835 | −3.9 % |
+| GNN-RNN | 10288 | 11387 | 21675 | |
+
+The seeds differ by about 50 errors (standard deviation of the total). The gap to the GNN-RNN is about 840. The new decoder is ahead in 29 of 30 cases. The one loss is q36, seed 2, T = 50: 3623 against 3616. The d = 5 model still has one seed. Results: `results/uml_memory_d3_seeds.json`.
+
 ### Stability, one model for T = 5 to 100 (val only)
 
 | T | mine | VoteNet v1 | StreamNet s1 | GNN-RNN |
