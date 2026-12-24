@@ -29,18 +29,19 @@ So the next decoder should keep the logic exact and learn only the noise.
 | Cluster decoders (arXiv:2612.06400) | cluster expansion of the ML sum, closes 82 to 99.6 % of the gap to exact ML | simulation | near-ML for a GIVEN model; still trusts the model |
 | DEM augmentation, Riverlane (arXiv:2611.06605) | finds missing correlated error mechanisms from detector statistics | Willow | 14 % fewer errors at d = 7 than Google's RL prior: a better model pays |
 | Differentiable ML noise estimation (arXiv:2602.19722), DEM estimation on Willow (arXiv:2512.10814) | fit the model to syndrome statistics | sim, Willow | same lesson |
+| Differentiable exact decoder, NVIDIA (arXiv:2609.00169) | trains the noise model on the logical labels through an exact tensor network | simulation, d = 3 | the closest prior work to the decoder below |
 | Diting (arXiv:2612.28191), BSD (arXiv:2612.01694) | better correlated matching | simulation | stronger graph decoders |
 | AlphaQubit 2 (arXiv:2512.07737) | real-time transformer, near-optimal | sim, Willow | not public; the bar for Willow |
 | Modular GNN-RNN (arXiv:2610.03869) | Lange et al. | ibm_berlin | still the only neural rival on IBM hardware |
 
-Two lines meet here. Better models give large gains (Riverlane). Near-optimal decoding of a given model is solved for small codes (cluster decoders, exact sweeps). Nobody learns the model THROUGH the optimal decoder, from the labels.
+Two lines meet here. Better models give large gains (Riverlane). Near-optimal decoding of a given model is solved for small codes (cluster decoders, exact sweeps). One paper already learns the model THROUGH an exact decoder, from the labels: NVIDIA (arXiv:2609.00169), on simulated d = 3 data, with one fixed model for all shots. I missed it in the first version of this note. What I add is a model that changes per shot, real hardware labels, and d = 5. See note 10.
 
 ## The new decoder
 
 **Exact ML whose noise model is learned from the labels.**
 
 - The ML sum over all errors is a sweep over the detectors (`ml_sweep.py`). I rewrote it as a differentiable torch program (`learned_ml.py`). The probability of every error mechanism becomes a trainable weight. Training minimises the cross-entropy of the logical label, so the model is fitted for decoding, not for detector statistics.
-- **A per-shot correction.** A small network (`prior_net.py`, dilated convolutions in time, about 50 k weights) reads the whole syndrome and shifts the log-odds of the mechanisms near each detector. It can say "this check misbehaved for 10 rounds" (a burst, a leaked qubit). The decision is still exact ML under the shifted model.
+- **A per-shot correction.** A small network (`prior_net.py`, dilated convolutions in time, 87 k weights at d = 3, 94 k at d = 5) reads the whole syndrome and shifts the log-odds of the mechanisms near each detector. It can say "this check misbehaved for 10 rounds" (a burst, a leaked qubit). The decision is still exact ML under the shifted model.
 - **One model per chip patch, any T.** Mechanisms that are the same error in a different round share one weight (`train_uml.py`). The network is convolutional in time. So short runs teach the long ones.
 - **d = 5 stays exact.** Exact ML on all checks of a d = 5 memory run needs 2³⁴ numbers per shot. On the Z checks alone it needs about 2²¹. The network still sees the X checks, so it can bring back the X/Z correlation that correlated matching uses.
 - **Speed.** Reordering the detectors inside each round cuts the cost of the sweep 13 to 30 times. The old exact ML took 12 s for 512 stability shots at T = 20; now 0.3 s.
@@ -70,7 +71,7 @@ Trained 1.2 to 1.5 h on 4 CPU cores per patch (`train_uml.py`, tag u1). Errors o
 - 4.1 % fewer errors than the GNN-RNN, ahead on 10 of 10 runs. Unpaired z = 4.8 (the paired test is further down).
 - The gain holds at T = 30 and 50, where every network of mine used to lose.
 - Val agreed: 20641 against about 21674 for the GNN-RNN's test rate.
-- The model is small: 190 noise classes per patch plus a 50 k weight network. The noise weights can be read as error rates.
+- The model is small: 190 noise classes per patch plus an 87 k weight network. The noise weights can be read as error rates.
 
 Full numbers: `results/uml_memory_d3_test.json`.
 
