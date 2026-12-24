@@ -1,0 +1,480 @@
+{
+ "memory_d5_q85": {
+  "T5_z1": {
+   "shots": 10000,
+   "gnnrnn": 904,
+   "mine": 665,
+   "only_gnnrnn_wrong": 440,
+   "only_mine_wrong": 201,
+   "p": 1.853997795171575e-21,
+   "z": 9.439932441123704,
+   "published_ok": true
+  },
+  "T5_z1s1": {
+   "shots": 10000,
+   "gnnrnn": 904,
+   "mine": 681,
+   "only_gnnrnn_wrong": 431,
+   "only_mine_wrong": 208,
+   "p": 7.093816974449203e-19,
+   "z": 8.821743659240976,
+   "published_ok": true
+  },
+  "T10_z1": {
+   "shots": 10000,
+   "gnnrnn": 1932,
+   "mine": 1572,
+   "only_gnnrnn_wrong": 860,
+   "only_mine_wrong": 500,
+   "p": 1.2169466520217704e-22,
+   "z": 9.761870601839528,
+   "published_ok": true
+  },
+  "T10_z1s1": {
+   "shots": 10000,
+   "gnnrnn": 1932,
+   "mine": 1569,
+   "only_gnnrnn_wrong": 867,
+   "only_mine_wrong": 504,
+   "p": 8.01128741044184e-23,
+   "z": 9.803652246697627,
+   "published_ok": true
+  },
+  "T20_z1": {
+   "shots": 10000,
+   "gnnrnn": 3224,
+   "mine": 2874,
+   "only_gnnrnn_wrong": 1519,
+   "only_mine_wrong": 1169,
+   "p": 1.575299736230071e-11,
+   "z": 6.750771560841521,
+   "published_ok": false
+  },
+  "T20_z1s1": {
+   "shots": 10000,
+   "gnnrnn": 3224,
+   "mine": 2919,
+   "only_gnnrnn_wrong": 1503,
+   "only_mine_wrong": 1198,
+   "p": 4.758014684101344e-09,
+   "z": 5.868641051990842,
+   "published_ok": false
+  },
+  "T30_z1": {
+   "shots": 10000,
+   "gnnrnn": 4111,
+   "mine": 3819,
+   "only_gnnrnn_wrong": 2025,
+   "only_mine_wrong": 1733,
+   "p": 2.0420169878279395e-06,
+   "z": 4.763261926776241,
+   "published_ok": true
+  },
+  "T30_z1s1": {
+   "shots": 10000,
+   "gnnrnn": 4111,
+   "mine": 3789,
+   "only_gnnrnn_wrong": 2015,
+   "only_mine_wrong": 1693,
+   "p": 1.3297779967994778e-07,
+   "z": 5.28793379281504,
+   "published_ok": true
+  },
+  "T50_z1": {
+   "shots": 10000,
+   "gnnrnn": 4846,
+   "mine": 4517,
+   "only_gnnrnn_wrong": 2449,
+   "only_mine_wrong": 2120,
+   "p": 1.2070688565571092e-06,
+   "z": 4.867268661592358,
+   "published_ok": true
+  },
+  "T50_z1s1": {
+   "shots": 10000,
+   "gnnrnn": 4846,
+   "mine": 4517,
+   "only_gnnrnn_wrong": 2454,
+   "only_mine_wrong": 2125,
+   "p": 1.2398470976604155e-06,
+   "z": 4.86195098420262,
+   "published_ok": true
+  },
+  "all_z1": {
+   "shots": 50000,
+   "gnnrnn": 15017,
+   "mine": 13447,
+   "only_gnnrnn_wrong": 7293,
+   "only_mine_wrong": 5723,
+   "p": 3.903413895790866e-43,
+   "z": 13.761344987224405
+  },
+  "all_z1s1": {
+   "shots": 50000,
+   "gnnrnn": 15017,
+   "mine": 13475,
+   "only_gnnrnn_wrong": 7270,
+   "only_mine_wrong": 5728,
+   "p": 1.0077911117988259e-41,
+   "z": 13.52527510351027
+  }
+ },
+ "memory_d3_q85": {
+  "T5_u1": {
+   "shots": 10002,
+   "gnnrnn": 704,
+   "mine": 647,
+   "only_gnnrnn_wrong": 176,
+   "only_mine_wrong": 119,
+   "p": 0.0010776349784679977,
+   "z": 3.3186683055156174,
+   "published_ok": true
+  },
+  "T5_u1s1": {
+   "shots": 10002,
+   "gnnrnn": 704,
+   "mine": 628,
+   "only_gnnrnn_wrong": 186,
+   "only_mine_wrong": 110,
+   "p": 1.176427270654417e-05,
+   "z": 4.4174102722651325,
+   "published_ok": true
+  },
+  "T5_u1s2": {
+   "shots": 10002,
+   "gnnrnn": 704,
+   "mine": 646,
+   "only_gnnrnn_wrong": 186,
+   "only_mine_wrong": 128,
+   "p": 0.0012607344720535522,
+   "z": 3.2731293583019823,
+   "published_ok": true
+  },
+  "T10_u1": {
+   "shots": 10002,
+   "gnnrnn": 1207,
+   "mine": 1128,
+   "only_gnnrnn_wrong": 392,
+   "only_mine_wrong": 313,
+   "p": 0.0032788313775261907,
+   "z": 2.9753121297611025,
+   "published_ok": true
+  },
+  "T10_u1s1": {
+   "shots": 10002,
+   "gnnrnn": 1207,
+   "mine": 1134,
+   "only_gnnrnn_wrong": 377,
+   "only_mine_wrong": 304,
+   "p": 0.005757401941092425,
+   "z": 2.7973660781236176,
+   "published_ok": true
+  },
+  "T10_u1s2": {
+   "shots": 10002,
+   "gnnrnn": 1207,
+   "mine": 1111,
+   "only_gnnrnn_wrong": 392,
+   "only_mine_wrong": 296,
+   "p": 0.00028651823479914837,
+   "z": 3.659965687982512,
+   "published_ok": true
+  },
+  "T20_u1": {
+   "shots": 10002,
+   "gnnrnn": 2063,
+   "mine": 1966,
+   "only_gnnrnn_wrong": 735,
+   "only_mine_wrong": 638,
+   "p": 0.009549964180418972,
+   "z": 2.6178000137275217,
+   "published_ok": true
+  },
+  "T20_u1s1": {
+   "shots": 10002,
+   "gnnrnn": 2063,
+   "mine": 1943,
+   "only_gnnrnn_wrong": 713,
+   "only_mine_wrong": 593,
+   "p": 0.0009843909610693716,
+   "z": 3.3205471974749132,
+   "published_ok": true
+  },
+  "T20_u1s2": {
+   "shots": 10002,
+   "gnnrnn": 2063,
+   "mine": 1936,
+   "only_gnnrnn_wrong": 720,
+   "only_mine_wrong": 593,
+   "p": 0.0005019304112397495,
+   "z": 3.5048655115965985,
+   "published_ok": true
+  },
+  "T30_u1": {
+   "shots": 10002,
+   "gnnrnn": 2719,
+   "mine": 2559,
+   "only_gnnrnn_wrong": 1075,
+   "only_mine_wrong": 915,
+   "p": 0.0003624425352170703,
+   "z": 3.5866867172977623,
+   "published_ok": true
+  },
+  "T30_u1s1": {
+   "shots": 10002,
+   "gnnrnn": 2719,
+   "mine": 2583,
+   "only_gnnrnn_wrong": 1015,
+   "only_mine_wrong": 879,
+   "p": 0.0019144464063857618,
+   "z": 3.124992080243396,
+   "published_ok": true
+  },
+  "T30_u1s2": {
+   "shots": 10002,
+   "gnnrnn": 2719,
+   "mine": 2588,
+   "only_gnnrnn_wrong": 1049,
+   "only_mine_wrong": 918,
+   "p": 0.0033666170393120533,
+   "z": 2.953718585522426,
+   "published_ok": true
+  },
+  "T50_u1": {
+   "shots": 10000,
+   "gnnrnn": 3597,
+   "mine": 3505,
+   "only_gnnrnn_wrong": 1509,
+   "only_mine_wrong": 1417,
+   "p": 0.09249309462657078,
+   "z": 1.700789893287032,
+   "published_ok": true
+  },
+  "T50_u1s1": {
+   "shots": 10000,
+   "gnnrnn": 3597,
+   "mine": 3447,
+   "only_gnnrnn_wrong": 1542,
+   "only_mine_wrong": 1392,
+   "p": 0.005936001992729561,
+   "z": 2.7692438781085564,
+   "published_ok": true
+  },
+  "T50_u1s2": {
+   "shots": 10000,
+   "gnnrnn": 3597,
+   "mine": 3469,
+   "only_gnnrnn_wrong": 1511,
+   "only_mine_wrong": 1383,
+   "p": 0.018221537747484636,
+   "z": 2.3793630131417194,
+   "published_ok": true
+  },
+  "all_u1": {
+   "shots": 50008,
+   "gnnrnn": 10290,
+   "mine": 9805,
+   "only_gnnrnn_wrong": 3887,
+   "only_mine_wrong": 3402,
+   "p": 1.4189536315870841e-08,
+   "z": 5.680777290255659
+  },
+  "all_u1s1": {
+   "shots": 50008,
+   "gnnrnn": 10290,
+   "mine": 9735,
+   "only_gnnrnn_wrong": 3833,
+   "only_mine_wrong": 3278,
+   "p": 4.933259015355829e-11,
+   "z": 6.581541798721596
+  },
+  "all_u1s2": {
+   "shots": 50008,
+   "gnnrnn": 10290,
+   "mine": 9750,
+   "only_gnnrnn_wrong": 3858,
+   "only_mine_wrong": 3318,
+   "p": 1.9438471963105937e-10,
+   "z": 6.374594222773456
+  }
+ },
+ "memory_d3_q36": {
+  "T5_u1": {
+   "shots": 10002,
+   "gnnrnn": 1002,
+   "mine": 966,
+   "only_gnnrnn_wrong": 245,
+   "only_mine_wrong": 209,
+   "p": 0.1003531855335685,
+   "z": 1.6895637160701555,
+   "published_ok": true
+  },
+  "T5_u1s1": {
+   "shots": 10002,
+   "gnnrnn": 1002,
+   "mine": 964,
+   "only_gnnrnn_wrong": 263,
+   "only_mine_wrong": 225,
+   "p": 0.0938502694548309,
+   "z": 1.720179174807852,
+   "published_ok": true
+  },
+  "T5_u1s2": {
+   "shots": 10002,
+   "gnnrnn": 1002,
+   "mine": 966,
+   "only_gnnrnn_wrong": 264,
+   "only_mine_wrong": 228,
+   "p": 0.11449207788047183,
+   "z": 1.623005342401378,
+   "published_ok": true
+  },
+  "T10_u1": {
+   "shots": 10001,
+   "gnnrnn": 1654,
+   "mine": 1566,
+   "only_gnnrnn_wrong": 530,
+   "only_mine_wrong": 442,
+   "p": 0.005235833049951745,
+   "z": 2.8226013160381704,
+   "published_ok": true
+  },
+  "T10_u1s1": {
+   "shots": 10001,
+   "gnnrnn": 1654,
+   "mine": 1574,
+   "only_gnnrnn_wrong": 520,
+   "only_mine_wrong": 440,
+   "p": 0.010743454534009773,
+   "z": 2.581988897471611,
+   "published_ok": true
+  },
+  "T10_u1s2": {
+   "shots": 10001,
+   "gnnrnn": 1654,
+   "mine": 1563,
+   "only_gnnrnn_wrong": 545,
+   "only_mine_wrong": 454,
+   "p": 0.0043833839725664885,
+   "z": 2.879112587115914,
+   "published_ok": true
+  },
+  "T20_u1": {
+   "shots": 10000,
+   "gnnrnn": 2319,
+   "mine": 2199,
+   "only_gnnrnn_wrong": 837,
+   "only_mine_wrong": 717,
+   "p": 0.0025275263894698643,
+   "z": 3.044077736591046,
+   "published_ok": true
+  },
+  "T20_u1s1": {
+   "shots": 10000,
+   "gnnrnn": 2319,
+   "mine": 2220,
+   "only_gnnrnn_wrong": 866,
+   "only_mine_wrong": 767,
+   "p": 0.015277909074115047,
+   "z": 2.449864712512552,
+   "published_ok": true
+  },
+  "T20_u1s2": {
+   "shots": 10000,
+   "gnnrnn": 2319,
+   "mine": 2239,
+   "only_gnnrnn_wrong": 849,
+   "only_mine_wrong": 769,
+   "p": 0.049498476400246995,
+   "z": 1.9888440406545134,
+   "published_ok": true
+  },
+  "T30_u1": {
+   "shots": 10000,
+   "gnnrnn": 2796,
+   "mine": 2713,
+   "only_gnnrnn_wrong": 1059,
+   "only_mine_wrong": 976,
+   "p": 0.06907772430486861,
+   "z": 1.8399070588641115,
+   "published_ok": true
+  },
+  "T30_u1s1": {
+   "shots": 10000,
+   "gnnrnn": 2796,
+   "mine": 2730,
+   "only_gnnrnn_wrong": 1086,
+   "only_mine_wrong": 1020,
+   "p": 0.1566435918522745,
+   "z": 1.4381849910133495,
+   "published_ok": true
+  },
+  "T30_u1s2": {
+   "shots": 10000,
+   "gnnrnn": 2796,
+   "mine": 2748,
+   "only_gnnrnn_wrong": 1074,
+   "only_mine_wrong": 1026,
+   "p": 0.30506782613869704,
+   "z": 1.0474458731327636,
+   "published_ok": true
+  },
+  "T50_u1": {
+   "shots": 10000,
+   "gnnrnn": 3620,
+   "mine": 3547,
+   "only_gnnrnn_wrong": 1495,
+   "only_mine_wrong": 1422,
+   "p": 0.18248771631110847,
+   "z": 1.3516201124395293,
+   "published_ok": false
+  },
+  "T50_u1s1": {
+   "shots": 10000,
+   "gnnrnn": 3620,
+   "mine": 3597,
+   "only_gnnrnn_wrong": 1492,
+   "only_mine_wrong": 1469,
+   "p": 0.6859993091441425,
+   "z": 0.4226770155886446,
+   "published_ok": false
+  },
+  "T50_u1s2": {
+   "shots": 10000,
+   "gnnrnn": 3620,
+   "mine": 3623,
+   "only_gnnrnn_wrong": 1469,
+   "only_mine_wrong": 1472,
+   "p": 0.970582089777289,
+   "z": -0.055318926336441684,
+   "published_ok": false
+  },
+  "all_u1": {
+   "shots": 50003,
+   "gnnrnn": 11391,
+   "mine": 10991,
+   "only_gnnrnn_wrong": 4166,
+   "only_mine_wrong": 3766,
+   "p": 7.431680399150836e-06,
+   "z": 4.491264564440205
+  },
+  "all_u1s1": {
+   "shots": 50003,
+   "gnnrnn": 11391,
+   "mine": 11085,
+   "only_gnnrnn_wrong": 4227,
+   "only_mine_wrong": 3921,
+   "p": 0.000726832696517175,
+   "z": 3.3899704796243575
+  },
+  "all_u1s2": {
+   "shots": 50003,
+   "gnnrnn": 11391,
+   "mine": 11139,
+   "only_gnnrnn_wrong": 4201,
+   "only_mine_wrong": 3949,
+   "p": 0.005427321251144229,
+   "z": 2.791397829133425
+  }
+ }
+}

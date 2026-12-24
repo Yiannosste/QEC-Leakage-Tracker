@@ -67,7 +67,7 @@ Trained 1.2 to 1.5 h on 4 CPU cores per patch (`train_uml.py`, tag u1). Errors o
 | q36 | 50 | **3547** | 3616 | 3860 | 4319 |
 | total | | **20796** | 21676 | 22410 | 32701 |
 
-- 4.1 % fewer errors than the GNN-RNN, ahead on 10 of 10 runs. Unpaired z = 4.8 (I have no per-shot GNN-RNN predictions for memory).
+- 4.1 % fewer errors than the GNN-RNN, ahead on 10 of 10 runs. Unpaired z = 4.8 (the paired test is further down).
 - The gain holds at T = 30 and 50, where every network of mine used to lose.
 - Val agreed: 20641 against about 21674 for the GNN-RNN's test rate.
 - The model is small: 190 noise classes per patch plus a 50 k weight network. The noise weights can be read as error rates.
@@ -132,6 +132,29 @@ Test (13447) matches val (13446). 10.4 % fewer errors than the GNN-RNN, ahead on
 I trained the same recipe with a second seed, fixed in advance, and scored it on test once: 681 / 1569 / 2919 / 3789 / 4517, total 13475. That is 28 errors more than seed 0. It is 10.2 % below the GNN-RNN and again ahead at every T. Mean of the two seeds: 13461, 10.3 % below. Results: `results/uml_memory_d5_seeds.json`.
 
 All 15 memory runs together (seed 0): 34243 errors against 36688 for the GNN-RNN, 6.7 % fewer, ahead on 15 of 15.
+
+### Paired comparison with the GNN-RNN
+
+I ran the published GNN-RNN models on the same memory test shots and compared shot by shot with my saved predictions. My decoder was not run again. The p values are exact McNemar tests on all 5 values of T together.
+
+| patch | seed | GNN-RNN | new | difference | p |
+|---|---|---|---|---|---|
+| d5 q85 | 0 | 15017 | 13447 | −10.5 % | 4e-43 |
+| | 1 | 15017 | 13475 | −10.3 % | 1e-41 |
+| d3 q85 | 0 | 10290 | 9805 | −4.7 % | 1e-8 |
+| | 1 | 10290 | 9735 | −5.4 % | 5e-11 |
+| | 2 | 10290 | 9750 | −5.2 % | 2e-10 |
+| d3 q36 | 0 | 11391 | 10991 | −3.5 % | 7e-6 |
+| | 1 | 11391 | 11085 | −2.7 % | 7e-4 |
+| | 2 | 11391 | 11139 | −2.2 % | 5e-3 |
+
+- The gain holds on every patch and every seed when I pool T.
+- One T at a time, p < 0.05 in 10 of 10 cases at d5 q85, 14 of 15 at d3 q85 and 6 of 15 at d3 q36 (no correction for many tests). On q36 only T = 10 and 20 are clear. At T = 50 with seed 2 it is a tie (3623 against 3620).
+- The seeds share the same test shots, so they are not independent tests.
+- My run of the GNN-RNN gives their published counts within 2 errors in 13 of 15 runs. In the other two it makes slightly more: 3 at d5 T = 20 and 4 at q36 T = 50. That is outside the limit of 2 I had set. I think it is rounding on CPU against GPU, but I did not check. It is far smaller than the pooled gaps.
+- The two decoders often fail on different shots. At d5, seed 0, 7293 shots are wrong only for the GNN-RNN and 5723 only for mine. So combining them may help.
+
+Results: `results/paired_gnnrnn_memory.json`. Code: `code/paired_gnnrnn.py`.
 
 ## What this means
 
