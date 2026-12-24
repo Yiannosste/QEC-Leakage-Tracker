@@ -1,0 +1,124 @@
+[
+ {
+  "patch": "memory_d3_q85",
+  "T": 5,
+  "bm": 815,
+  "gnnrnn": 704,
+  "no_net": 660,
+  "full": 647,
+  "only_no_net_wrong": 110,
+  "only_full_wrong": 97
+ },
+ {
+  "patch": "memory_d3_q85",
+  "T": 10,
+  "bm": 1404,
+  "gnnrnn": 1207,
+  "no_net": 1196,
+  "full": 1128,
+  "only_no_net_wrong": 250,
+  "only_full_wrong": 182
+ },
+ {
+  "patch": "memory_d3_q85",
+  "T": 20,
+  "bm": 2398,
+  "gnnrnn": 2063,
+  "no_net": 1977,
+  "full": 1966,
+  "only_no_net_wrong": 421,
+  "only_full_wrong": 410
+ },
+ {
+  "patch": "memory_d3_q85",
+  "T": 30,
+  "bm": 3027,
+  "gnnrnn": 2719,
+  "no_net": 2660,
+  "full": 2559,
+  "only_no_net_wrong": 656,
+  "only_full_wrong": 555
+ },
+ {
+  "patch": "memory_d3_q85",
+  "T": 50,
+  "bm": 3935,
+  "gnnrnn": 3597,
+  "no_net": 3562,
+  "full": 3505,
+  "only_no_net_wrong": 1058,
+  "only_full_wrong": 1001
+ },
+ {
+  "patch": "memory_d3_q85",
+  "T": "all",
+  "bm": 11579,
+  "gnnrnn": 10290,
+  "no_net": 10055,
+  "full": 9805,
+  "only_no_net_wrong": 2495,
+  "only_full_wrong": 2245,
+  "p": 0.0002975201823383829
+ },
+ {
+  "patch": "memory_d3_q36",
+  "T": 5,
+  "bm": 1029,
+  "gnnrnn": 1002,
+  "no_net": 978,
+  "full": 966,
+  "only_no_net_wrong": 144,
+  "only_full_wrong": 132
+ },
+ {
+  "patch": "memory_d3_q36",
+  "T": 10,
+  "bm": 1722,
+  "gnnrnn": 1654,
+  "no_net": 1600,
+  "full": 1566,
+  "only_no_net_wrong": 287,
+  "only_full_wrong": 253
+ },
+ {
+  "patch": "memory_d3_q36",
+  "T": 20,
+  "bm": 2470,
+  "gnnrnn": 2319,
+  "no_net": 2224,
+  "full": 2199,
+  "only_no_net_wrong": 506,
+  "only_full_wrong": 481
+ },
+ {
+  "patch": "memory_d3_q36",
+  "T": 30,
+  "bm": 2963,
+  "gnnrnn": 2796,
+  "no_net": 2753,
+  "full": 2713,
+  "only_no_net_wrong": 731,
+  "only_full_wrong": 691
+ },
+ {
+  "patch": "memory_d3_q36",
+  "T": 50,
+  "bm": 3855,
+  "gnnrnn": 3620,
+  "no_net": 3604,
+  "full": 3547,
+  "only_no_net_wrong": 1074,
+  "only_full_wrong": 1017
+ },
+ {
+  "patch": "memory_d3_q36",
+  "T": "all",
+  "bm": 12039,
+  "gnnrnn": 11391,
+  "no_net": 11159,
+  "full": 10991,
+  "only_no_net_wrong": 2742,
+  "only_full_wrong": 2574,
+  "p": 0.021985445981630707
+ }
+]

@@ -4,7 +4,7 @@ The decoder is the one of note 09: exact maximum likelihood (ML), a noise model 
 
 ## Short answer
 
-A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. But it has been tested on one chip, and one half of the idea is already published.
+A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. But it has been tested on one chip. At d = 3 most of the gain comes from an idea that is already published.
 
 ## What others have done
 
@@ -62,18 +62,35 @@ Every decoder saw the same test shots (about 10 000 per run). The classical ones
 - UML makes 15 % (d3 q85), 9 % (d3 q36) and 13 % (d5 q85) fewer errors than the best classical decoder of each patch. It is ahead in all 15 runs.
 - At d = 3 the test is paired: McNemar p < 1e-27 against each classical decoder. At d = 5 I compared counts only.
 - **Exact ML is not the best classical decoder here.** It is optimal only if its noise model is right, and this one is not. On d3 q85 at T = 50 the p_ij model predicts a detection rate of 21 %. The chip shows 16 %. The published model has the same problem. I checked the ML code against my older independent version: same decision on all 800 shots tried.
-- So the classical decoders are held back by the p_ij model. A reviewer will ask for a better fixed model. The ablation below is that test.
+- So the classical decoders are held back by the p_ij model. A reviewer will ask for a better fixed model. The next section is that test.
 
 Numbers: `results/offline_memory.json`. Code: `code/offline_memory.py`, `code/offline_memory_table.py`. I did not run BP-OSD or Tesseract on memory.
 
+## How much does PriorNet add?
+
+I trained the same decoder without the network. The noise model still learns from the labels through exact ML, but it is the same for every shot. This is my version of NVIDIA's idea on ibm_berlin. I gave it one hour per patch on 2 cores. Validation errors had stopped falling by then. I chose on validation and scored test once.
+
+| patch, all T | belief-matching | GNN-RNN | without PriorNet | with PriorNet | p (with against without) |
+|---|---|---|---|---|---|
+| d3 q85 | 11579 | 10290 | 10055 | **9805** | 3e-4 |
+| d3 q36 | 12039 | 11391 | 11159 | **10991** | 0.02 |
+| both | 23618 | 21681 | 21214 | **20796** | |
+
+- Training the fixed noise model on the labels gives most of the gain: 10.2 % fewer errors than belief-matching. That alone is 2.2 % ahead of the GNN-RNN.
+- PriorNet takes away another 2.0 %. It helps in 10 of 10 runs, but the effect is small. On q36 the evidence is weak. This is one seed.
+- So at d = 3 the main gain comes from the part that is not new.
+- d = 5 may be different. There the ML step sees only the Z checks, and PriorNet is the only way for the X checks to help. I have not run it yet.
+
+Numbers: `results/ablation_no_net.json`. Code: `code/ablation_no_net.py`.
+
 ## What is missing for a strong paper
 
-1. **The ablation without PriorNet.** This is NVIDIA's method on my data. If it already gives most of the gain, the new part is small. This decides the paper.
-2. **A second chip.** Sycamore d = 3 and 5 is the best choice. Leakage is not removed from its data qubits, and AlphaQubit, tensor network and Cao et al. all have published numbers on it.
+1. **The ablation without PriorNet at d = 5.** At d = 3 the network adds only 2 %. If d = 5 shows the same, the new method is a small step, and the paper must rest on the hardware result.
+2. **A second chip.** Sycamore d = 3 and 5 is the best choice. Leakage is not removed from its data qubits. AlphaQubit, tensor network and Cao et al. all have published numbers on it.
 3. **One claim.** On stability runs VoteNet is still better (2168 errors against 2285 on validation). So the claim is about memory. The other decoders go in as baselines and ablations, or in a second paper.
 4. **Size.** Exact ML grows exponentially with d. At d = 5 I already use only the Z checks. I have nothing at d = 7.
 
-My reading of the venue, which is an opinion: with 1 done well, Physical Review Research or Quantum is realistic. With 2 as well, and a result level with AlphaQubit, a higher one such as PRX Quantum. Nature is not realistic without d = 7.
+My reading of the venue, which is an opinion: with a clear gain in 1, Physical Review Research or Quantum is realistic. With 2 as well, and a result level with AlphaQubit, a higher one such as PRX Quantum. Nature is not realistic without d = 7.
 
 ## Coverage
 
