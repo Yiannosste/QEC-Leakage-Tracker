@@ -1,6 +1,6 @@
 """Build the joint (Pauli error, leakage) model of a Stim memory circuit and decode with mht.cpp."""
 import ctypes, os, sys, subprocess, numpy as np, stim
-sys.path.insert(0, ''+os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/code')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'code'))
 H = os.path.dirname(os.path.abspath(__file__))
 def lib():
     so, src = f'{H}/mht.so', f'{H}/mht.cpp'
@@ -20,13 +20,13 @@ def dem_mechs(dem):
 class Base:
     pass
 class Decoder:
-    def __init__(s, sampler, pL, tau, order='x'):
+    def __init__(s, sampler, pL, tau, order='x', dem=None):
         c = s.c = sampler.circuit; nd = s.nd = c.num_detectors; nq = s.nq = sampler.nq; R = s.R = sampler.rounds
         co = c.get_detector_coordinates(); X = np.array([co[i] for i in range(nd)])
         key = np.lexsort((X[:,1], X[:,0], X[:,2])) if order=='x' else np.lexsort((X[:,0], X[:,1], X[:,2]))
         s.key = key; pos = np.empty(nd,int); pos[key]=np.arange(nd); lay = X[key,2].astype(int)
         s.pL = np.where(sampler.leakable, pL, 0.0); s.tau = tau
-        mech = [(sorted(pos[list(D)]),o,p) for (D,o),p in dem_mechs(c.detector_error_model()).items() if D]
+        mech = [(sorted(pos[list(D)]),o,p) for (D,o),p in dem_mechs(dem if dem is not None else c.detector_error_model()).items() if D and p>0]
         mech.sort(key=lambda m:m[0][0])
         # kick symptoms
         flat = sampler.flat; ends=set(sampler.round_end); kicks=[]; r=0
@@ -61,7 +61,7 @@ class Decoder:
                     if l in basis: v^=basis[l]
                     else: basis[l]=v; break
             assert nd not in basis, 'free logical kick'
-            if not basis: raise ValueError('leak without effect')
+            if not basis: continue
             for l,v in basis.items(): piv[l].append((q,r,v))
             birth[min(min(basis),int(np.nonzero(lay==r)[0][-1]))].append((q,r))
         s.grp=grp; s.lay=lay
