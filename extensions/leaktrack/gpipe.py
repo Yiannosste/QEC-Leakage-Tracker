@@ -25,7 +25,9 @@ def em(S,patch,b,mode,pr,M,C,nit,nb,seed=1):
     return pr,h
 def pick(pr,cl): return dict(cl=cl,par={k:getattr(pr,k).copy() for k in ('p','b0','b','d','t')},ci=list(pr.ci))
 def fitfree(S,patch,b,mode,C,log=print):
-    c=C[mode]; t=time.time(); q=C['pairs']; pr,M=fit5(S,patch,b,mode,c['em_iters'],c['em_shots'],dcut=C['em_dcut'],delta=C['em_dcut']/10,K=C['K'],tag='final',log=log)
+    c=C[mode]; t=time.time(); q=C['pairs']; f1=f'gcache/stage1_{S}_{patch}_{b}_{mode}.npz'
+    if os.path.exists(f1): M=models(S,patch,b,{}); pr=P5(M).load(f1)
+    else: pr,M=fit5(S,patch,b,mode,c['em_iters'],c['em_shots'],dcut=C['em_dcut'],delta=C['em_dcut']/10,K=C['K'],tag='final',log=log); pr.save(f1)
     if patch[:2]=='d3': cl=find_pairs(S,patch,b,mode,pr,q,log)
     else: cl={k:p for p,k,d in search(S,patch,b,mode,pr,q['rs0'],q['nb0'],q['rs1'],q['nb1'],q['nit'],q['thr'],maxd=q['maxd'],log=lambda *a,**k:None) if p>q['thr']}; log(S,patch,b,mode,'pairs kept',len(cl),'%.0f s'%(time.time()-t),flush=True)
     M=models(S,patch,b,cl); p2=merge(P5(M,True),pr)

@@ -1,0 +1,5 @@
+"""real shots with a very fine beam: is the decoder calibrated then? realq.py fit.pkl r lo hi"""
+import sys; from gev import *
+f,r,lo,hi=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); nm=os.path.basename(f)[:-4]; w=nm.split('_'); S='_'.join(w[:2]); p='_'.join(w[2:6]); b,mode=w[6:8]; fit=pickle.load(open(f,'rb')); pr,M=restore(S,p,b,fit,[r]); m=as6(M[r]); a=pr.args(M[r],r); D,O,Q=data(S,p,b,r,lo,hi); out={}
+for dc,K,fl in ((1e-3,1000,1e-3),(1e-4,1000,1e-3),(1e-5,10000,1e-4),(1e-6,60000,1e-5)):
+    t=time.time(); l,e=m.run(D,blind=mode!='leak',K=K,dcut=dc,delta=dc/10,flo=fl,**a); q=1/(1+np.exp(np.minimum(np.abs(l),700))); bad=(l>0)!=O; print(nm,r,'dcut %g K %d'%(dc,K),'failures',int(bad.sum()),'claimed %.1f'%q.sum(),'evidence %.3f'%e.mean(),'%.0f us/round'%((time.time()-t)/len(D)/r*1e6),'| by |LLR| 0-1-2-3-4-6-99:',' '.join('%d/%.1f'%(bad[(abs(l)>=x)&(abs(l)<y)].sum(),q[(abs(l)>=x)&(abs(l)<y)].sum()) for x,y in ((0,1),(1,2),(2,3),(3,4),(4,6),(6,999))),flush=True); out[f'l{dc}']=l; np.savez(f'gcache/realq_{nm}_{r}_{lo}.npz',O=O,**out)

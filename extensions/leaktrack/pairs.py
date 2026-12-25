@@ -46,9 +46,11 @@ def extend5(m,cand,p0=2e-5):
         for p in range(pp[i],pp[i+1]): o=km[(int(pq[p]),int(pr[p]),i)]; b.kk[p]=m.kk[o]; ps[p]=m.ps[o]
     b.prep5(ms,ps); return b
 def merge(pr,old):
-    for k,i in old.ci.items(): pr.p[pr.ci[k]]=old.p[i]
+    for k,i in old.ci.items():
+        if k in pr.ci: pr.p[pr.ci[k]]=old.p[i]   # a model of a few round counts may lack some edge classes
     pr.b0,pr.b,pr.d=old.b0.copy(),old.b.copy(),old.d.copy()
-    for k,i in old.ki.items(): pr.t[pr.ki[k]]=old.t[i]
+    for k,i in old.ki.items():
+        if k in pr.ki: pr.t[pr.ki[k]]=old.t[i]
     return pr
 def pack(S,patch,b,r,classes):
     """the model of round count r with the mechanisms of the given classes added"""

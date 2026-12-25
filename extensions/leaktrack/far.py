@@ -5,7 +5,7 @@ import sys,numpy as np; A=sys.argv[1:]; sys.argv=['x']
 if A[0]=='g72':
     from s72 import *; m=model5(A[1],A[2],A[3],int(A[4])); D=data(A[1],A[2],A[3],int(A[4]),0,25000)[0][:,m.key]; X=m.xyz
 elif A[0]=='wil':
-    import stim; W='/home/claude/willow/google_105Q_surface_code_d3_d5_d7/%s/%s/r%02d'%(A[1],A[2],int(A[3])); c=stim.Circuit.from_file(W+'/circuit_noisy_si1000.stim'); n=c.num_detectors; q=c.get_detector_coordinates(); X=np.array([q[i][:3] for i in range(n)]); D=np.unpackbits(np.fromfile(W+'/detection_events.b8',np.uint8).reshape(50000,-1),axis=1,bitorder='little')[:25000,:n]
+    import stim; W=os.environ.get('WILLOW_ROOT',os.environ.get('WILLOW_ROOT','google_105Q_surface_code_d3_d5_d7'))+'/%s/%s/r%02d'%(A[1],A[2],int(A[3])); c=stim.Circuit.from_file(W+'/circuit_noisy_si1000.stim'); n=c.num_detectors; q=c.get_detector_coordinates(); X=np.array([q[i][:3] for i in range(n)]); D=np.unpackbits(np.fromfile(W+'/detection_events.b8',np.uint8).reshape(50000,-1),axis=1,bitorder='little')[:25000,:n]
 elif A[0]=='syc':
     import sycpipe as s; s.g72.RSG=[int(A[3])]; m=s.s72.model5('syc_even',A[1],A[2],int(A[3])); D=s.s72.data('syc_even',A[1],A[2],int(A[3]),0,20000)[0][:,m.key]; X=m.xyz
 elif A[0]=='bos':
