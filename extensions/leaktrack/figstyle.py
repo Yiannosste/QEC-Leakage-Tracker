@@ -1,0 +1,3 @@
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, numpy as np, json
+C=dict(ours='#257de0',blind='#f47230',ref='#00b894',grey='#8a8a8a',ink='#191919',ink2='#666666')
+plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,'axes.spines.right':False,'axes.edgecolor':'#c9c9c9','axes.linewidth':.8,'axes.labelcolor':C['ink2'],'xtick.color':C['ink2'],'ytick.color':C['ink2'],'text.color':C['ink'],'axes.titlesize':11,'axes.titleweight':'bold','axes.titlelocation':'left','axes.grid':True,'grid.color':'#ececec','grid.linewidth':.8,'axes.axisbelow':True,'legend.frameon':False,'figure.dpi':110,'savefig.dpi':200,'savefig.bbox':'tight','lines.linewidth':2,'lines.solid_capstyle':'round'})

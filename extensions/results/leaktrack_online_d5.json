@@ -1,0 +1,65 @@
+{
+ "fit": "sample_11_d5_at_q5_5_X_leak_ev",
+ "shots": 1000,
+ "rounds": [
+  10,
+  30,
+  50
+ ],
+ "res": {
+  "offline, two levels": {
+   "fails": {
+    "10": 43,
+    "30": 127,
+    "50": 211
+   },
+   "total": 381,
+   "us_per_round": 3998
+  },
+  "offline, one beam": {
+   "fails": {
+    "10": 43,
+    "30": 127,
+    "50": 208
+   },
+   "total": 378,
+   "us_per_round": 5474
+  },
+  "online, 4 rounds ahead": {
+   "fails": {
+    "10": 41,
+    "30": 129,
+    "50": 209
+   },
+   "total": 379,
+   "us_per_round": 2028
+  },
+  "online, 2 rounds ahead": {
+   "fails": {
+    "10": 40,
+    "30": 128,
+    "50": 215
+   },
+   "total": 383,
+   "us_per_round": 1434
+  },
+  "online, 1 round ahead": {
+   "fails": {
+    "10": 41,
+    "30": 131,
+    "50": 213
+   },
+   "total": 385,
+   "us_per_round": 3313
+  },
+  "no look-ahead for leaks": {
+   "fails": {
+    "10": 40,
+    "30": 128,
+    "50": 219
+   },
+   "total": 387,
+   "us_per_round": 3256
+  }
+ }
+}
