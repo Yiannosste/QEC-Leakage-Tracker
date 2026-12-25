@@ -37,5 +37,5 @@ if what=='real': D,O=data(S,P,b,r,lo,lo+n)[:2]
 else: D,O=fsample2(m,a,n,np.random.default_rng(9000+lo+r))
 O=np.asarray(O).ravel().astype(np.uint8)
 for i in range(0,n,500): x,l,e=histories(m,D[i:i+500],a,ns,MODE,O[i:i+500],mf=160); acc(x,cl,t0,near,C,F,nm)
-pf=np.bincount(cl[cl>=0],weights=mp[cl>=0],minlength=nc); rounds=np.unique(t0[cl>=0]).size; np.savez_compressed(out,C=C/ns/n,E=E,F=F/ns/n,pf=pf,n=n,rounds=rounds); pickle.dump(names,open(out.replace('.npz','.names'),'wb'))
+pf=np.bincount(cl[cl>=0],weights=mp[cl>=0],minlength=nc); rounds=np.unique(t0[cl>=0]).size; pickle.dump(names,open(out.replace('.npz','.names'),'wb')); tmp=os.path.join(os.path.dirname(out),'tmp_'+os.path.basename(out)); np.savez_compressed(tmp,C=C/ns/n,E=E,F=F/ns/n,pf=pf,n=n,rounds=rounds); os.replace(tmp,out) # the other basis waits for this file, so it must appear only when it is complete
 print(S,b,'r',r,what,'bulk rounds',rounds,'classes',nc,'faults per shot %.3f expected %.3f | close pairs per shot %.4f expected %.4f ratio %.3f'%(F.sum()/ns/n,pf.sum(),C.sum()/ns/n,E.sum(),C.sum()/ns/n/E.sum()),'%.0f s'%(time.time()-t),flush=True)

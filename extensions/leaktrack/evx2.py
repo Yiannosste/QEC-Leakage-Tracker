@@ -1,5 +1,5 @@
 """validation on shots 20000..24999: a list of models against the final model, paired. evx2.py sample basis round,round base.pkl model.pkl .."""
-from pairx import *; from lt10 import as10; from scipy.stats import binomtest
+from pairx import *; from lt11 import as11 as as10; from scipy.stats import binomtest
 S,b,rs,f0,fs=sys.argv[1],sys.argv[2],[int(x) for x in sys.argv[3].split(',')],sys.argv[4],sys.argv[5:]; fit=fitof(S,b); os.makedirs('innov/val',exist_ok=True); T={}
 def run(f,r,D,O):
     nm=os.path.basename(f)[:-4]; g=f'innov/val/{S}_{b}_{nm}_r{r}_5000.npz'

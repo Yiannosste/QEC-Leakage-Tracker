@@ -15,7 +15,7 @@ for r in RS:
 if miss: print('files missing:',len(miss),miss[:4]); sys.exit()
 E={}
 for (p,b,r),(f,lo) in F.items():
-    l=np.load(f)['llr']; n=len(l); O=g72.shots('wil',p,b,r,lo,lo+n)[1].ravel().astype(bool); E[NM,p,b,r]=(l>0)!=O
+    z=np.load(f); l=z['llr']; n=len(l); lo=int(z['first']) if 'first' in z else lo; O=g72.shots('wil',p,b,r,lo,lo+n)[1].ravel().astype(bool); E[NM,p,b,r]=(l>0)!=O
     for k,d in ev72.DECS.items(): E[k,p,b,r]=pred('wil',p,b,r,d,lo,lo+n)!=O
 KS=[NM]+list(ev72.DECS)
 def slope(c,n):

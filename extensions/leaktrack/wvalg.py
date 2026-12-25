@@ -1,6 +1,6 @@
 """Willow validation (shots 20000..24999): my models next to Google's decoders on the same shots. CHIP=wil PATCH=.. wvalg.py basis round,round model.pkl ..   (uses and fills the cache of evx2.py)"""
 import sys; A=sys.argv[1:]; sys.argv=['x','wil',A[0],'99',A[2]]
-import pairx; from pairx import *; from lt10 import as10; import wilpipe
+import pairx; from pairx import *; from lt11 import as11 as as10; import wilpipe
 b,rs,fs=A[0],[int(x) for x in A[1].split(',')],A[2:]; S='wil'; fit=fitof(S,b); os.makedirs('innov/val',exist_ok=True); T={}
 for r in rs:
     D,O,_=data(S,P,b,r,20000,25000); O=O.ravel().astype(bool); g={k:wilpipe.pred(S,P,b,r,d,20000,25000)!=O for k,d in wilpipe.ev72.DECS.items()}; row=[]
