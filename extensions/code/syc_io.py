@@ -79,11 +79,13 @@ def google_predictions(folder):
     return out
 
 
-def ler(errors, shots, rounds, rmin):
-    """Logical error per round from a straight-line fit of log(1 - 2 E) over the rounds >= rmin."""
+def ler(errors, shots, rounds, rmin=3):
+    """Logical error per round from a straight-line fit of log(1 - 2 E) over the rounds >= rmin,
+    each point weighted by 1 / sigma. With rmin = 3 this gives the published tensor network numbers."""
     r = np.array(rounds); k = r >= rmin
-    y = np.log(1 - 2 * np.array(errors)[k] / np.array(shots)[k])
-    return 0.5 * (1 - np.exp(np.polyfit(r[k], y, 1)[0]))
+    E = np.array(errors)[k] / np.array(shots)[k]; F = 1 - 2 * E
+    w = F * np.sqrt(np.array(shots)[k]) / np.sqrt(E * (1 - E))                          # 1 / sigma of log F
+    return 0.5 * (1 - np.exp(np.polyfit(r[k], np.log(F), 1, w=w)[0]))
 
 
 if __name__ == "__main__":
