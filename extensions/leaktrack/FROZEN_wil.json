@@ -1,0 +1,135 @@
+{
+ "note": "settings of FROZEN_google.json carried over to Willow, nothing tuned on Willow",
+ "d3": {
+  "K": 1000,
+  "em_dcut": 0.001,
+  "levels": [
+   [
+    0.001,
+    1000,
+    3.0
+   ],
+   [
+    0.0001,
+    1000,
+    0.0
+   ]
+  ],
+  "floor": 0.001,
+  "leak": {
+   "em_iters": 15,
+   "em_shots": 4000,
+   "em2_shots": 4000
+  },
+  "blind": {
+   "em_iters": 15,
+   "em_shots": 6000,
+   "em2_shots": 6000
+  },
+  "pairs": {
+   "rs": [
+    10,
+    30
+   ],
+   "nb": 6000,
+   "nit": 14,
+   "screen": 0.8,
+   "thr": 0.00014,
+   "em_iters": 10
+  }
+ },
+ "d5": {
+  "K": 1000,
+  "em_dcut": 0.0003,
+  "levels": [
+   [
+    0.001,
+    1000,
+    3.0
+   ],
+   [
+    0.0001,
+    1000,
+    0.0
+   ]
+  ],
+  "floor": 0.001,
+  "leak": {
+   "em_iters": 12,
+   "em_shots": 1200,
+   "em2_shots": 1500
+  },
+  "blind": {
+   "em_iters": 15,
+   "em_shots": 3000,
+   "em2_shots": 2500
+  },
+  "pairs": {
+   "rs0": [
+    10
+   ],
+   "nb0": 4000,
+   "rs1": [
+    10,
+    30
+   ],
+   "nb1": 1500,
+   "nit": 12,
+   "thr": 0.0001,
+   "maxd": 3.7,
+   "em_iters": 8
+  }
+ },
+ "d7": {
+  "K": 1000,
+  "em_dcut": 0.0003,
+  "levels": [
+   [
+    0.001,
+    1000,
+    3.0
+   ],
+   [
+    0.0001,
+    1000,
+    0.0
+   ]
+  ],
+  "floor": 0.001,
+  "leak": {
+   "em_iters": 12,
+   "em_shots": 800,
+   "em2_shots": 1000
+  },
+  "blind": {
+   "em_iters": 15,
+   "em_shots": 2000,
+   "em2_shots": 1600
+  },
+  "pairs": {
+   "rs0": [
+    10
+   ],
+   "nb0": 2500,
+   "rs1": [
+    10,
+    30
+   ],
+   "nb1": 1000,
+   "nit": 12,
+   "thr": 0.0001,
+   "maxd": 3.7,
+   "em_iters": 8
+  }
+ },
+ "test_from": 25000,
+ "test_shots": 25000,
+ "test_rounds": [
+  10,
+  30,
+  50,
+  70,
+  90,
+  110
+ ]
+}

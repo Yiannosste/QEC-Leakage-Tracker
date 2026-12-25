@@ -26,7 +26,7 @@ if __name__=='__main__':
     CF=json.load(open('FROZEN_google.json')); [os.makedirs(x,exist_ok=True) for x in ('gfit','gtest','gval')]
     if sys.argv[1]=='val':
         for f in sys.argv[2:]:
-            n=os.path.basename(f)[:-4]; w=n.split('_'); S='_'.join(w[:2]); p='_'.join(w[2:5]); b,mode,kind=w[5:8]; C=CF[p[:2]]; t=time.time(); nv=5000 if p[:2]=='d3' else 3000; o=decode(S,p,b,mode,pickle.load(open(f,'rb')),RSG,20000,20000+nv,C); report(n,o,nv,t,S,p,b); np.savez_compressed(f'gval/{n}.npz',**{f'llr{r}':v[0].astype(np.float32) for r,v in o.items()})
+            n=os.path.basename(f)[:-4]; w=n.split('_'); S='_'.join(w[:2]); p='_'.join(w[2:6]); b,mode,kind=w[6:9]; C=CF[p[:2]]; t=time.time(); nv=5000 if p[:2]=='d3' else 3000; o=decode(S,p,b,mode,pickle.load(open(f,'rb')),RSG,20000,20000+nv,C); report(n,o,nv,t,S,p,b); np.savez_compressed(f'gval/{n}.npz',**{f'llr{r}':v[0].astype(np.float32) for r,v in o.items()})
         sys.exit()
     D_,what,part,parts=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); C=CF[D_]; kinds=sys.argv[5].split(',') if len(sys.argv)>5 else ['ev','lab']
     jobs=[(S,p,b,m) for S in ('sample_11','sample_07') for p in C['patches'] for b in 'XZ' for m in ('leak','blind')]

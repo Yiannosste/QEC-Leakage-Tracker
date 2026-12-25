@@ -23,7 +23,7 @@ if __name__=='__main__':
     CF=json.load(open('FROZEN_syc.json')); [os.makedirs(x,exist_ok=True) for x in ('sfit','stest','sval')]
     if sys.argv[1]=='val':
         for f in sys.argv[2:]:
-            n=os.path.basename(f)[:-4]; w=n.split('_'); S='_'.join(w[:2]); p='_'.join(w[2:5]); b,mode,kind=w[5:8]; C=CF[p[:2]]; t=time.time(); nv=5000; o=decode(S,p,b,mode,pickle.load(open(f,'rb')),RSG,20000,20000+nv,C); report(n,o,nv,t,S,p,b)
+            n=os.path.basename(f)[:-4]; w=n.split('_'); S='_'.join(w[:2]); p='_'.join(w[2:6]); b,mode,kind=w[6:9]; C=CF[p[:2]]; t=time.time(); nv=5000; o=decode(S,p,b,mode,pickle.load(open(f,'rb')),RSG,20000,20000+nv,C); report(n,o,nv,t,S,p,b)
             e={k:syc.ler([(pred(S,p,b,r,d,20000,20000+nv)!=o[r][2]).mean() for r in RSG],nv) for k,d in DECS.items()}; print('   per round %',' '.join('%s %.3f'%(k,100*v) for k,v in e.items()),'| mine %.3f'%(100*syc.ler([((o[r][0]>0)!=o[r][2]).mean() for r in RSG],nv)),flush=True); np.savez_compressed(f'sval/{n}.npz',**{f'llr{r}':v[0].astype(np.float32) for r,v in o.items()})
         sys.exit()
     D_,what,part,parts=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); C=CF[D_]; kinds=sys.argv[5].split(',') if len(sys.argv)>5 else ['free','lab']
