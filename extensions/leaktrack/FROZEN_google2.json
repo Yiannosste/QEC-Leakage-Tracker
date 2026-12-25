@@ -1,0 +1,16 @@
+{
+ "note": "second test on the 72-qubit chip, d=5, on shots no version of the decoder has seen (35000..49999). Written and committed before any of them was decoded",
+ "why": "repeat of the first test (shots 25000..34999) on fresh shots, and a first real test of the online version",
+ "fits": "the same label-free fits as in the first test (gfit/*_ev.pkl), nothing learned again",
+ "engine": "lt9.cpp",
+ "runs": "sample_11 and sample_07, d5_at_q5_5, X and Z, rounds 5 to 50 in steps of 5",
+ "test_from": 35000,
+ "test_shots": 15000,
+ "kinds": {
+  "leak_ev": "leak tracking, offline, as in FROZEN_google.json: levels [[0.001,1000,3.0],[0.0001,1000,0.0]], floor 0.001",
+  "blind_ev": "same without leak tracking",
+  "leak_on3": "leak tracking, online: one beam for every shot, cut 0.0001, K 1000, floor 0.001, la 1, lag 1. It looks 3 rounds ahead (measured with causal.py on validation shots)"
+ },
+ "main_comparison": "failures of leak_ev summed over rounds and bases on sample_11, against Google's decoder with the fewest failures on the same shots",
+ "second": "leak_on3 against leak_ev on the same shots"
+}

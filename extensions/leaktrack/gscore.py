@@ -3,7 +3,7 @@ gscore.py [folder] [first shot] [shots] [out.json]"""
 import os; os.environ.setdefault('SIDE','1')
 import sys,json,numpy as np; from ev72 import *; from scipy.stats import binomtest
 FD=sys.argv[1] if len(sys.argv)>1 else 'gtest'; LO=int(sys.argv[2]) if len(sys.argv)>2 else 25000; N=int(sys.argv[3]) if len(sys.argv)>3 else 10000; OUT=sys.argv[4] if len(sys.argv)>4 else 'google72_test.json'
-OURS={'leak_ev':'leak tracking, no labels (main)','blind_ev':'same decoder without leak tracking, no labels','leak_lab':'leak tracking, labels','blind_lab':'without leak tracking, labels','leak_free':'leak tracking, no labels, raw bits allowed','blind_free':'without leak tracking, no labels, raw bits allowed'}
+OURS={'leak_ev':'leak tracking, no labels (main)','blind_ev':'same decoder without leak tracking, no labels','leak_lab':'leak tracking, labels','blind_lab':'without leak tracking, labels','leak_free':'leak tracking, no labels, raw bits allowed','blind_free':'without leak tracking, no labels, raw bits allowed','leak_on3':'leak tracking, no labels, online (looks 3 rounds ahead)'}
 P3=['d3_at_q3_5','d3_at_q5_3','d3_at_q5_5','d3_at_q5_7','d3_at_q7_5']; P5_=['d5_at_q5_5']
 def fails(S,p,b,k):
     """failures (bool) per round count for one decoder"""
@@ -37,7 +37,7 @@ if __name__=='__main__':
             o['paired']={}
             for k in OURS:
                 if k in F: o['paired'][f'{k} vs {best}']=cmpr(flat[k],flat[best])
-            for a,b in (('leak_ev','blind_ev'),('leak_lab','blind_lab'),('leak_lab','leak_ev'),('leak_free','leak_ev')):
+            for a,b in (('leak_ev','blind_ev'),('leak_lab','blind_lab'),('leak_lab','leak_ev'),('leak_free','leak_ev'),('leak_on3','leak_ev')):
                 if a in F and b in F: o['paired'][f'{a} vs {b}']=cmpr(flat[a],flat[b])
             res['groups'][f'{S}_{g}']=o; print('\n',S,g,'shots',o['n'],'best Google',best)
             for k in F: print('  %-11s %6d  eps %.5f  %s'%(k,tot[k],o['eps'][k],' '.join('%d'%o['per_round'][k][r] for r in RSG)))

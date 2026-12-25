@@ -25,6 +25,7 @@ if __name__=='__main__':
             t=time.time(); o=decode(S,p,b,mode,fit,[r],20000,20000+nv,C)[r]; G={k:int((pred(S,p,b,r,d,20000,20000+nv)!=o[2]).sum()) for k,d in ev72.DECS.items()}; np.savez_compressed(f'wval/{n}_r{r}.npz',llr=o[0].astype(np.float32),ev=o[1].astype(np.float32)); print(n,'r',r,'fails',int(((o[0]>0)!=o[2]).sum()),'exp %.0f'%(1/(1+np.exp(np.abs(o[0])))).sum(),'ev %.3f'%o[1].mean(),o[3],'%.0f us/round'%((time.time()-t)/nv/r*1e6),G,flush=True)
         sys.exit()
     what,part,parts=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); ps=sys.argv[4].split(','); modes=sys.argv[5].split(',') if len(sys.argv)>5 else ['leak','blind']
+    RT=eval(sys.argv[6]) if len(sys.argv)>6 else CF['test_rounds']; assert set(RT)<=set(CF['test_rounds'])   # optional: only some of the frozen test rounds now
     jobs=[('wil',p,b,m) for p in ps for b in 'XZ' for m in modes]
     for S,p,b,m in jobs[part::parts]:
         n=f'{S}_{p}_{b}_{m}'; C=CF[p[:2]]; f=f'wfit/{n}_free.pkl'
@@ -32,7 +33,7 @@ if __name__=='__main__':
             if not os.path.exists(f): pickle.dump(dict(gpipe.fitfree(S,p,b,m,C),side=False),open(f,'wb'))
         elif os.path.exists(f):
             fit=pickle.load(open(f,'rb'))
-            for r in CF['test_rounds']:
+            for r in RT:
                 g=f'wtest/{n}_r{r}.npz'
                 if os.path.exists(g): continue
                 t=time.time(); lo=CF['test_from']; o=decode(S,p,b,m,fit,[r],lo,lo+CF['test_shots'],C)[r]; np.savez_compressed(g,llr=o[0].astype(np.float32),ev=o[1].astype(np.float32)); print('scored',g,round(time.time()-t),'s',flush=True)

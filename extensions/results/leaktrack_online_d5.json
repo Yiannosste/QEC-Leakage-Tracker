@@ -25,7 +25,7 @@
    "total": 378,
    "us_per_round": 5474
   },
-  "online, 4 rounds ahead": {
+  "online, 6 rounds ahead": {
    "fails": {
     "10": 41,
     "30": 129,
@@ -34,7 +34,7 @@
    "total": 379,
    "us_per_round": 2028
   },
-  "online, 2 rounds ahead": {
+  "online, 4 rounds ahead": {
    "fails": {
     "10": 40,
     "30": 128,
@@ -43,7 +43,7 @@
    "total": 383,
    "us_per_round": 1434
   },
-  "online, 1 round ahead": {
+  "online, 3 rounds ahead": {
    "fails": {
     "10": 41,
     "30": 131,
@@ -52,7 +52,7 @@
    "total": 385,
    "us_per_round": 3313
   },
-  "no look-ahead for leaks": {
+  "online, 3 rounds ahead but not for leaks": {
    "fails": {
     "10": 40,
     "30": 128,
@@ -61,5 +61,6 @@
    "total": 387,
    "us_per_round": 3256
   }
- }
+ },
+ "note": "rounds ahead = measured with causal.py. An earlier version of this file named the settings of the leak guide (4, 2, 1), but the detector guide looks two rounds further"
 }
