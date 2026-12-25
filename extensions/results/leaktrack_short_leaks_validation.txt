@@ -1,0 +1,5 @@
+sample_07_d5_at_q5_5_X_blind_free.pkl                failures 414 (only here 0, only reference 0) claimed 329 evidence gain per shot r10 +0.000+-0.000 r30 +0.000+-0.000 Google 498
+sample_07_d5_at_q5_5_X_leak_free.pkl                 failures 411 (only here 20, only reference 23) claimed 326 evidence gain per shot r10 -0.035+-0.011 r30 -0.032+-0.012 Google 498
+sample_07_d5_at_q5_5_X_leak_fix1e-3.pkl              failures 410 (only here 32, only reference 36) claimed 323 evidence gain per shot r10 -0.250+-0.014 r30 -0.549+-0.019 Google 498
+sample_07_d5_at_q5_5_X_leak_fix2e-3.pkl              failures 410 (only here 41, only reference 45) claimed 317 evidence gain per shot r10 -0.306+-0.015 r30 -0.714+-0.022 Google 498
+sample_07_d5_at_q5_5_X_leak_fix3e-3.pkl              failures 406 (only here 47, only reference 55) claimed 315 evidence gain per shot r10 -0.370+-0.016 r30 -0.906+-0.025 Google 498
