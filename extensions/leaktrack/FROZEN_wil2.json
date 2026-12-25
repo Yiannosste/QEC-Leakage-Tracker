@@ -1,0 +1,8 @@
+{
+ "note": "Willow d=5, long runs. FROZEN_wil.json stopped at 110 rounds. Google's published errors per cycle come from a fit over 10 to 250 rounds (this fit reproduces the published Libra numbers), so I add the long runs. Fits, decoder and settings are those of FROZEN_wil.json. Written after the scores at 10 to 110 rounds were known and before any shot of the long runs was decoded",
+ "patches": ["d5_at_q4_7", "d5_at_q6_5", "d5_at_q6_9", "d5_at_q8_7"],
+ "rounds": [130, 150, 170, 190, 210, 230, 250],
+ "test_from": 25000,
+ "test_shots": 10000,
+ "fit": "straight line through ln(1-2p) against the rounds 10, 30, .., 250, weighted by the counting error, for every patch and basis, then the mean of the 8 slopes"
+}
