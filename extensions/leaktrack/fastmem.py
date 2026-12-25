@@ -1,0 +1,3 @@
+import sys,time,resource,os; p,b,r=sys.argv[1],sys.argv[2],int(sys.argv[3]); sys.argv=['x']; from wilpipe import *; import fastmodel,pickle
+fit=pickle.load(open(f'wfit/wil_{p}_{b}_leak_free.pkl','rb')); cl=fit['cl']; rss=lambda:'%.2f GB peak, %.2f GB now'%(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,int(open('/proc/self/statm').read().split()[1])*4096/1e9)
+t=time.time(); m0=gpipe.model5('wil',p,b,r); print('base model %.0f s'%(time.time()-t),rss(),flush=True); t=time.time(); A=fastmodel.pack_fast('wil',p,b,r,cl); print('with pairs %.0f s'%(time.time()-t),len(A.mech),rss(),flush=True)
