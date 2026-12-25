@@ -1,4 +1,5 @@
 {
+ "engine": "lt9.cpp, about twice as fast as lt6.cpp, same settings. On validation shots no decision changed (same.py). Written before any test shot of this set was decoded with it",
  "note": "settings of FROZEN_google.json carried over to Willow, nothing tuned on Willow",
  "d3": {
   "K": 1000,

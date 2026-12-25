@@ -2,7 +2,7 @@
 // Forward: sum over (open parities, logical bit, leaked qubits), kept to the best K states (beam).
 // Backward: runs over the recorded beam and returns, for every shot, how likely each error, leak, return and kick was given the syndrome.
 // Side information: a raw measured bit can choose between two rates of a mechanism and between two channels of a pivot (a measured 0 is more often a decayed 1).
-// Same sums as lt6.cpp, about twice as fast: scores are tested eight at a time before any state is touched, and mechanisms that cannot matter are skipped.
+// Same sums as lt6.cpp, about twice as fast. Scores are tested 8 or 16 at a time before any state is touched, mechanisms that cannot matter are skipped, and the few parities of one step are packed into 31 bits. The scores that steer the search are single precision there, the probabilities stay double.
 // W = number of 64-bit words of the parity vector (last bit = logical). A mechanism with odds o adds o*w(x) to state x^m, in place.
 #include <cstdint>
 #include <cstdlib>
@@ -69,10 +69,18 @@ template<int W,bool L> static void run(const Model&M,const Cfg&C,int nshots,cons
   auto mk=[&](const int*l,int n,int obs,u64*a,u64&z){for(int k=0;k<W;k++)a[k]=0;z=0;for(int k=0;k<n;k++){int sl=M.slot[l[k]];a[sl>>6]^=1ULL<<(sl&63);z^=zs[sl];}if(obs){a[W-1]^=1ULL<<63;z^=zs[LB];}};
   for(int m=0;m<nm;m++)mk(M.dlist+M.dptr[m],M.dptr[m+1]-M.dptr[m],M.mobs[m],&mm[m*W],zm[m]);
   for(int p=0;p<np;p++)mk(M.vlist+M.vptr[p],M.vptr[p+1]-M.vptr[p],M.vobs[p],&vm[p*W],zv[p]);
+  // compact numbering: the mechanisms of one step touch few detectors, so their parities fit in 31 bits of one 32-bit number
+  std::vector<u64> ext(nd*W,0); std::vector<int> exo(nd*W,0); std::vector<uint32_t> cm(nm,0); std::vector<uint8_t> ci(M.dptr[nm]+1,0); bool compact=true;
+  for(int i=0;i<nd;i++){ for(int x=M.dptr[M.mptr[i]];x<M.dptr[M.mptr[i+1]];x++){int sl=M.slot[M.dlist[x]];ext[i*W+(sl>>6)]|=1ULL<<(sl&63);} int o=0; for(int k=0;k<W;k++){exo[i*W+k]=o;o+=__builtin_popcountll(ext[i*W+k]);} if(o>31){compact=false;break;}
+    for(int m=M.mptr[i];m<M.mptr[i+1];m++)for(int x=M.dptr[m];x<M.dptr[m+1];x++){int sl=M.slot[M.dlist[x]],c=exo[i*W+(sl>>6)]+__builtin_popcountll(ext[i*W+(sl>>6)]&((1ULL<<(sl&63))-1));ci[x]=c;cm[m]|=1u<<c;} }
   #pragma omp parallel num_threads(threads)
   { Beam<W> B,N; std::vector<double> f(nd),g(nd),gg(nd),gi(nd),sfx(M.tptr[nd]+1),tot0(nd),term(M.dptr[nm]),sc,cov(nd); std::vector<int> out,par; std::vector<double> val,dw;
     std::vector<double> QF(nq*F),QL(nq*(R+1)); std::vector<u64> QM(nq*F*W); std::vector<int> dec(nq); std::vector<char> isopen(nd),chq(nq); double fs[64*W],fi[64*W],cs2[64*W];
-    std::vector<unsigned char> kill(nq); std::vector<uint8_t> mk; std::vector<u64> am; std::vector<double> odds(odds0),ir(ir0),vv(M.dptr[nm]),vi(M.dptr[nm]),rt(M.mp,M.mp+nm),TT(4*std::max(np,1)),cn(O2.pre?nd:0); std::vector<char> mb(nm,0),qb(std::max(np,1),0); Tape tp; std::vector<double> A1,A2,tmp,pm,cb,cs,cd,ct,ch; if(L){ch.assign(2*nq*nq,0);pm.assign(2*nm,0);cb.assign(nq*R,0);cs.assign(nq*R,0);cd.assign(nq*R,0);ct.assign(8*std::max(np,1),0);}
+    std::vector<unsigned char> kill(nq); std::vector<uint8_t> mk; std::vector<u64> am; std::vector<uint32_t> Uc,Vc; std::vector<float> Sf,vf;
+#ifdef V8
+    const unsigned csr=_mm_getcsr(); _mm_setcsr(csr|0x8040); // tiny single-precision scores count as zero
+#endif
+    std::vector<double> odds(odds0),ir(ir0),vv(M.dptr[nm]),vi(M.dptr[nm]),rt(M.mp,M.mp+nm),TT(4*std::max(np,1)),cn(O2.pre?nd:0); std::vector<char> mb(nm,0),qb(std::max(np,1),0); Tape tp; std::vector<double> A1,A2,tmp,pm,cb,cs,cd,ct,ch; if(L){ch.assign(2*nq*nq,0);pm.assign(2*nm,0);cb.assign(nq*R,0);cs.assign(nq*R,0);cd.assign(nq*R,0);ct.assign(8*std::max(np,1),0);}
     #pragma omp for schedule(dynamic,4)
     for(int sh=0;sh<nshots;sh++){ const uint8_t*s=syn+(size_t)sh*nd; double nwork=0; if(L)tp.clear(); double lz=lz0; const uint8_t*rw=M.raw?M.raw+(size_t)sh*M.nk:nullptr;
       for(int m:sml){ mb[m]=rw[M.ms[m]]; const double p=mb[m]?M.mp1[m]:M.mp[m]; rt[m]=p; odds[m]=p/(1-p); ir[m]=1/(1-p); lz+=std::log1p(-p); }
@@ -157,6 +165,33 @@ template<int W,bool L> static void run(const Model&M,const Cfg&C,int nshots,cons
             const double th=thr[B.A[W-1][x]>>63]; if(was||s0*c*ub>=th){ j=B.n; for(int a=0;a<W;a++){B.A[a][j]=B.A[a][x];B.P[a][j]=B.P[a][x];} B.h[j]=B.h[x]^zc; B.lk[j]=l2; B.w[j]=w0*c; B.s[j]=B.w[j]*look(B,j); if(B.s[j]<th)j=-1; else {B.n++; B.put(j);} }
             if(L&&(was||nb||j>=0)){tp.e.push_back({x,j,w0});tp.aux.push_back(was?1:nb?2:0);tp.f.push_back(was?rt:st);tp.f.push_back(c);tp.lk.push_back(nb?l:(u128)0);} }
           if(L)tp.close(); shrink(); }
+#ifdef V8
+        if(compact){ // bit c of Uc[x]: detector c is unsatisfied in state x and not covered by a leak. Bit c of Vc[x]: covered by a leak. Bit 31 of Uc: logical bit. Scores in single precision, relative to the best
+          const u64*em=&ext[i*W]; const int*eo=&exo[i*W]; uint32_t AU=0,AP=0; double smx=0,down=1,up=1; const uint32_t log31=1u<<31;
+          auto grow=[&](int n){ if((int)Uc.size()<n+32){const int c=2*n+64;Uc.resize(c);Vc.resize(c);Sf.resize(c);vf.resize(c);out.resize(c);par.resize(c);dw.resize(c);val.resize(c);} };
+          auto load=[&](){ const int n=B.n; grow(n); double top=0; const double*S=B.s.data(); for(int x=0;x<n;x++)top=S[x]>top?S[x]:top; int e=0; if(top>0)std::frexp(top,&e); down=std::ldexp(1.0,-e); up=std::ldexp(1.0,e); smx=top*down; for(int x=0;x<n;x++)Sf[x]=(float)(S[x]*down);
+            AU=AP=0; for(int x=0;x<n;x++){ uint32_t u=0,v=0; for(int k=0;k<W;k++)if(em[k]){ u|=(uint32_t)_pext_u64((B.A[k][x]^O[k])&~B.P[k][x],em[k])<<eo[k]; v|=(uint32_t)_pext_u64(B.P[k][x],em[k])<<eo[k]; } AU|=u; AP|=v; Uc[x]=u|((uint32_t)(B.A[W-1][x]>>63)<<31); Vc[x]=v; } };
+          auto store=[&](){ double*S=B.s.data(); for(int x=0;x<B.n;x++)S[x]=(double)Sf[x]*up; };
+          if(M.mptr[i+1]>M.mptr[i])load();
+          for(int m=M.mptr[i];m<M.mptr[i+1];m++){ const int n=B.n,k=M.dptr[m+1]-M.dptr[m],x0=M.dptr[m]; const int*dl=M.dlist+x0; const double o=odds[m]; if(o<=0)continue; thr[0]*=ir[m]; thr[1]*=ir[m]; nwork+=n; const uint32_t ob=M.mobs[m]?1:0,cmk=cm[m]; const double tn[2]={thr[ob]*down,thr[1-ob]*down}; // threshold by the sector of the parent
+            double fo[16],fn[16],rt2[16]; for(int a=0;a<k;a++){ const int sl=M.slot[dl[a]]; const double v=vv[x0+a]; fo[a]=fi[sl]; rt2[a]=v*fi[sl]; fn[a]=v; fs[sl]=v; fi[sl]=vi[x0+a]; }
+            const bool hit=cmk&AU,cov=cmk&AP; int c=0; if(!hit){ double bd=smx*o; for(int a=0;a<k;a++)if(!(AP>>ci[x0+a]&1))bd*=fn[a]; if(bd*(1+1e-5)<std::min(tn[0],tn[1]))continue; } // every state satisfies all its detectors, and flipping them is too unlikely
+            __m512i bv[16]; __m512 f0[16],f1[16],f2[16]; for(int a=0;a<k;a++){bv[a]=_mm512_set1_epi32(1u<<ci[x0+a]);f0[a]=_mm512_set1_ps((float)fn[a]);f1[a]=_mm512_set1_ps((float)fo[a]);f2[a]=_mm512_set1_ps((float)rt2[a]);}
+            const __m512 vo=_mm512_set1_ps((float)o),vt=_mm512_set1_ps((float)tn[0]),vt1=_mm512_set1_ps((float)tn[1]); __m512i id=_mm512_setr_epi32(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15); const __m512i i16=_mm512_set1_epi32(16);
+            for(int x=0;x<n;x+=16,id=_mm512_add_epi32(id,i16)){ const __mmask16 lv=n-x>=16?0xffff:(__mmask16)((1u<<(n-x))-1); const __m512i U=_mm512_loadu_si512(&Uc[x]); __m512 S=_mm512_loadu_ps(&Sf[x]),t=_mm512_mul_ps(S,vo);
+              if(cov){ const __m512i V=_mm512_loadu_si512(&Vc[x]); for(int a=0;a<k;a++){ const __mmask16 u=_mm512_test_epi32_mask(U,bv[a]); t=_mm512_mask_mul_ps(t,_mm512_testn_epi32_mask(V,bv[a]),t,_mm512_mask_blend_ps(u,f0[a],f1[a])); S=_mm512_mask_mul_ps(S,u,S,f2[a]); } }
+              else for(int a=0;a<k;a++){ const __mmask16 u=_mm512_test_epi32_mask(U,bv[a]); t=_mm512_mul_ps(t,_mm512_mask_blend_ps(u,f0[a],f1[a])); S=_mm512_mask_mul_ps(S,u,S,f2[a]); }
+              if(hit)_mm512_storeu_ps(&Sf[x],S);
+              const __mmask16 ok=_mm512_mask_cmp_ps_mask(lv,t,_mm512_mask_blend_ps(_mm512_movepi32_mask(U),vt,vt1),_CMP_GE_OQ); if(ok){_mm512_mask_compressstoreu_ps(&vf[c],ok,t);_mm512_mask_compressstoreu_epi32(&out[c],ok,id);c+=__builtin_popcount(ok);} }
+            if(!c)continue; B.room(c+8); grow(n+c); const u64*ma=&mm[m*W]; const u64 z=zm[m]; if(L)tp.open(MECH,m,n);
+            for(int e=0;e<c;e++){ int x=out[e]; dw[e]=B.w[x]*o; u64 hh=B.h[x]^z; int j=B.find(hh); if(j<0){ j=B.n++; for(int a=0;a<W;a++){B.A[a][j]=B.A[a][x]^ma[a];B.P[a][j]=B.P[a][x];} const uint32_t u=Uc[x]^(cmk&~Vc[x])^(ob<<31); Uc[j]=u; Vc[j]=Vc[x]; Sf[j]=0; AU|=u&~log31; B.h[j]=hh;B.lk[j]=B.lk[x];B.w[j]=0;B.put(j);} par[e]=j; if(L)tp.e.push_back({x,j,dw[e]}); }
+            if(L)tp.close();
+            for(int e=0;e<c;e++){const int j=par[e];B.w[j]+=dw[e];const float v=Sf[j]+=vf[e];if(v>smx)smx=v;}
+            nwork+=c; if(B.n>4*K){ store(); shrink(); load(); } }
+          if(M.mptr[i+1]>M.mptr[i])store(); }
+        else
+#endif
+        {
         // open detectors that are unsatisfied, or covered by a leak, in some state, and the best score: a mechanism whose detectors are satisfied everywhere is often skipped
         u64 AU[W],AP[W]; double smx=0; const u64 nolog=~(1ULL<<63);
         { for(int k=0;k<W;k++){ u64 au=0,ap=0; const u64*a=B.A[k].data(),*p=B.P[k].data(); const u64 o=O[k]; for(int x=0;x<B.n;x++){au|=(a[x]^o)&~p[x];ap|=p[x];} AU[k]=au;AP[k]=ap; } AU[W-1]&=nolog; const double*S=B.s.data(); for(int x=0;x<B.n;x++)smx=S[x]>smx?S[x]:smx; }
@@ -164,22 +199,12 @@ template<int W,bool L> static void run(const Model&M,const Cfg&C,int nshots,cons
           if((int)out.size()<n+16){out.resize(2*n+16);val.resize(2*n+16);par.resize(2*n+16);dw.resize(2*n+16);} int c=0;
           double fo[16],fn[16],rt2[16]; int sll[16]; for(int a=0;a<k;a++){int sl=sll[a]=M.slot[dl[a]]; fo[a]=fi[sl]; const double v=vv[M.dptr[m]+a];rt2[a]=v*fi[sl];fn[a]=v;fs[sl]=v;fi[sl]=vi[M.dptr[m]+a]; }
           { const u64*ma=&mm[m*W]; u64 hit=0; for(int a=0;a<W;a++)hit|=ma[a]&AU[a]; if(!hit){ double bd=smx*o; for(int a=0;a<k;a++)if(!(AP[sll[a]>>6]>>(sll[a]&63)&1))bd*=fn[a]; if(bd<std::min(tn[0],tn[1]))continue; } }
-#ifdef V8
-          { __m512i bv[16],ov[16]; __m512d f0[16],f1[16],f2[16]; int wd[16]; for(int a=0;a<k;a++){int sl=sll[a];wd[a]=sl>>6;bv[a]=_mm512_set1_epi64(1ULL<<(sl&63));ov[a]=_mm512_set1_epi64(O[sl>>6]);f0[a]=_mm512_set1_pd(fn[a]);f1[a]=_mm512_set1_pd(fo[a]);f2[a]=_mm512_set1_pd(rt2[a]);}
-            __m512d vo=_mm512_set1_pd(o),vt=_mm512_set1_pd(tn[0]),vt1=_mm512_set1_pd(tn[1]); __m256i id=_mm256_setr_epi32(0,1,2,3,4,5,6,7),i8=_mm256_set1_epi32(8);
-            for(int x=0;x<n;x+=8,id=_mm256_add_epi32(id,i8)){ __mmask8 lv=n-x>=8?0xff:(__mmask8)((1<<(n-x))-1); __m512d S=_mm512_loadu_pd(&B.s[x]),t=_mm512_mul_pd(S,vo);
-              for(int a=0;a<k;a++){ __m512i y=_mm512_loadu_si512(&B.A[wd[a]][x]); __mmask8 u=_mm512_test_epi64_mask(_mm512_xor_si512(y,ov[a]),bv[a]); __m512d fa=_mm512_mask_blend_pd(u,f0[a],f1[a]);
-                if(anyleak){__mmask8 fr=_mm512_testn_epi64_mask(_mm512_loadu_si512(&B.P[wd[a]][x]),bv[a]);t=_mm512_mask_mul_pd(t,fr,t,fa);u&=fr;} else t=_mm512_mul_pd(t,fa); S=_mm512_mask_mul_pd(S,u,S,f2[a]); }
-              _mm512_storeu_pd(&B.s[x],S);
-              __mmask8 hi=_mm512_movepi64_mask(_mm512_loadu_si512(&B.A[W-1][x])); __mmask8 ok=_mm512_mask_cmp_pd_mask(lv,t,_mm512_mask_blend_pd(hi,vt,vt1),_CMP_GE_OQ); if(ok){_mm512_mask_compressstoreu_pd(&val[c],ok,t);_mm256_mask_compressstoreu_epi32(&out[c],ok,id);c+=__builtin_popcount(ok);} } }
-#else
           for(int x=0;x<n;x++){ double S=B.s[x],t=S*o; for(int a=0;a<k;a++){int sl=sll[a],wd=sl>>6;u64 b=1ULL<<(sl&63); if(B.P[wd][x]&b)continue; if((B.A[wd][x]^O[wd])&b){t*=fo[a];S*=rt2[a];}else t*=fn[a];} B.s[x]=S; if(t>=tn[B.A[W-1][x]>>63]){val[c]=t;out[c]=x;c++;} }
-#endif
           if(!c)continue; B.room(c+8); const u64*ma=&mm[m*W]; const u64 z=zm[m]; if(L)tp.open(MECH,m,n);
           for(int e=0;e<c;e++){ int x=out[e]; dw[e]=B.w[x]*o; u64 hh=B.h[x]^z; int j=B.find(hh); if(j<0){ j=B.n++; for(int a=0;a<W;a++){B.A[a][j]=B.A[a][x]^ma[a];B.P[a][j]=B.P[a][x];AU[a]|=(B.A[a][j]^O[a])&~B.P[a][j];} AU[W-1]&=nolog; B.h[j]=hh;B.lk[j]=B.lk[x];B.w[j]=0;B.s[j]=0;B.put(j);} par[e]=j; if(L)tp.e.push_back({x,j,dw[e]}); }
           if(L)tp.close();
           for(int e=0;e<c;e++){const int j=par[e];B.w[j]+=dw[e];const double v=B.s[j]+=val[e];if(v>smx)smx=v;}
-          nwork+=c; shrink(); }
+          nwork+=c; shrink(); } }
         // close detector i: a leaked qubit with a kick vector led by i fixes its parity through its channel T; the others must already match
         const int wi=si>>6; const u64 bi=1ULL<<(si&63); N.n=0; N.reserve(B.n+16); const int p0=M.pptr[i],p1=M.pptr[i+1]; bool pv=anyleak&&p1>p0; int npv=0; if((int)par.size()<B.n+1)par.resize(2*B.n+16);
         if((int)am.size()<B.n+8)am.resize(2*B.n+64);
@@ -253,12 +278,15 @@ template<int W,bool L> static void run(const Model&M,const Cfg&C,int nshots,cons
             std::swap(A1,A2); }
         } }
     }
+#ifdef V8
+    _mm_setcsr(csr);
+#endif
     if(L){
       #pragma omp critical
       { for(int m=0;m<2*nm;m++)O2.pm[m]+=pm[m]; for(int k=0;k<nq*R;k++){O2.cb[k]+=cb[k];O2.cs[k]+=cs[k];O2.cd[k]+=cd[k];} for(int k=0;k<8*np;k++)O2.ct[k]+=ct[k]; for(int k=0;k<2*nq*nq;k++)O2.ch[k]+=ch[k]; } }
   }
 }
-extern "C" void lt8(const int*dim,const int*const*ip,const double*const*dp,const int*ci,const double*cd,int nshots,const uint8_t*syn,double*llr,double*logev,double*work,
+extern "C" void lt9(const int*dim,const int*const*ip,const double*const*dp,const int*ci,const double*cd,int nshots,const uint8_t*syn,double*llr,double*logev,double*work,
                     int learn,double evw,double labw,const uint8_t*lab,double*const*op,float*occ,float*pre,int threads,const uint8_t*raw,int nk){
   Model M; M.raw=raw;M.nk=nk; M.nd=dim[0];M.nm=dim[1];M.nq=dim[2];M.R=dim[3];M.F=dim[4]; int W=dim[5],k=0;
   M.slot=ip[k++];M.mptr=ip[k++];M.dptr=ip[k++];M.dlist=ip[k++];M.mobs=ip[k++];M.bptr=ip[k++];M.bq=ip[k++];M.br=ip[k++];M.pptr=ip[k++];M.pq=ip[k++];M.pr=ip[k++];M.vptr=ip[k++];M.vlist=ip[k++];M.vobs=ip[k++];

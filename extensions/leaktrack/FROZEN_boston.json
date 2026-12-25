@@ -1,4 +1,5 @@
 {
+ "engine": "lt9.cpp, about twice as fast as lt6.cpp, same settings. On validation shots no decision changed (same.py). Written before any test shot of this set was decoded with it",
  "note": "written before any test shot of ibm_boston was decoded",
  "data": "arXiv:2610.11658, set 2026-06-01_memory_patches_d3_d5, all d=3 and d=5 patches, states 0, 1 (Z) and plus, minus (X), 4096 shots per setting",
  "calibration": "shots 0..2047 of every setting, label-free EM (fitall.py). Settings were picked on d3_q10 and d3_q47, calibration shots only",
