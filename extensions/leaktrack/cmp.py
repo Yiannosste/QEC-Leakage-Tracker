@@ -1,7 +1,7 @@
 import json,numpy as np,glob,os,sys
 from scipy.stats import binomtest
 SETS=[(d,T,pL) for d in (3,5,7) for T in (10,20,50) for pL in (0,1e-3,2e-3)]
-R='/home/claude/lvd/extensions/results/'; off=json.load(open(R+'offline_memory_leak.json')); g=json.load(open(R+'lbm_test_lf1g.json')); g0=json.load(open(R+'lbm_test_lf1.json'))
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','results',''); off=json.load(open(R+'offline_memory_leak.json')); g=json.load(open(R+'lbm_test_lf1g.json')); g0=json.load(open(R+'lbm_test_lf1.json'))
 out=[]
 for i,(d,T,pL) in enumerate(SETS):
     f=f'run1/test/set{i}.npz'

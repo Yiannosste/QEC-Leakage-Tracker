@@ -1,6 +1,6 @@
 """Build the joint (Pauli error, leakage) model of a Stim memory circuit and decode with mht.cpp."""
 import ctypes, os, sys, subprocess, numpy as np, stim
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'code'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "code"))
 H = os.path.dirname(os.path.abspath(__file__))
 def lib():
     so, src = f'{H}/mht.so', f'{H}/mht.cpp'

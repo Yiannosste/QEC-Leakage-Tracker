@@ -1,6 +1,7 @@
 """Leak-tracking decoder with learning: wrapper around lt3.cpp. The model builder is LT in lt2.py."""
-import ctypes, numpy as np
+import ctypes, os, numpy as np
 from lt2 import LT, lib
+LIBN=os.environ.get('LTLIB','lt3')
 class LT3(LT):
     def prep(s):
         pq,pr=s.ip[9],s.ip[10]; pp=s.ip[8]; ix={}
@@ -12,9 +13,9 @@ class LT3(LT):
                 a=q*s.R+r
                 for x in range(gp[a],gp[a+1]): gpiv[x]=ix[(q,r,int(gl[x]))]
         I=s.ip; s.ip3=I[:21]+[I[24],I[25],I[26],I[27],gpiv,I[28]]; s.np=int(pp[-1])
-        s.pB=np.repeat(s.pL[:,None],s.R,1); s.pD=np.repeat(1/s.tau[:,None],s.R,1); s.T=np.full((max(s.np,1),2,2),.5); s.L3=lib('lt3'); return s
+        s.pB=np.repeat(s.pL[:,None],s.R,1); s.pD=np.repeat(1/s.tau[:,None],s.R,1); s.T=np.full((max(s.np,1),2,2),.5); s.L3=lib(LIBN); return s
     def __getstate__(s): return {k:v for k,v in s.__dict__.items() if k not in('L','L3')}
-    def __setstate__(s,d): s.__dict__.update(d); s.L=None; s.L3=lib('lt3')
+    def __setstate__(s,d): s.__dict__.update(d); s.L=None; s.L3=lib(LIBN)
     def run(s,dets,K=1000,delta=1e-5,dcut=1e-4,la=3,alpha=.5,alpha2=1.,maxleak=8,lag=None,threads=1,mp=None,pB=None,pD=None,T=None,H=None,blind=False,learn=False,labels=None,evw=1.,labw=0.,occ=False,retry=True,prefix=False):
         """returns llr, evidence; with learn=True also a dict of summed posterior counts (errors, births, survivals, returns, kick channel)"""
         syn=np.ascontiguousarray((dets if s.key is None else dets[:,s.key]).astype(np.uint8)); n=len(syn); llr=np.zeros(n); ev=np.zeros(n); wk=np.zeros(n)

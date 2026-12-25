@@ -1,13 +1,13 @@
 """Hardware d=3 memory: exact ML with label-trained static model (K=1) vs the same model plus one hidden leaked qubit (K=1+17)."""
 import os,sys,time,json,numpy as np
-os.environ['LT_DATA']='/home/claude/data'; os.environ['EXT_OUT']='/home/claude/work'
+os.environ.setdefault('LT_DATA','data'); os.environ.setdefault('EXT_OUT','work')
 from model import dem_mechs,HWDecoder
 from common import *
 import torch,torch.nn as nn,torch.nn.functional as F
 from offline_baselines import refit_dem
 from learned_ml import LearnedML
 from ml_sweep import dem_errors
-sys.path.insert(0,'/home/claude/lange'); from gnnrnn.data import IBM_PATCHES
+sys.path.insert(0,os.environ.get('LANGE_ROOT','lange')); from gnnrnn.data import IBM_PATCHES
 patch,mode,hours,thr=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]); init=sys.argv[5] if len(sys.argv)>5 else ''
 torch.set_num_threads(thr); torch.manual_seed(0); rng=np.random.default_rng(0)
 anc,xt=IBM_PATCHES[patch]; runs=['T5','T10','T20']; os.makedirs('hw',exist_ok=True)
@@ -71,11 +71,11 @@ def ev(nmax):
     return out
 groups=[dict(params=[theta,bias],lr=1e-2 if not init else 3e-3)]+([] if mode=='static' else [dict(params=[kick,lpL,ltau],lr=2e-2)])
 opt=torch.optim.Adam(groups); t0=time.time(); it=0; bs=256; print(mode,'classes',nC,'start',ev(2000),flush=True); best=9
-P=np.array([.4,.35,.25]); nxt=t0+300
+P=np.array([.4,.35,.25]); nxt=t0+(300 if mode=="static" else 1500)
 while time.time()-t0<hours*3600:
     i=rng.choice(3,p=P); r=rs[i]; ix=np.sort(rng.choice(r.tr,bs,replace=False)); l=model(r,i,r.D[ix]); loss=F.binary_cross_entropy_with_logits(l,r.y[ix]); opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(par,1.); opt.step(); it+=1
     if time.time()>nxt or it==20:
-        nxt=max(nxt,time.time()+420); e=ev(2000); s=sum(x[1] for x in e.values()); print(it,int(time.time()-t0),e,flush=True)
+        nxt=max(nxt,time.time()+(420 if mode=="static" else 1500)); e=ev(2000); s=sum(x[1] for x in e.values()); print(it,int(time.time()-t0),e,flush=True)
         if s<best: best=s; torch.save({k:v.data.clone() for k,v in st.items()},f'hw/{patch}_{mode}.pt')
 s=torch.load(f'hw/{patch}_{mode}.pt')
 for k in s: st[k].data.copy_(s[k])
