@@ -1,0 +1,65 @@
+[
+ {
+  "patch": "memory_d5_q85",
+  "T": 5,
+  "gnnrnn": 904,
+  "no_net": 739,
+  "full": 665,
+  "only_no_net_wrong": 168,
+  "only_full_wrong": 94,
+  "p": 5.665381864090373e-06
+ },
+ {
+  "patch": "memory_d5_q85",
+  "T": 10,
+  "gnnrnn": 1932,
+  "no_net": 1621,
+  "full": 1572,
+  "only_no_net_wrong": 342,
+  "only_full_wrong": 293,
+  "p": 0.05671771964930339
+ },
+ {
+  "patch": "memory_d5_q85",
+  "T": 20,
+  "gnnrnn": 3224,
+  "no_net": 2958,
+  "full": 2874,
+  "only_no_net_wrong": 683,
+  "only_full_wrong": 599,
+  "p": 0.020407502744943296
+ },
+ {
+  "patch": "memory_d5_q85",
+  "T": 30,
+  "gnnrnn": 4111,
+  "no_net": 3817,
+  "full": 3819,
+  "only_no_net_wrong": 889,
+  "only_full_wrong": 891,
+  "p": 0.9810909781399654
+ },
+ {
+  "patch": "memory_d5_q85",
+  "T": 50,
+  "gnnrnn": 4846,
+  "no_net": 4554,
+  "full": 4517,
+  "only_no_net_wrong": 1445,
+  "only_full_wrong": 1408,
+  "p": 0.5003263217692746
+ },
+ {
+  "patch": "memory_d5_q85",
+  "T": "all",
+  "gnnrnn": 15017,
+  "no_net": 13689,
+  "full": 13447,
+  "only_no_net_wrong": 3527,
+  "only_full_wrong": 3285,
+  "p": 0.003497530119210437,
+  "val_no_net": 13640,
+  "val_full": 13446,
+  "classes": 168
+ }
+]

@@ -4,7 +4,7 @@ The decoder is the one of note 09: exact maximum likelihood (ML), a noise model 
 
 ## Short answer
 
-A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. But it has been tested on one chip. At d = 3 most of the gain comes from an idea that is already published.
+A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. But it has been tested on one chip. Most of the gain comes from a training idea that is already published, though only in simulation.
 
 ## What others have done
 
@@ -30,7 +30,9 @@ A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats 
 | GNN-RNN 2610.03869 | no exact decoder | not applicable | yes | it is one |
 | **UML** | **yes** | **yes** | **yes** | **yes (GNN-RNN)** |
 
-So what I can claim as new, as far as my search found: a per-shot noise model trained end to end through exact ML, on real hardware labels, shared over all lengths T. I cannot claim that training a noise model through an exact decoder is new.
+So the per-shot model trained through exact ML on hardware labels is new, as far as my search found. The ablation below shows it adds only about 2 %. It should not be the headline.
+
+The headline I would defend: **a noise model with about 200 numbers, trained on the logical labels through exact ML, beats a neural decoder on real hardware.** NVIDIA published the training idea first, in simulation, at d = 3 with 3 rounds. What I add is real hardware labels, d = 5, up to 50 rounds, one set of numbers for all T, and a paired comparison with a neural decoder.
 
 I do not put numbers from different chips side by side. An error rate on Sycamore says nothing about one on ibm_berlin.
 
@@ -68,29 +70,30 @@ Numbers: `results/offline_memory.json`. Code: `code/offline_memory.py`, `code/of
 
 ## How much does PriorNet add?
 
-I trained the same decoder without the network. The noise model still learns from the labels through exact ML, but it is the same for every shot. This is my version of NVIDIA's idea on ibm_berlin. I gave it one hour per patch on 2 cores. Validation errors had stopped falling by then. I chose on validation and scored test once.
+I trained the same decoder without the network. The noise model still learns from the labels through exact ML, but it is the same for every shot. This is my version of NVIDIA's idea on ibm_berlin. At d = 3 it had one hour per patch on 2 cores, at d = 5 the same 6 hours as the full model. Validation errors had stopped falling by then. I chose on validation and scored test once.
 
 | patch, all T | belief-matching | GNN-RNN | without PriorNet | with PriorNet | p (with against without) |
 |---|---|---|---|---|---|
 | d3 q85 | 11579 | 10290 | 10055 | **9805** | 3e-4 |
 | d3 q36 | 12039 | 11391 | 11159 | **10991** | 0.02 |
-| both | 23618 | 21681 | 21214 | **20796** | |
+| d3 total | 23618 | 21681 | 21214 | **20796** | |
+| d5 q85 | 15668 | 15017 | 13689 | **13447** | 4e-3 |
 
-- Training the fixed noise model on the labels gives most of the gain: 10.2 % fewer errors than belief-matching. That alone is 2.2 % ahead of the GNN-RNN.
-- PriorNet takes away another 2.0 %. It helps in 10 of 10 runs, but the effect is small. On q36 the evidence is weak. This is one seed.
-- So at d = 3 the main gain comes from the part that is not new.
-- d = 5 may be different. There the ML step sees only the Z checks, and PriorNet is the only way for the X checks to help. I have not run it yet.
+- Training the fixed noise model on the labels gives most of the gain. That alone makes 2.2 % fewer errors than the GNN-RNN at d = 3 and 8.8 % fewer at d = 5.
+- PriorNet takes away another 2.0 % at d = 3 and 1.8 % at d = 5. The effect is real but small. This is one seed.
+- I expected more from PriorNet at d = 5, because it is the only part that sees the X checks. That did not happen. At T = 30 and 50, which it never saw in training, it adds nothing clear (p = 0.98 and 0.50).
+- The fixed model has about 200 numbers: 190 noise classes at d = 3, 168 at d = 5, plus one bias per run. The released stability GNN-RNN has 1.6 million weights. At d = 5 the fixed model was trained on T = 5, 10 and 20 only, and it stays ahead at T = 30 and 50.
 
-Numbers: `results/ablation_no_net.json`. Code: `code/ablation_no_net.py`.
+Numbers: `results/ablation_no_net.json`, `results/ablation_no_net_d5.json`. Code: `code/ablation_no_net.py`.
 
 ## What is missing for a strong paper
 
-1. **The ablation without PriorNet at d = 5.** At d = 3 the network adds only 2 %. If d = 5 shows the same, the new method is a small step, and the paper must rest on the hardware result.
+1. **A clear line against NVIDIA.** The paper must cite 2609.00169 as the origin of the training idea and say exactly what is added.
 2. **A second chip.** Sycamore d = 3 and 5 is the best choice. Leakage is not removed from its data qubits. AlphaQubit, tensor network and Cao et al. all have published numbers on it.
 3. **One claim.** On stability runs VoteNet is still better (2168 errors against 2285 on validation). So the claim is about memory. The other decoders go in as baselines and ablations, or in a second paper.
 4. **Size.** Exact ML grows exponentially with d. At d = 5 I already use only the Z checks. I have nothing at d = 7.
 
-My reading of the venue, which is an opinion: with a clear gain in 1, Physical Review Research or Quantum is realistic. With 2 as well, and a result level with AlphaQubit, a higher one such as PRX Quantum. Nature is not realistic without d = 7.
+My reading of the venue, which is an opinion: with the ibm_berlin results alone, Physical Review Research or Quantum is realistic. With a second chip and a result level with AlphaQubit, a higher one such as PRX Quantum. Nature is not realistic without d = 7.
 
 ## Coverage
 
