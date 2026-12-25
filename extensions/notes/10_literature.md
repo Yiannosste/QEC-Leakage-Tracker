@@ -4,7 +4,7 @@ The decoder is the one of note 09: exact maximum likelihood (ML), a noise model 
 
 ## Short answer
 
-A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. But it has been tested on one chip. Most of the gain comes from a training idea that is already published, though only in simulation.
+A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. On Sycamore d = 3 it is level with AlphaQubit. Most of the gain comes from a training idea that is already published, though only in simulation.
 
 ## What others have done
 
@@ -61,7 +61,7 @@ Every decoder saw the same test shots (about 10 000 per run). The classical ones
 | d5 q85 | 50 | 4794 | 4754 | 4887 | 4923 | 4846 | **4517** |
 | d5 q85 | all | 15664 | 15542 | 15668 | 15441 | 15017 | **13447** |
 
-- UML makes 15 % (d3 q85), 9 % (d3 q36) and 13 % (d5 q85) fewer errors than the best classical decoder of each patch. It is ahead in all 15 runs.
+- UML makes 15 % (d3 q85), 9 % (d3 q36) and 13 % (d5 q85) fewer errors than the best of these four classical decoders on each patch. All four use the p_ij model, which does not fit the chip well (see below). It is ahead in all 15 runs.
 - At d = 3 the test is paired: McNemar p < 1e-27 against each classical decoder. At d = 5 I compared counts only.
 - **Exact ML is not the best classical decoder here.** It is optimal only if its noise model is right, and this one is not. On d3 q85 at T = 50 the p_ij model predicts a detection rate of 21 %. The chip shows 16 %. The published model has the same problem. I checked the ML code against my older independent version: same decision on all 800 shots tried.
 - So the classical decoders are held back by the p_ij model. A reviewer will ask for a better fixed model. The next section is that test.
@@ -80,16 +80,16 @@ I trained the same decoder without the network. The noise model still learns fro
 | d5 q85 | 15668 | 15017 | 13689 | **13447** | 4e-3 |
 
 - Training the fixed noise model on the labels gives most of the gain. That alone makes 2.2 % fewer errors than the GNN-RNN at d = 3 and 8.8 % fewer at d = 5.
-- PriorNet takes away another 2.0 % at d = 3 and 1.8 % at d = 5. The effect is real but small. This is one seed.
-- I expected more from PriorNet at d = 5, because it is the only part that sees the X checks. That did not happen. At T = 30 and 50, which it never saw in training, it adds nothing clear (p = 0.98 and 0.50).
-- The fixed model has about 200 numbers: 190 noise classes at d = 3, 168 at d = 5, plus one bias per run. The released stability GNN-RNN has 1.6 million weights. At d = 5 the fixed model was trained on T = 5, 10 and 20 only, and it stays ahead at T = 30 and 50.
+- PriorNet takes away another 2.0 % at d = 3 and 1.8 % at d = 5. The effect is small and depends on the seed. The version without PriorNet has one seed, and I compare it with seed 0, the best of three at d = 3. With seed 2, PriorNet makes 11139 errors on q36, only 20 fewer than without it.
+- I expected more from PriorNet at d = 5, because it is the only part that sees the X checks. That did not happen. At T = 30 and 50, where it had no training batches, it adds nothing clear (p = 0.98 and 0.50).
+- The fixed model has about 200 numbers: 190 noise classes at d = 3, 168 at d = 5, plus one bias per run. The released stability GNN-RNN has 1.6 million weights. At d = 5 the training batches came from T = 5, 10 and 20 only, and it stays ahead at T = 30 and 50. These two lengths were not fully unseen: their train shots helped set the starting values, and their validation errors helped choose the checkpoint.
 
 Numbers: `results/ablation_no_net.json`, `results/ablation_no_net_d5.json`. Code: `code/ablation_no_net.py`.
 
 ## What is missing for a strong paper
 
 1. **A clear line against NVIDIA.** The paper must cite 2609.00169 as the origin of the training idea and say exactly what is added.
-2. **A second chip.** Sycamore d = 3 and 5 is the best choice. Leakage is not removed from its data qubits. AlphaQubit, tensor network and Cao et al. all have published numbers on it.
+2. **A second chip.** Sycamore d = 3 is done (note 11): 2.89 % per round, level with AlphaQubit (2.901 %) and ahead of Google's tensor network. d = 5 is running.
 3. **One claim.** On stability runs VoteNet is still better (2168 errors against 2285 on validation). So the claim is about memory. The other decoders go in as baselines and ablations, or in a second paper.
 4. **Size.** Exact ML grows exponentially with d. At d = 5 I already use only the Z checks. I have nothing at d = 7.
 

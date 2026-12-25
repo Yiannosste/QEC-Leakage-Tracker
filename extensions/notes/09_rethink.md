@@ -104,7 +104,7 @@ On stability the new decoder beats the GNN-RNN by 11 % but stays 5 % behind Vote
 
 ### Memory d = 5
 
-Exact ML on the Z checks only, one model for all T. I trained it on T = 5, 10 and 20 only, so T = 30 and 50 test whether it carries over to longer runs it never saw. Errors on val (10 000 shots per run):
+Exact ML on the Z checks only, one model for all T. I trained it on T = 5, 10 and 20 only, so T = 30 and 50 test whether it carries over to longer runs. They are not fully unseen: their train shots helped set the starting noise values, and their validation errors helped choose the checkpoint. "Unseen" in the tables means no training batches. Errors on val (10 000 shots per run):
 
 | T | new | GNN-RNN (test rate) | GenNet+M gmi2 | UniNet uni3 | MWPM |
 |---|---|---|---|---|---|

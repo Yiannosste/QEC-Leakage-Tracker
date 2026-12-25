@@ -1,0 +1,27 @@
+{
+ "d3": {
+  "ler_pct": {
+   "static": 2.891,
+   "net": 2.887,
+   "tensor_network": 3.027,
+   "belief_matching": 3.118,
+   "correlated_matching": 3.495,
+   "pymatching": 4.01,
+   "alphaqubit_published": 2.901
+  },
+  "errors": {
+   "static": 1253815,
+   "net": 1251835,
+   "tensor_network": 1280331
+  },
+  "static_vs_tn": {
+   "only_mine_wrong": 224218,
+   "only_tn_wrong": 250734
+  },
+  "net_vs_tn": {
+   "only_mine_wrong": 226997,
+   "only_tn_wrong": 255493
+  },
+  "test_shots": 5200000
+ }
+}

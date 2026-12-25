@@ -11,3 +11,22 @@ I fix these rules now, before any result, so I cannot pick them later.
 - **Rivals.** Published: AlphaQubit 2.901 % (d = 3) and 2.748 % (d = 5). Shot by shot: the predictions Google ships with the data.
 
 Code: `code/syc_io.py`, `code/train_syc.py`.
+
+## Result, d = 3
+
+32 models trained, each scored on test once. Logical error per round, mean over 4 places, 2 bases and 2 folds:
+
+| decoder | error per round |
+|---|---|
+| mine, with PriorNet | 2.887 % |
+| mine, fixed noise model | 2.891 % |
+| AlphaQubit (published) | 2.901 % |
+| tensor network (Google) | 3.027 % |
+| belief-matching (Google) | 3.118 % |
+| correlated matching (Google) | 3.495 % |
+| MWPM (Google) | 4.010 % |
+
+- Both versions beat the tensor network in 16 of 16 cases. Over all 5.2 million test shots the fixed model makes 1 253 815 errors and the tensor network 1 280 331, paired McNemar p < 1e-300.
+- Against AlphaQubit this is a tie. The gap is 0.01 points, and I do not have its predictions, so I cannot test it shot by shot.
+- AlphaQubit needs up to 2 billion simulated shots first and averages 20 networks. My fixed model uses only the chip's own shots and has no neural network.
+- PriorNet adds almost nothing here (2.887 against 2.891 %).
