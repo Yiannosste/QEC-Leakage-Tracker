@@ -11,23 +11,40 @@ if 'PATCH' in os.environ: P=os.environ['PATCH']; vg.P=absent.P=P
 def fitof(S,b):
     f=f'wfit/{S}_{P}_{b}_leak_free.pkl' if CHIP=='wil' else f'gfit/{S}_{P}_{b}_leak_ev.pkl'; return pickle.load(open(f if os.path.exists(f) else f.replace('_free','_stage1'),'rb'))
 def table(tag,b,what='real'):
-    A={}; sr=0
+    """counts C and expected counts E of every pair (i, j, lag), added up over the files. Same model in all files, so the same names"""
+    C=E=names=None; sr=0
     for f in sorted(glob.glob(f'cooc/{tag}_{b}_{what}_r*.npz')):
-        z=np.load(f); names=pickle.load(open(f.replace('.npz','.names'),'rb')); C,E,n,rd=z['C'],z['E'],int(z['n']),int(z['rounds']); sr+=n*rd
-        for i,j,d in zip(*np.nonzero((E>0)|(C>0))):
-            s=set(names[i][0])
-            for (x,y,t) in names[j][0]: s^={(x,y,t+int(d))}
-            if not s: continue
-            l=min(t for _,_,t in s); k=tuple(sorted((x,y,t-l) for x,y,t in s)); o=names[i][1]^names[j][1]; u=A.setdefault(k,{}).setdefault(o,[0.,0.]); u[0]+=C[i,j,d]*n; u[1]+=E[i,j,d]*n
-    return A,sr
+        z=np.load(f); nm=pickle.load(open(f.replace('.npz','.names'),'rb')); n,rd=int(z['n']),int(z['rounds']); sr+=n*rd
+        if names is None: names=nm; C=z['C']*n; E=z['E']*n
+        else: assert nm==names; C+=z['C']*n; E+=z['E']*n
+    i,j,d=np.nonzero((E>0)|(C>0)); return names,i.astype(np.int32),j.astype(np.int32),d.astype(np.int8),C[i,j,d],E[i,j,d],sr
+def _mix(x): x=x*np.uint64(0x9E3779B97F4A7C15); x^=x>>np.uint64(31); x=x*np.uint64(0xBF58476D1CE4E5B9); return x^(x>>np.uint64(29))
+def merged(names,i,j,d):
+    """a 64-bit fingerprint of the merged pattern of every pair (moved so that it starts in round 0; 0 = nothing left) and its observable"""
+    T=max(t for k,o in names for _,_,t in k)+2; co=sorted({(x,y) for k,o in names for x,y,_ in k}); h={c:np.uint64(int.from_bytes(__import__('hashlib').blake2b(repr(c).encode(),digest_size=8).digest(),'little')) for c in co}
+    H=np.zeros((len(names),T),np.uint64)
+    for q,(k,o) in enumerate(names):
+        for x,y,t in k: H[q,t]^=h[x,y]
+    S=H[i]; one=d==1; S[one,1:]^=H[j[one],:-1]; S[~one]^=H[j[~one]]; lead=np.argmax(S!=0,1); key=np.zeros(len(i),np.uint64); ix=np.arange(len(i))
+    with np.errstate(over='ignore'):
+        for t in range(T): q=lead+t; v=np.where(q<T,S[ix,np.minimum(q,T-1)],np.uint64(0)); key=_mix(key^v)+np.uint64(t+1)
+    key[(S==0).all(1)]=0; ob=np.array([o for k,o in names]); return key,(ob[i]^ob[j]).astype(np.int64)
+def pattern(names,i,j,d):
+    s=set(names[i][0])
+    for (x,y,t) in names[j][0]: s^={(x,y,t+int(d))}
+    l=min(t for _,_,t in s); return tuple(sorted((x,y,t-l) for x,y,t in s))
 def rates(tag,b,zmin,cache={}):
     """rate and z come from both bases together, the observable from basis b"""
-    if tag not in cache: cache[tag]={x:table(tag,x) for x in 'XZ'}
-    (A,sa),(B,sb)=cache[tag][b],cache[tag]['Z' if b=='X' else 'X']; out={}
-    for k,v in A.items():
-        c=sum(x[0] for x in v.values()); e=sum(x[1] for x in v.values()); w=B.get(k,{}); c2=sum(x[0] for x in w.values()); e2=sum(x[1] for x in w.values()); n=sa+(sb if w else 0); rate=(c+c2-e-e2)/n; zz=(c+c2-e-e2)/np.sqrt(e+e2+1)
-        if zz<zmin or rate<=0: continue
-        o=max(v,key=lambda q:v[q][0]-v[q][1]); out[k,o]=(rate,zz)
+    if tag not in cache:
+        cache[tag]={}
+        for x in 'XZ': nm,i,j,d,c,e,sr=table(tag,x); k,o=merged(nm,i,j,d); g=k!=0; cache[tag][x]=(nm,i[g],j[g],d[g],c[g],e[g],sr,k[g],o[g])
+    nm,i,j,d,c,e,sa,k,o=cache[tag][b]; B=cache[tag]['Z' if b=='X' else 'X']; u,inv=np.unique(k,return_inverse=True); cs=np.bincount(inv,weights=c); es=np.bincount(inv,weights=e)
+    ub,ib=np.unique(B[7],return_inverse=True); cb=np.bincount(ib,weights=B[4]); eb=np.bincount(ib,weights=B[5]); q=np.searchsorted(ub,u); q[q==len(ub)]=0; hit=ub[q]==u; c2=np.where(hit,cb[q],0.); e2=np.where(hit,eb[q],0.); n=sa+np.where(hit,B[6],0)
+    rate=(cs+c2-es-e2)/n; zz=(cs+c2-es-e2)/np.sqrt(es+e2+1); good=np.nonzero((zz>=zmin)&(rate>0))[0]; out={}; order=np.argsort(inv,kind='stable'); st=np.searchsorted(inv[order],good); en=np.searchsorted(inv[order],good,side='right')
+    for g,x,y in zip(good,st,en):
+        r=order[x:y]; ex={}
+        for w in r: ex[o[w]]=ex.get(o[w],0.)+c[w]-e[w]
+        w=r[0]; out[pattern(nm,i[w],j[w],d[w]),int(max(ex,key=ex.get))]=(float(rate[g]),float(zz[g]))
     return out
 def cands(m,cl):
     X=np.round(m.xyz[:,:3],2); ix={(float(x),float(y),int(t)):i for i,(x,y,t) in enumerate(X)}; T0,T1=int(X[:,2].min()),int(X[:,2].max()); have={(tuple(D),o) for D,o,p in m.mech}; r=[]
