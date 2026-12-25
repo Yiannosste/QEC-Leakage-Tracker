@@ -505,6 +505,155 @@
    }
   ]
  },
+ "missing_halves_of_swaps": {
+  "sample_07": {
+   "cases": [
+    {
+     "qubits": [
+      [
+       3,
+       7
+      ],
+      [
+       5,
+       5
+      ]
+     ],
+     "known": "YX",
+     "known_rate_1e4": 1.9,
+     "missing": "XY",
+     "found_rate_1e4": 1.6
+    },
+    {
+     "qubits": [
+      [
+       3,
+       7
+      ],
+      [
+       5,
+       7
+      ]
+     ],
+     "known": "YX",
+     "known_rate_1e4": 2.37,
+     "missing": "XY",
+     "found_rate_1e4": 1.82
+    },
+    {
+     "qubits": [
+      [
+       3,
+       7
+      ],
+      [
+       6,
+       8
+      ]
+     ],
+     "known": "XY",
+     "known_rate_1e4": 38.05,
+     "missing": "YX",
+     "found_rate_1e4": 0.0
+    },
+    {
+     "qubits": [
+      [
+       4,
+       6
+      ],
+      [
+       4,
+       8
+      ]
+     ],
+     "known": "YY",
+     "known_rate_1e4": 1.4,
+     "missing": "XX",
+     "found_rate_1e4": 0.45
+    },
+    {
+     "qubits": [
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       8
+      ]
+     ],
+     "known": "YX",
+     "known_rate_1e4": 5.99,
+     "missing": "XY",
+     "found_rate_1e4": 3.06
+    },
+    {
+     "qubits": [
+      [
+       6,
+       4
+      ],
+      [
+       7,
+       5
+      ]
+     ],
+     "known": "YX",
+     "known_rate_1e4": 1.89,
+     "missing": "XY",
+     "found_rate_1e4": 0.33
+    }
+   ],
+   "partner": {
+    "cases": 6,
+    "found": 5,
+    "mean_rate_1e4": 1.21
+   },
+   "others": {
+    "cases": 36,
+    "found": 5,
+    "mean_rate_1e4": 0.181
+   }
+  },
+  "sample_11": {
+   "cases": [
+    {
+     "qubits": [
+      [
+       5,
+       7
+      ],
+      [
+       7,
+       5
+      ]
+     ],
+     "known": "YY",
+     "known_rate_1e4": 1.86,
+     "missing": "XX",
+     "found_rate_1e4": 1.56
+    }
+   ],
+   "partner": {
+    "cases": 1,
+    "found": 1,
+    "mean_rate_1e4": 1.563
+   },
+   "others": {
+    "cases": 7,
+    "found": 3,
+    "mean_rate_1e4": 0.267
+   }
+  },
+  "together": {
+   "partner_found": 6,
+   "partner_cases": 7,
+   "others_found": 8,
+   "others_cases": 43,
+   "p": 0.0011
+  }
+ },
  "sample_07": {
   "pairs_added_X": 1188,
   "pairs_added_Z": 1189,
@@ -1201,6 +1350,10 @@
   "sample_11, 60 000 shots": {
    "without groups": 7159,
    "one pass": 7017
+  },
+  "Willow d=7, 30 000 shots": {
+   "without groups": 1094,
+   "one pass": 973
   }
  }
 }
