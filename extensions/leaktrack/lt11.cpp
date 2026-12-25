@@ -16,6 +16,8 @@
 #if defined(__AVX512F__) && defined(__AVX512BW__) && defined(__AVX512DQ__) && defined(__AVX512VL__) && defined(__BMI2__)
 #include <immintrin.h>
 #define V8 1
+#else
+typedef unsigned short __mmask16;   // without AVX-512 the plain loops below are used
 #endif
 typedef uint64_t u64; typedef unsigned __int128 u128;
 struct Model{ int nd,nm,nq,R,F;                        // steps = detectors in elimination order; F = rounds of leak flags kept per qubit

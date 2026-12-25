@@ -1,0 +1,61 @@
+# The leak tracking decoder: code
+
+A decoder that follows leaked qubits, learns the noise of the chip from the syndrome alone, and finds the errors that its own model is missing.
+The idea and all results are in [notes/12_leak_tracking.md](../notes/12_leak_tracking.md).
+
+## Try it
+
+```bash
+pip install stim pymatching numpy scipy numba matplotlib
+cd extensions/leaktrack
+python simple.py        # the decoder in plain Python against the fast engine
+python decoder.py       # learns an unknown noise from simulated shots, then decodes others
+```
+
+It needs Linux and g++ (on Windows, use WSL). The engine compiles itself the first time.
+On a CPU without AVX-512 the answers are the same, but it is 2 to 8 times slower.
+
+**Start with [simple.py](simple.py).** It is the whole decoder in 60 lines of plain Python, slow and easy to read.
+
+**To decode your own Stim circuit, use [decoder.py](decoder.py):**
+
+```python
+from decoder import Decoder
+d = Decoder(circuit)          # the rates in the circuit are only a first guess
+d.learn(detections)           # no labels
+flips = d.decode(detections)  # or d.decode(detections, online=True)
+print(d.leaky())              # which qubits leak the most
+```
+
+On 6000 simulated shots (d = 5, 15 rounds, three qubits that leak a lot) this makes 40 logical errors. With the true noise given it makes 38. Matching makes 142.
+
+This class has the basic model: ordinary errors plus leaked qubits. The Google results also use the parts below.
+
+## Files that matter
+
+| part | files |
+|---|---|
+| fast engine | `lt11.cpp`, `lt11.py` (newest). `lt9`, `lt10` are older and give the same sums |
+| model from a circuit | `lt2.py` (`LT.from_circuit`), `lt3.py`, `lt5.py` |
+| learning the rates (EM) | `s72.py`, `vq.py`, `gpipe.py`, `wilpipe.py`, `sycpipe.py` |
+| leaks born in a CZ gate, absent qubits | `gate.py`, `vg.py`, `absent.py`, `absent2.py` |
+| check of the noise model | `fsamp2.py`, `innov2.py`, `gapr2.py`, `closure2.py` |
+| the search for missing errors | `psample.py` (draws error histories), `cooc2.py` (counts pairs), `pairx.py` (adds them), `emx2.py` (learns again), `passes2.sh` (all steps) |
+| one-time tests | `FROZEN_*.json` (settings, committed before the test), `gev.py`, `xtest.py`, `sycpipe.py`, `wilpipe.py` |
+| scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `wscore.py` |
+| figures | `fig_*.py` |
+
+The other scripts are checks and ideas that did not work. I keep them because the note mentions them.
+
+## Data
+
+Set these paths before you run a pipeline:
+
+| variable | data |
+|---|---|
+| `G72_ROOT` | Google 72-qubit chip, surface code set 2 (Zenodo 13273331) |
+| `WILLOW_ROOT` | Google Willow, `google_105Q_surface_code_d3_d5_d7` (Zenodo 13273331) |
+| `SYC_ZIP` | Google Sycamore 2022, `google_qec3v5_experiment_data.zip` (Zenodo 6804040) |
+| `BOSTON_ROOT` | ibm_boston, converted |
+
+The learned models of the tests are in `gfit4/` (72 qubits), `wfit5/` and `wfit7/` (Willow) and `sfit/` (Sycamore).
