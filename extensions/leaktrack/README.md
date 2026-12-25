@@ -42,6 +42,7 @@ This class has the basic model: ordinary errors plus leaked qubits. The Google r
 | check of the noise model | `fsamp2.py`, `innov2.py`, `gapr2.py`, `closure2.py` |
 | training with labels (only used at d = 3) | `lab3.py` |
 | errors that follow a clock | `oscil.py` (finds them in the raw detections), `clocktab.py`, `clock.py` and `clkem.py` (learns the rate of every round) |
+| does the noise repeat a pattern over the rounds? | `roundpat.py` and `clockall.py` (all detector pairs, raw detections), `swaptoy.py` (toy model of two qubits with echo pulses), `clkscore.py` (the test of the decoder that knows the clock) |
 | the search for missing errors | `psample.py` (draws error histories), `cooc2.py` (counts pairs), `pairx.py` (adds them), `emx2.py` (learns again), `passes2.sh` (all steps) |
 | one-time tests | `FROZEN_*.json` (settings, committed before the test), `gev.py`, `xtest.py`, `sycpipe.py`, `wilpipe.py` |
 | scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `wscore.py` |
