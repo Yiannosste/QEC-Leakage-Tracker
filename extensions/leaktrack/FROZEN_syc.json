@@ -1,0 +1,155 @@
+{
+ "note": "settings of FROZEN_google.json carried over to Sycamore, nothing tuned on Sycamore. Only the shots per EM step are scaled (13 round counts, 13 rounds on average) and the round counts are odd here. Written before any fit",
+ "folds": "syc_even: fit on even shots, test on odd shots. syc_odd: the other way round. Inside the fit half (reordered) 0..19999 fit, 20000..24999 check only",
+ "rounds": [
+  1,
+  3,
+  5,
+  7,
+  9,
+  11,
+  13,
+  15,
+  17,
+  19,
+  21,
+  23,
+  25
+ ],
+ "metric": "error per round from a weighted straight line through log(1-2E), rounds 3 to 25, mean over patches, bases and folds (the rule of note 11, it reproduces the published tensor network numbers)",
+ "main_comparison": "d5 label-free with leak tracking against the tensor network decoder of Google on the same shots, and against the published AlphaQubit number 2.748 %. Same for d3 (2.901 %)",
+ "d3": {
+  "patches": [
+   "d3_at_q3_5",
+   "d3_at_q5_3",
+   "d3_at_q5_7",
+   "d3_at_q7_5"
+  ],
+  "K": 1000,
+  "em_dcut": 0.001,
+  "levels": [
+   [
+    0.001,
+    1000,
+    3.0
+   ],
+   [
+    0.0001,
+    1000,
+    0.0
+   ]
+  ],
+  "floor": 0.001,
+  "leak": {
+   "em_iters": 15,
+   "em_shots": 1000,
+   "em2_shots": 1000
+  },
+  "blind": {
+   "em_iters": 15,
+   "em_shots": 1600,
+   "em2_shots": 1600
+  },
+  "pairs": {
+   "rs": [
+    9,
+    17,
+    25
+   ],
+   "nb": 1500,
+   "nit": 14,
+   "screen": 0.8,
+   "thr": 0.00014,
+   "em_iters": 10
+  },
+  "labels": {
+   "samples": [
+    "syc_even",
+    "syc_odd"
+   ],
+   "dcut": 0.0002,
+   "leak": [
+    [
+     80,
+     160,
+     0.05
+    ],
+    [
+     160,
+     320,
+     0.05
+    ],
+    [
+     160,
+     320,
+     0.02
+    ]
+   ],
+   "blind": [
+    [
+     100,
+     640,
+     0.05
+    ],
+    [
+     160,
+     320,
+     0.05
+    ],
+    [
+     160,
+     320,
+     0.02
+    ]
+   ]
+  }
+ },
+ "d5": {
+  "patches": [
+   "d5_at_q5_5"
+  ],
+  "K": 1000,
+  "em_dcut": 0.0003,
+  "levels": [
+   [
+    0.001,
+    1000,
+    3.0
+   ],
+   [
+    0.0001,
+    1000,
+    0.0
+   ]
+  ],
+  "floor": 0.001,
+  "leak": {
+   "em_iters": 12,
+   "em_shots": 320,
+   "em2_shots": 400
+  },
+  "blind": {
+   "em_iters": 15,
+   "em_shots": 1000,
+   "em2_shots": 800
+  },
+  "pairs": {
+   "rs0": [
+    11
+   ],
+   "nb0": 1500,
+   "rs1": [
+    11,
+    21
+   ],
+   "nb1": 800,
+   "nit": 12,
+   "thr": 0.0001,
+   "maxd": 3.7,
+   "em_iters": 8
+  },
+  "labels": {
+   "samples": []
+  }
+ }
+}
