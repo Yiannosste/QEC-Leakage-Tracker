@@ -1,0 +1,1206 @@
+{
+ "chip": "Google 72 qubits, d=5, d5_at_q5_5",
+ "labels_used": false,
+ "swaps": {
+  "sample_07": [
+   {
+    "qubits": [
+     [
+      4,
+      6
+     ],
+     [
+      4,
+      8
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      56.94,
+      58.32
+     ],
+     "YX": [
+      51.75,
+      51.54
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      5,
+      7
+     ],
+     [
+      5,
+      9
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      41.7,
+      38.05
+     ],
+     "YX": [
+      49.12,
+      45.27
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      5,
+      5
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "kinds": [
+     "XX",
+     "YY"
+    ],
+    "rate_1e4": {
+     "XX": [
+      9.18,
+      9.13
+     ],
+     "YY": [
+      8.55,
+      9.38
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      7,
+      3
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      5.99,
+      5.86
+     ],
+     "YX": [
+      5.56,
+      5.45
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "kinds": [
+     "XX",
+     "YY"
+    ],
+    "rate_1e4": {
+     "XX": [
+      4.45,
+      4.53
+     ],
+     "YY": [
+      6.16,
+      5.56
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      5,
+      7
+     ],
+     [
+      6,
+      8
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      3.06,
+      4.13
+     ],
+     "YX": [
+      5.99,
+      6.98
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      6,
+      6
+     ],
+     [
+      8,
+      6
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      2.88,
+      2.68
+     ],
+     "YX": [
+      4.37,
+      4.83
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      3,
+      7
+     ],
+     [
+      5,
+      7
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      1.84,
+      1.92
+     ],
+     "YX": [
+      2.65,
+      2.37
+     ]
+    },
+    "ZZ": [
+     0.51,
+     0.45
+    ]
+   },
+   {
+    "qubits": [
+     [
+      3,
+      7
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      1.6,
+      1.98
+     ],
+     "YX": [
+      2.41,
+      1.9
+     ]
+    },
+    "ZZ": null
+   }
+  ],
+  "sample_11": [
+   {
+    "qubits": [
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      14.01,
+      13.52
+     ],
+     "YX": [
+      14.39,
+      14.67
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      3,
+      5
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "kinds": [
+     "XX",
+     "YY"
+    ],
+    "rate_1e4": {
+     "XX": [
+      6.63,
+      6.17
+     ],
+     "YY": [
+      6.02,
+      6.33
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      5,
+      7
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "kinds": [
+     "XX",
+     "YY"
+    ],
+    "rate_1e4": {
+     "XX": [
+      2.49,
+      1.56
+     ],
+     "YY": [
+      2.34,
+      1.86
+     ]
+    },
+    "ZZ": [
+     0.41,
+     0.23
+    ]
+   },
+   {
+    "qubits": [
+     [
+      3,
+      7
+     ],
+     [
+      5,
+      7
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      10.67,
+      0.61
+     ],
+     "YX": [
+      1.07,
+      0.96
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      6,
+      6
+     ],
+     [
+      6,
+      8
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      0.64,
+      0.69
+     ],
+     "YX": [
+      0.78,
+      0.85
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      4,
+      8
+     ],
+     [
+      6,
+      8
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      0.55,
+      0.68
+     ],
+     "YX": [
+      1.17,
+      1.82
+     ]
+    },
+    "ZZ": [
+     0.24,
+     0.23
+    ]
+   },
+   {
+    "qubits": [
+     [
+      5,
+      7
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      0.95,
+      0.69
+     ],
+     "YX": [
+      0.56,
+      0.64
+     ]
+    },
+    "ZZ": [
+     0.41,
+     0.23
+    ]
+   },
+   {
+    "qubits": [
+     [
+      4,
+      6
+     ],
+     [
+      4,
+      8
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      0.64,
+      0.66
+     ],
+     "YX": [
+      0.41,
+      0.48
+     ]
+    },
+    "ZZ": null
+   },
+   {
+    "qubits": [
+     [
+      6,
+      8
+     ],
+     [
+      7,
+      7
+     ]
+    ],
+    "kinds": [
+     "XY",
+     "YX"
+    ],
+    "rate_1e4": {
+     "XY": [
+      0.42,
+      0.47
+     ],
+     "YX": [
+      0.58,
+      0.49
+     ]
+    },
+    "ZZ": null
+   }
+  ]
+ },
+ "sample_07": {
+  "pairs_added_X": 1188,
+  "pairs_added_Z": 1189,
+  "patterns_in_both": 1185,
+  "rate_per_round_X": 0.0337,
+  "rate_per_round_Z": 0.0348,
+  "rank_correlation_X_Z": 0.821,
+  "second_count": {
+   "files": 5,
+   "new_groups": 123,
+   "rate_per_round": 0.00066,
+   "strongest": [
+    {
+     "z": 25.3,
+     "rate": 2e-05,
+     "detectors_x_y_round": [
+      [
+       3,
+       4,
+       0
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       4,
+       3,
+       0
+      ],
+      [
+       4,
+       5,
+       1
+      ],
+      [
+       5,
+       4,
+       0
+      ],
+      [
+       5,
+       4,
+       1
+      ]
+     ]
+    },
+    {
+     "z": 20.8,
+     "rate": 1.6e-05,
+     "detectors_x_y_round": [
+      [
+       3,
+       4,
+       0
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       4,
+       3,
+       1
+      ],
+      [
+       4,
+       5,
+       0
+      ],
+      [
+       5,
+       4,
+       0
+      ],
+      [
+       5,
+       4,
+       1
+      ]
+     ]
+    },
+    {
+     "z": 20.1,
+     "rate": 1.8e-05,
+     "detectors_x_y_round": [
+      [
+       3,
+       4,
+       0
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       4,
+       5,
+       0
+      ],
+      [
+       4,
+       5,
+       1
+      ],
+      [
+       5,
+       4,
+       0
+      ],
+      [
+       5,
+       4,
+       1
+      ]
+     ]
+    },
+    {
+     "z": 16.7,
+     "rate": 1.6e-05,
+     "detectors_x_y_round": [
+      [
+       3,
+       4,
+       0
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       4,
+       3,
+       0
+      ],
+      [
+       4,
+       3,
+       1
+      ],
+      [
+       5,
+       4,
+       0
+      ],
+      [
+       5,
+       4,
+       1
+      ]
+     ]
+    },
+    {
+     "z": 12.3,
+     "rate": 1.2e-05,
+     "detectors_x_y_round": [
+      [
+       3,
+       6,
+       0
+      ],
+      [
+       3,
+       6,
+       1
+      ],
+      [
+       4,
+       5,
+       0
+      ],
+      [
+       4,
+       7,
+       1
+      ],
+      [
+       5,
+       6,
+       0
+      ],
+      [
+       5,
+       6,
+       1
+      ]
+     ]
+    },
+    {
+     "z": 9.7,
+     "rate": 1.1e-05,
+     "detectors_x_y_round": [
+      [
+       4,
+       5,
+       0
+      ],
+      [
+       4,
+       5,
+       1
+      ],
+      [
+       5,
+       4,
+       0
+      ],
+      [
+       5,
+       4,
+       1
+      ],
+      [
+       6,
+       5,
+       0
+      ],
+      [
+       6,
+       5,
+       1
+      ]
+     ]
+    }
+   ],
+   "around_one_data_qubit": {
+    "groups": 29,
+    "rate_per_round": 0.00027,
+    "qubits": [
+     {
+      "qubit": [
+       4,
+       4
+      ],
+      "groups": 8,
+      "rate": 9.3e-05,
+      "largest_z": 25.3
+     },
+     {
+      "qubit": [
+       5,
+       5
+      ],
+      "groups": 10,
+      "rate": 7.2e-05,
+      "largest_z": 9.7
+     },
+     {
+      "qubit": [
+       3,
+       5
+      ],
+      "groups": 3,
+      "rate": 2.9e-05,
+      "largest_z": 4.0
+     },
+     {
+      "qubit": [
+       4,
+       6
+      ],
+      "groups": 2,
+      "rate": 2.1e-05,
+      "largest_z": 12.3
+     },
+     {
+      "qubit": [
+       6,
+       8
+      ],
+      "groups": 1,
+      "rate": 1.7e-05,
+      "largest_z": 3.0
+     },
+     {
+      "qubit": [
+       5,
+       3
+      ],
+      "groups": 2,
+      "rate": 1.5e-05,
+      "largest_z": 9.4
+     },
+     {
+      "qubit": [
+       6,
+       2
+      ],
+      "groups": 1,
+      "rate": 1.3e-05,
+      "largest_z": 3.0
+     },
+     {
+      "qubit": [
+       5,
+       7
+      ],
+      "groups": 2,
+      "rate": 6e-06,
+      "largest_z": 3.6
+     }
+    ]
+   }
+  }
+ },
+ "sample_11": {
+  "pairs_added_X": 1191,
+  "pairs_added_Z": 1190,
+  "patterns_in_both": 1190,
+  "rate_per_round_X": 0.021,
+  "rate_per_round_Z": 0.0212,
+  "rank_correlation_X_Z": 0.67,
+  "second_count": {
+   "files": 4,
+   "new_groups": 87,
+   "rate_per_round": 0.00075,
+   "strongest": [
+    {
+     "z": 5.4,
+     "rate": 4.4e-06,
+     "detectors_x_y_round": [
+      [
+       6,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       1
+      ],
+      [
+       6,
+       5,
+       1
+      ],
+      [
+       7,
+       4,
+       0
+      ],
+      [
+       7,
+       6,
+       0
+      ],
+      [
+       8,
+       5,
+       2
+      ]
+     ]
+    },
+    {
+     "z": 5.2,
+     "rate": 4.4e-06,
+     "detectors_x_y_round": [
+      [
+       6,
+       3,
+       0
+      ],
+      [
+       6,
+       5,
+       0
+      ],
+      [
+       6,
+       5,
+       1
+      ],
+      [
+       7,
+       4,
+       0
+      ],
+      [
+       7,
+       4,
+       1
+      ],
+      [
+       7,
+       6,
+       0
+      ],
+      [
+       8,
+       5,
+       2
+      ]
+     ]
+    },
+    {
+     "z": 4.7,
+     "rate": 3.7e-06,
+     "detectors_x_y_round": [
+      [
+       6,
+       3,
+       0
+      ],
+      [
+       6,
+       5,
+       0
+      ],
+      [
+       6,
+       5,
+       1
+      ],
+      [
+       7,
+       6,
+       0
+      ],
+      [
+       8,
+       5,
+       2
+      ]
+     ]
+    },
+    {
+     "z": 4.4,
+     "rate": 4e-06,
+     "detectors_x_y_round": [
+      [
+       6,
+       3,
+       0
+      ],
+      [
+       6,
+       5,
+       0
+      ],
+      [
+       6,
+       5,
+       1
+      ],
+      [
+       7,
+       4,
+       1
+      ],
+      [
+       8,
+       5,
+       2
+      ]
+     ]
+    },
+    {
+     "z": 4.4,
+     "rate": 4.1e-06,
+     "detectors_x_y_round": [
+      [
+       6,
+       3,
+       0
+      ],
+      [
+       6,
+       5,
+       1
+      ],
+      [
+       7,
+       4,
+       0
+      ],
+      [
+       7,
+       4,
+       1
+      ],
+      [
+       7,
+       6,
+       0
+      ],
+      [
+       8,
+       5,
+       1
+      ],
+      [
+       8,
+       5,
+       2
+      ]
+     ]
+    },
+    {
+     "z": 4.3,
+     "rate": 3.6e-06,
+     "detectors_x_y_round": [
+      [
+       6,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       1
+      ],
+      [
+       6,
+       5,
+       0
+      ],
+      [
+       6,
+       5,
+       1
+      ],
+      [
+       7,
+       4,
+       1
+      ],
+      [
+       7,
+       4,
+       2
+      ],
+      [
+       7,
+       6,
+       0
+      ],
+      [
+       7,
+       6,
+       1
+      ],
+      [
+       8,
+       5,
+       1
+      ],
+      [
+       8,
+       5,
+       2
+      ]
+     ]
+    }
+   ],
+   "around_one_data_qubit": {
+    "groups": 10,
+    "rate_per_round": 9e-05,
+    "qubits": [
+     {
+      "qubit": [
+       2,
+       4
+      ],
+      "groups": 2,
+      "rate": 2.8e-05,
+      "largest_z": 3.7
+     },
+     {
+      "qubit": [
+       5,
+       3
+      ],
+      "groups": 3,
+      "rate": 1.8e-05,
+      "largest_z": 3.5
+     },
+     {
+      "qubit": [
+       3,
+       5
+      ],
+      "groups": 1,
+      "rate": 1.3e-05,
+      "largest_z": 3.0
+     },
+     {
+      "qubit": [
+       6,
+       4
+      ],
+      "groups": 1,
+      "rate": 1.1e-05,
+      "largest_z": 3.0
+     },
+     {
+      "qubit": [
+       6,
+       6
+      ],
+      "groups": 1,
+      "rate": 6.2e-06,
+      "largest_z": 3.6
+     },
+     {
+      "qubit": [
+       2,
+       6
+      ],
+      "groups": 1,
+      "rate": 6.1e-06,
+      "largest_z": 3.8
+     },
+     {
+      "qubit": [
+       4,
+       2
+      ],
+      "groups": 1,
+      "rate": 3.2e-06,
+      "largest_z": 3.0
+     }
+    ]
+   }
+  }
+ },
+ "closure_sample_07": {
+  "without groups, X, 10 rounds": {
+   "failures_real": 948,
+   "failures_model": 642,
+   "shots": 25000,
+   "ratio": 1.477,
+   "error": 0.075
+  },
+  "without groups, X, 20 rounds": {
+   "failures_real": 1722,
+   "failures_model": 1297,
+   "shots": 25000,
+   "ratio": 1.328,
+   "error": 0.049
+  },
+  "without groups, Z, 10 rounds": {
+   "failures_real": 971,
+   "failures_model": 727,
+   "shots": 25000,
+   "ratio": 1.336,
+   "error": 0.066
+  },
+  "without groups, Z, 20 rounds": {
+   "failures_real": 1694,
+   "failures_model": 1363,
+   "shots": 25000,
+   "ratio": 1.243,
+   "error": 0.045
+  },
+  "with groups, X, 10 rounds": {
+   "failures_real": 900,
+   "failures_model": 673,
+   "shots": 25000,
+   "ratio": 1.337,
+   "error": 0.068
+  },
+  "with groups, X, 20 rounds": {
+   "failures_real": 1696,
+   "failures_model": 1467,
+   "shots": 25000,
+   "ratio": 1.156,
+   "error": 0.041
+  },
+  "with groups, Z, 10 rounds": {
+   "failures_real": 921,
+   "failures_model": 729,
+   "shots": 25000,
+   "ratio": 1.263,
+   "error": 0.063
+  },
+  "with groups, Z, 20 rounds": {
+   "failures_real": 1611,
+   "failures_model": 1433,
+   "shots": 25000,
+   "ratio": 1.124,
+   "error": 0.041
+  }
+ },
+ "validation_failures": {
+  "sample_07, 50 000 shots": {
+   "without groups": 4924,
+   "one pass": 4777,
+   "two passes": 4786
+  },
+  "sample_11, 60 000 shots": {
+   "without groups": 7159,
+   "one pass": 7017
+  }
+ }
+}
