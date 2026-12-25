@@ -1,0 +1,9 @@
+{
+ "note": "second scoring of the 27 simulated test sets with the final decoder. Written before the run. The first scoring (extensions/results/leaktrack_sim_test.json) used the first version of the code. Nothing was tuned on these sets in between: the changes were chosen on Google 72Q validation shots and on 2000 simulated development shots at d=7 with other seeds",
+ "sets": "same shots as before, seed 2*10^6+i, d=3: 20000, d=5: 10000, d=7: 6000/4000/2000 shots for T=10/20/50",
+ "decoder": "lt6, balanced beam, cascade of three levels [dcut, K, go on while |log-odds| is below]",
+ "levels": [[0.001, 1000, 6.0], [0.0001, 1000, 2.0], [0.00001, 3000, 0.0]],
+ "floor": 0.001,
+ "assumed": {"leak probability per round": 0.001, "mean leaked rounds": 10},
+ "report": "both scorings side by side"
+}
