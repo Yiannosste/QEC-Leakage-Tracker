@@ -1,0 +1,28 @@
+{
+ "time": {
+  "d5_at_q5_5 X 30 online, cut 0.03, K 200": 215.1,
+  "d5_at_q5_5 X 30 online, cut 0.01, K 300": 64.2,
+  "d5_at_q5_5 X 30 online, cut 0.003, K 500": 100.2,
+  "d5_at_q5_5 X 30 online, cut 0.001, K 1000": 160.7,
+  "d5_at_q5_5 X 30 online, cut 0.0003, K 1000": 283.6,
+  "d5_at_q5_5 X 30 online, cut 0.0001, K 1000": 478.2,
+  "d5_at_q5_5 X 30 offline, two levels": 339.3,
+  "d5_at_q5_5 X 30 offline, quick level only": 154.4,
+  "d5_at_q6_5 X 30 online, cut 0.03, K 200": 64.7,
+  "d5_at_q6_5 X 30 online, cut 0.01, K 300": 32.2,
+  "d5_at_q6_5 X 30 online, cut 0.003, K 500": 41.6,
+  "d5_at_q6_5 X 30 online, cut 0.001, K 1000": 54.6,
+  "d5_at_q6_5 X 30 online, cut 0.0003, K 1000": 79.4,
+  "d5_at_q6_5 X 30 online, cut 0.0001, K 1000": 115.5,
+  "d5_at_q6_5 X 30 offline, two levels": 91.6,
+  "d5_at_q6_5 X 30 offline, quick level only": 56.8,
+  "d7_at_q6_7 X 30 online, cut 0.03, K 200": 917.3,
+  "d7_at_q6_7 X 30 online, cut 0.01, K 300": 346.7,
+  "d7_at_q6_7 X 30 online, cut 0.003, K 500": 419.7,
+  "d7_at_q6_7 X 30 online, cut 0.001, K 1000": 528.1,
+  "d7_at_q6_7 X 30 online, cut 0.0003, K 1000": 440.7,
+  "d7_at_q6_7 X 30 online, cut 0.0001, K 1000": 635.8,
+  "d7_at_q6_7 X 30 offline, two levels": 368.9,
+  "d7_at_q6_7 X 30 offline, quick level only": 277.3
+ }
+}
