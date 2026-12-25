@@ -30,3 +30,7 @@ Code: `code/syc_io.py`, `code/train_syc.py`.
 - Against AlphaQubit this is a tie. The gap is 0.01 points, and I do not have its predictions, so I cannot test it shot by shot.
 - AlphaQubit needs up to 2 billion simulated shots first and averages 20 networks. My fixed model uses only the chip's own shots and has no neural network.
 - PriorNet adds almost nothing here (2.887 against 2.891 %).
+
+## Change of plan for d = 5, before any d = 5 test score
+
+25 December. The training machine went to sleep twice and could hold only one d = 5 model in memory, so no model finished. I now train the four models with the fixed noise model first, one at a time, with the same settings and from the start. The four PriorNet models wait. At d = 3 PriorNet added almost nothing on this chip. The test of the fixed models no longer waits for them. I have seen validation errors of one unfinished model, and no test errors.

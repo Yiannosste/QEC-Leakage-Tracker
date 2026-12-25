@@ -101,9 +101,16 @@ if m.net is not None: groups.append(dict(params=m.net.parameters(), lr=a.lr, wei
 opt = torch.optim.AdamW(groups); base = [g["lr"] for g in groups]
 w = np.array([1 / np.sqrt(r.T) for r in runs]); w /= w.sum()
 val = lambda cap: {f"r{r.T}": int(wrong(i, r.va[:cap] if cap else r.va).sum()) for i, r in enumerate(runs)}
-v = val(a.val_max); best = sum(v.values()); hist = [dict(step=0, val=best)]; t0 = time.time()
-torch.save(m.state_dict(), NAME + ".pt"); print("step 0 val", best, flush=True)
-for step in range(1, a.steps + 1):
+t0, start, RES = time.time(), 0, NAME + "_resume.pt"
+if os.path.exists(RES):                                      # interrupted run: go on exactly where it was
+    s = torch.load(RES, weights_only=False); assert s["args"] == {k: x for k, x in vars(a).items() if k != "threads"}, "other arguments"
+    m.load_state_dict(s["model"]); opt.load_state_dict(s["opt"]); rng.bit_generator.state = s["rng"]
+    best, hist, start = s["best"], s["hist"], s["step"]; torch.save(s["best_model"], NAME + ".pt")
+    print("resumed at step", start, "best val", best, flush=True)
+else:
+    best = sum(val(a.val_max).values()); hist = [dict(step=0, val=best)]
+    torch.save(m.state_dict(), NAME + ".pt"); print("step 0 val", best, flush=True)
+for step in range(start + 1, a.steps + 1):
     ri = rng.choice(len(runs), p=w); r = runs[ri]; b = rng.choice(r.tr, min(a.bs, len(r.tr)), replace=False)
     for g, l in zip(opt.param_groups, base): g["lr"] = l * min(1.0, step / 100) * 0.5 * (1 + np.cos(np.pi * step / a.steps))
     loss = F.binary_cross_entropy_with_logits(m(ri, b), torch.from_numpy(r.obs[b]).double())
@@ -112,9 +119,13 @@ for step in range(1, a.steps + 1):
         s = sum(val(a.val_max).values()); hist.append(dict(step=step, val=s, secs=round(time.time() - t0)))
         print(f"step {step} ({time.time() - t0:.0f} s) val {s}", flush=True)
         if s < best: best = s; torch.save(m.state_dict(), NAME + ".pt")
+        torch.save(dict(args={k: x for k, x in vars(a).items() if k != "threads"}, model=m.state_dict(), opt=opt.state_dict(),
+                        rng=rng.bit_generator.state, best=best, hist=hist, step=step, best_model=torch.load(NAME + ".pt")), RES + ".tmp")
+        os.replace(RES + ".tmp", RES)
 m.load_state_dict(torch.load(NAME + ".pt")); full = val(0)
 goog = {}
 for r in runs:                                               # Google's decoders on the same val shots
     for k, p in syc_io.google_predictions(folders[r.T]).items(): goog[k] = goog.get(k, 0) + int((p[r.va] != r.obs[r.va]).sum())
 json.dump(dict(args=vars(a), classes=len(cls), hist=hist, val=full, val_total=sum(full.values()), google_val=goog), open(NAME + ".json", "w"), indent=1)
+if os.path.exists(RES): os.remove(RES)
 print("full val", sum(full.values()), "google on the same shots", goog, flush=True)
