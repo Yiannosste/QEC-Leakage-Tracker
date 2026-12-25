@@ -1,0 +1,109 @@
+{
+ "note": "coincidences of detections of two check qubits in the same round above chance, minus the same count four rounds apart (slow drift). three steps along a diagonal = 4.2 sites. raw detection events only",
+ "three_steps": [
+  {
+   "data": "Willow, d = 7",
+   "one_diagonal": [
+    8.93,
+    0.27
+   ],
+   "other_diagonal": [
+    1.51,
+    0.27
+   ]
+  },
+  {
+   "data": "Willow, d = 5 (4, 7)",
+   "one_diagonal": [
+    6.11,
+    0.79
+   ],
+   "other_diagonal": [
+    0.0,
+    0.71
+   ]
+  },
+  {
+   "data": "Willow, d = 5 (6, 5)",
+   "one_diagonal": [
+    5.8,
+    0.77
+   ],
+   "other_diagonal": [
+    3.16,
+    0.75
+   ]
+  },
+  {
+   "data": "Willow, d = 5 (6, 9)",
+   "one_diagonal": [
+    7.72,
+    0.83
+   ],
+   "other_diagonal": [
+    1.68,
+    0.83
+   ]
+  },
+  {
+   "data": "Willow, d = 5 (8, 7)",
+   "one_diagonal": [
+    3.96,
+    0.79
+   ],
+   "other_diagonal": [
+    0.2,
+    0.81
+   ]
+  },
+  {
+   "data": "72Q, with removal",
+   "one_diagonal": [
+    23.72,
+    1.07
+   ],
+   "other_diagonal": [
+    3.14,
+    0.98
+   ]
+  },
+  {
+   "data": "72Q, without removal",
+   "one_diagonal": [
+    22.38,
+    1.12
+   ],
+   "other_diagonal": [
+    0.33,
+    1.05
+   ]
+  },
+  {
+   "data": "Sycamore (2022)",
+   "one_diagonal": [
+    46.41,
+    1.94
+   ],
+   "other_diagonal": [
+    2.86,
+    1.86
+   ]
+  }
+ ],
+ "willow_d7_pairs_beyond_4_sites_z6": {
+  "total": 50,
+  "same_x_plus_y": 23,
+  "same_x_minus_y": 0,
+  "closer_to_x_plus_y": 48
+ },
+ "willow_d7_pairs_beyond_4_sites_z3": {
+  "one_diagonal": {
+   "pairs": 62,
+   "z_above_3": 44
+  },
+  "other_diagonal": {
+   "pairs": 62,
+   "z_above_3": 3
+  }
+ }
+}

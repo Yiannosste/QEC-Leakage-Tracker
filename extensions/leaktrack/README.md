@@ -43,9 +43,12 @@ This class has the basic model: ordinary errors plus leaked qubits. The Google r
 | training with labels (only used at d = 3) | `lab3.py` |
 | errors that follow a clock | `oscil.py` (finds them in the raw detections), `clocktab.py`, `clock.py` and `clkem.py` (learns the rate of every round) |
 | does the noise repeat a pattern over the rounds? | `roundpat.py` and `clockall.py` (all detector pairs, raw detections), `swaptoy.py` (toy model of two qubits with echo pulses), `clkscore.py` (the test of the decoder that knows the clock) |
+| does the noise move from run to run? | `kalman.py` (moves all rates with one Kalman filter step, from simple counts), `kalmanval.py` (does it help? no) |
+| far-apart checks that fire together, and the readout lines | `fardir.py`, `wiring.sh`, `fig_wiring.py` |
+| what the model still misses | `resid.py`, `hot.py`, `deep7.py` (how much the search loses), `lerr.py` (where the failures are), `clus.py`, `clus2.py` |
 | the search for missing errors | `psample.py` (draws error histories), `cooc2.py` (counts pairs), `pairx.py` (adds them), `emx2.py` (learns again), `passes2.sh` (all steps) |
 | one-time tests | `FROZEN_*.json` (settings, committed before the test), `gev.py`, `xtest.py`, `sycpipe.py`, `wilpipe.py` |
-| scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `wscore.py` |
+| scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `w5compare.py`, `wscore.py` |
 | figures | `fig_*.py` |
 
 The other scripts are checks and ideas that did not work. I keep them because the note mentions them.

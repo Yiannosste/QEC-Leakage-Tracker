@@ -6,7 +6,7 @@ S,b,f,r,what,lo,n,ns,out=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),sy
 fit=fitof(S,b); z=pickle.load(open(f,'rb')); pv,M,_x=loadany(S,b,[r],z,fit); m=M[r]; a=pv.args(m,r); t=time.time(); X=np.round(m.xyz[:,:3]).astype(int); T0=X[:,2].min(); nm=len(m.mech); mp=np.asarray(a['mp'])
 def nkey(D,o): l=min(X[x,2] for x in D); return tuple(sorted((int(X[x,0]),int(X[x,1]),int(X[x,2]-l)) for x in D)),int(o)
 ks=[nkey(D,o) for D,o,_ in m.mech]; t0=np.array([min(X[x,2] for x in D)-T0 for D,o,_ in m.mech]); R=X[:,2].max()-T0+1; ok=(t0>=2)&(t0<=R-5) # away from both ends
-names=sorted({k for k,g in zip(ks,ok) if g}); ix={k:i for i,k in enumerate(names)}; nc=len(names); cl=np.array([ix.get(k,-1) if g else -1 for k,g in zip(ks,ok)]); cen=np.array([np.mean([c[:2] for c in k[0]],0) for k in names]); near=np.hypot(cen[:,None,0]-cen[None,:,0],cen[:,None,1]-cen[None,:,1])<=3.7
+names=sorted({k for k,g in zip(ks,ok) if g}); ix={k:i for i,k in enumerate(names)}; nc=len(names); cl=np.array([ix.get(k,-1) if g else -1 for k,g in zip(ks,ok)]); cen=np.array([np.mean([c[:2] for c in k[0]],0) for k in names]); near=np.hypot(cen[:,None,0]-cen[None,:,0],cen[:,None,1]-cen[None,:,1])<=float(os.environ.get('NEAR','3.7'))
 @nb.njit(cache=False)
 def acc(I,cl,t0,near,C,F,nm):
     n,ns,w=I.shape
