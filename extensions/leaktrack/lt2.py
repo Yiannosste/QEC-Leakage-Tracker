@@ -41,7 +41,7 @@ def kick_vectors(flat, kicks, nq, nd, pos, chunk=1<<15):
     return out
 class LT:
     """steps = detectors in elimination order. mech = [(sorted steps, obs, p)], grp = {(qubit, round): [kick masks]}, lay = layer of each step"""
-    def __init__(s, nd, mech, grp, nq, R, lay, pL, tau, compat=False):
+    def __init__(s, nd, mech, grp, nq, R, lay, pL, tau, compat=False, parent=None):
         s.nd,s.nq,s.R=nd,nq,R; s.pL=np.broadcast_to(np.asarray(pL,float),(nq,)).copy(); s.tau=np.broadcast_to(np.asarray(tau,float),(nq,)).copy(); s.lay=np.asarray(lay)
         mech=sorted([m for m in mech if m[0] and m[2]>0],key=lambda m:m[0][0]); s.mech=mech; nm=len(mech); s.free_logical=0
         assert max(len(m[0]) for m in mech)<=16
@@ -67,6 +67,26 @@ class LT:
         else:
             F=1; byq={}
             for (q,r),L in lead.items(): byq.setdefault(q,{})[r]=L
+            if parent: # helper c of parent p: p decides round r before c does, c decides round r before p decides round r+1
+                fst={}; 
+                for q,d in byq.items():
+                    b={}; nx=nd
+                    for r in range(R-1,-1,-1):
+                        if d.get(r): nx=min(nx,d[r][0])
+                        if nx<nd: b[r]=nx
+                    fst[q]=b
+                kids={}; [kids.setdefault(p,[]).append(c) for c,p in parent.items()]
+                for p,cs in kids.items():
+                    nx=nd
+                    for r in range(R-1,-1,-1):
+                        nx=min([nx]+[fst[x][r] for x in [p]+cs if r in fst.get(x,{})]); 
+                        if nx<nd: fst[p][r]=nx
+                    for c in cs:
+                        for r in list(fst[c]): fst[c][r]=min(fst[c][r],fst[p].get(r+1,nd))
+                for q,d in byq.items():
+                    b=fst[q]; bp=fst[parent[q]] if q in parent else {}; e={r:max((d.get(r) or [0])+[b[r],b.get(r+1,0),bp.get(r+1,0)]) for r in b}
+                    for r in b: birth[b[r]].append((q,r)); exp[e[r]].append((q,r)); F=max(F,1+sum(1 for x in b if x>r and b[x]<=e[r]))
+                byq={}
             for q,d in byq.items():
                 rs=[r for r in range(R) if any(d.get(x) for x in range(r,R))]; b={}; nx=nd
                 for r in reversed(rs): 
