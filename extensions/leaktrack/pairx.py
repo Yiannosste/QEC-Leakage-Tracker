@@ -72,13 +72,18 @@ def loadX(S,b,rs,z,fit,cl,scale=1.,thin=1.):
         if q in pr.ci: pr.p[pr.ci[q]]=min(rate*scale,.05); isx[pr.ci[q]]=True; n+=1
     if thin!=1: pr.p[~isx]*=thin
     return pv,M,c,isx
-def loadany(S,b,rs,z,fit):
+def loadany0(S,b,rs,z,fit):
     """a model file with or without found pairs, all rates as learned. Returns (parameters, {round: model}, mask of the pair classes)"""
     if 'cl' not in z: pv,M,_c=loadA(S,b,rs,z,fit,z.get('kind','old')); return pv,M,np.zeros(len(pv.o.p),bool)
     pv,M,_c,isx=loadX(S,b,rs,z,fit,z['cl'],1.,1.); pr=pv.o; ic={k:i for i,k in enumerate(z['ci'])}
     for k,i in pr.ci.items():
         if k in ic: pr.p[i]=z['p'][ic[k]]
         else: assert not isx[i],k
+    return pv,M,isx
+def loadany(S,b,rs,z,fit):
+    """loadany0 plus the clock, if the model file has one (rates that depend on the round number)"""
+    pv,M,isx=loadany0(S,b,rs,z,fit)
+    if z.get('clock'): import clock; clock.wrap(pv,z['clock'])
     return pv,M,isx
 if __name__=='__main__':
     from scipy.stats import binomtest

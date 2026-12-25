@@ -13,7 +13,7 @@ python decoder.py       # learns an unknown noise from simulated shots, then dec
 ```
 
 It needs Linux and g++ (on Windows, use WSL). The engine compiles itself the first time.
-On a CPU without AVX-512 the answers are the same, but it is 2 to 8 times slower.
+On a CPU without AVX-512 it is 2 to 8 times slower. The decisions stay the same, apart from rare shots at the edge of the pruning.
 
 **Start with [simple.py](simple.py).** It is the whole decoder in 60 lines of plain Python, slow and easy to read.
 
@@ -40,6 +40,8 @@ This class has the basic model: ordinary errors plus leaked qubits. The Google r
 | learning the rates (EM) | `s72.py`, `vq.py`, `gpipe.py`, `wilpipe.py`, `sycpipe.py` |
 | leaks born in a CZ gate, absent qubits | `gate.py`, `vg.py`, `absent.py`, `absent2.py` |
 | check of the noise model | `fsamp2.py`, `innov2.py`, `gapr2.py`, `closure2.py` |
+| training with labels (only used at d = 3) | `lab3.py` |
+| errors that follow a clock | `oscil.py` (finds them in the raw detections), `clocktab.py`, `clock.py` and `clkem.py` (learns the rate of every round) |
 | the search for missing errors | `psample.py` (draws error histories), `cooc2.py` (counts pairs), `pairx.py` (adds them), `emx2.py` (learns again), `passes2.sh` (all steps) |
 | one-time tests | `FROZEN_*.json` (settings, committed before the test), `gev.py`, `xtest.py`, `sycpipe.py`, `wilpipe.py` |
 | scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `wscore.py` |
