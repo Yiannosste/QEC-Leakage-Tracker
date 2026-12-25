@@ -1,0 +1,15 @@
+{
+ "note": "written before any test shot of ibm_boston was decoded",
+ "data": "arXiv:2610.11658, set 2026-06-01_memory_patches_d3_d5, all d=3 and d=5 patches, states 0, 1 (Z) and plus, minus (X), 4096 shots per setting",
+ "calibration": "shots 0..2047 of every setting, label-free EM (fitall.py). Settings were picked on d3_q10 and d3_q47, calibration shots only",
+ "test": "shots 2048..4095, rounds 4, 6, 8, 12, 16, 20, 30",
+ "input": "detection events only",
+ "decoder": "lt6 with the balanced beam, levels [[0.001,1000,3.0],[0.0001,1000,0.0]], floor 0.001. No pair search, no labels",
+ "fits": {
+  "files": 136,
+  "sha256 of all files in name order": "fb906a358c375135d8728b42f098e69e1a668756315bebb247a7beffdf6175d9"
+ },
+ "main": "failures summed over rounds and states, d=3 and d=5 apart: leak tracking against the same decoder without it, same shots (McNemar)",
+ "second": "failure rate against the published BeliefMatching counts (ACES noise, all 4096 shots of the same settings), not paired",
+ "disclosure": "detection rates over all 4096 shots were printed for a few patches, and the published error counts were seen. No test shot was decoded"
+}
