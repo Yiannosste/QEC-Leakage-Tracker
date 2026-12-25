@@ -1,0 +1,340 @@
+{
+ "note": "Willow d=5, the version with the error groups that the decoder found itself. Written and committed before any test shot was decoded with it",
+ "honest": [
+  "10 to 110 rounds: shots 25000..34999. The first version of my decoder was already scored on them (FROZEN_wil.json), so they are not fresh. They allow a paired comparison between the two versions",
+  "130 to 250 rounds: shots 35000..39999. No version of my decoder has decoded or learned from any shot from 35000 on in these runs",
+  "I have seen the failure counts of Google's own decoders on all of these runs, because I checked the fit protocol on them (protocol.py)",
+  "the first version was planned on the long runs too (FROZEN_wil2.json, shots 25000..34999). I stopped it after 9 of 56 files, before I looked at any failure, because this version replaces it",
+  "learning used shots 0..19999, detection events only, no labels. One search pass, as on the 72-qubit chip, checked on validation shots 20000..24999"
+ ],
+ "learning": "wilpipe.py (leak tracking, 10 and 30 round runs, FROZEN_wil.json), then w5pass.sh: pairs counted in error histories drawn from the decoder's own sum (runs with 30 and 50 rounds, X and Z pooled), all rates learned again with EM on the 10 and 30 round runs",
+ "validation, 5000 shots per run, 10, 30, 50 rounds, X and Z, 4 patches": {
+  "failures, X and Z, 10, 30 and 50 rounds, 30000 shots per patch": {
+   "q4_7": {
+    "Libra": 2228,
+    "version 1": 1942,
+    "with found errors": 1802
+   },
+   "q6_5": {
+    "Libra": 2441,
+    "version 1": 2062,
+    "with found errors": 2000
+   },
+   "q6_9": {
+    "Libra": 3232,
+    "version 1": 2829,
+    "with found errors": 2688
+   },
+   "q8_7": {
+    "Libra": 2943,
+    "version 1": 2505,
+    "with found errors": 2366
+   },
+   "all": {
+    "Libra": 10844,
+    "version 1": 9338,
+    "with found errors": 8856
+   }
+  },
+  "beam": "cut 1e-4 on every shot instead of the two levels changed nothing on q4_7 and q6_5 (allfine.py), so the two levels stay"
+ },
+ "engine": "lt11.cpp",
+ "levels": [
+  [
+   0.001,
+   1000,
+   3.0
+  ],
+  [
+   0.0001,
+   1000,
+   0.0
+  ]
+ ],
+ "floor": 0.001,
+ "online_settings": {
+  "cut": 0.0001,
+  "K": 1000,
+  "la": 1,
+  "lag": 1
+ },
+ "score": "wlong.py: weighted straight line through ln(1-2p) over 10 to 250 rounds, per patch and basis, then the mean, as Google does. Main comparisons: Libra on the same shots, AlphaQubit as published (3.03 +- 0.03 per 1000 rounds)",
+ "runs": {
+  "q4_7": {
+   "chip": "wil",
+   "patch": "d5_at_q4_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit5/wil_d5_at_q4_7_X.pkl",
+    "Z": "wfit5/wil_d5_at_q4_7_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     35000,
+     40000
+    ],
+    "150": [
+     35000,
+     40000
+    ],
+    "170": [
+     35000,
+     40000
+    ],
+    "190": [
+     35000,
+     40000
+    ],
+    "210": [
+     35000,
+     40000
+    ],
+    "230": [
+     35000,
+     40000
+    ],
+    "250": [
+     35000,
+     40000
+    ]
+   },
+   "online": false,
+   "out": "w5test",
+   "models_sha256": {
+    "X": "caf9013d859bb446",
+    "Z": "b37896312319af35"
+   }
+  },
+  "q6_5": {
+   "chip": "wil",
+   "patch": "d5_at_q6_5",
+   "sample": "wil",
+   "models": {
+    "X": "wfit5/wil_d5_at_q6_5_X.pkl",
+    "Z": "wfit5/wil_d5_at_q6_5_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     35000,
+     40000
+    ],
+    "150": [
+     35000,
+     40000
+    ],
+    "170": [
+     35000,
+     40000
+    ],
+    "190": [
+     35000,
+     40000
+    ],
+    "210": [
+     35000,
+     40000
+    ],
+    "230": [
+     35000,
+     40000
+    ],
+    "250": [
+     35000,
+     40000
+    ]
+   },
+   "online": false,
+   "out": "w5test",
+   "models_sha256": {
+    "X": "f4ab308ac23510b9",
+    "Z": "a4788994649b6f3d"
+   }
+  },
+  "q6_9": {
+   "chip": "wil",
+   "patch": "d5_at_q6_9",
+   "sample": "wil",
+   "models": {
+    "X": "wfit5/wil_d5_at_q6_9_X.pkl",
+    "Z": "wfit5/wil_d5_at_q6_9_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     35000,
+     40000
+    ],
+    "150": [
+     35000,
+     40000
+    ],
+    "170": [
+     35000,
+     40000
+    ],
+    "190": [
+     35000,
+     40000
+    ],
+    "210": [
+     35000,
+     40000
+    ],
+    "230": [
+     35000,
+     40000
+    ],
+    "250": [
+     35000,
+     40000
+    ]
+   },
+   "online": false,
+   "out": "w5test",
+   "models_sha256": {
+    "X": "309d95475c6eefa7",
+    "Z": "2f6f19d2cd76b8e5"
+   }
+  },
+  "q8_7": {
+   "chip": "wil",
+   "patch": "d5_at_q8_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit5/wil_d5_at_q8_7_X.pkl",
+    "Z": "wfit5/wil_d5_at_q8_7_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     35000,
+     40000
+    ],
+    "150": [
+     35000,
+     40000
+    ],
+    "170": [
+     35000,
+     40000
+    ],
+    "190": [
+     35000,
+     40000
+    ],
+    "210": [
+     35000,
+     40000
+    ],
+    "230": [
+     35000,
+     40000
+    ],
+    "250": [
+     35000,
+     40000
+    ]
+   },
+   "online": false,
+   "out": "w5test",
+   "models_sha256": {
+    "X": "c39970bb2244e87d",
+    "Z": "aa5b0edd780b5bd4"
+   }
+  }
+ }
+}
