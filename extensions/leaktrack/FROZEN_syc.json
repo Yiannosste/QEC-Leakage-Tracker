@@ -1,5 +1,6 @@
 {
  "note": "settings of FROZEN_google.json carried over to Sycamore, nothing tuned on Sycamore. Only the shots per EM step are scaled (13 round counts, 13 rounds on average) and the round counts are odd here. Written before any fit",
+ "amendment": "25 Dec, before any test shot was scored: the decoder engine is lt8.cpp, a faster version of lt6.cpp that gives identical numbers (same.py). d5 stays without labels: on Google 72Q, 200000 labelled shots, cross-validated label training (mmi.py) lowered the failures by at most 0.6 %",
  "folds": "syc_even: fit on even shots, test on odd shots. syc_odd: the other way round. Inside the fit half (reordered) 0..19999 fit, 20000..24999 check only",
  "rounds": [
   1,
