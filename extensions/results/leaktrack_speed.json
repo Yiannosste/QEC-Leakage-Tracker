@@ -83,5 +83,11 @@
   "d5_at_q5_5 Z 30 offline, two levels": 478,
   "d5_at_q5_5 Z 30 offline, quick level only": 481
  },
- "time_unit": "us per round and shot, one core, idle machine"
+ "time_unit": "us per round and shot, one core, idle machine",
+ "scaling, uniform noise 0.3 %, 20 rounds, no leakage, cut 1e-4, K 1000, us per round": {
+  "5": 22.7,
+  "7": 48.5,
+  "9": 84.1,
+  "11": 142.5
+ }
 }

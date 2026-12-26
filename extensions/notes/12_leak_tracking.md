@@ -12,6 +12,7 @@ Logical error per round on three Google chips:
 |---|---|---|---|
 | Willow, d = 7 | 0.171 % | 0.143 % | **0.119 %** |
 | Willow, d = 5 | 0.353 % | 0.303 % | **0.282 %** |
+| Willow, d = 3 | 0.706 % | 0.650 % | 0.692 %, with labels 0.643 % |
 | Sycamore 2022, d = 5 | 2.91 % | 2.75 % | **2.69 %** |
 | 72 qubits, d = 5, no leakage removal | 0.721 % | none | **0.472 %** |
 | 72 qubits, d = 5, with leakage removal | 0.502 % | none | **0.375 %** |
@@ -319,7 +320,7 @@ The decoder grew while I tested it. So three versions appear below.
 |---|---|---|
 | 1 | follows leaks, learns all rates without labels | 72 qubits, Sycamore, Willow d = 5, simulation, ibm_boston |
 | 2 | + leaks born in gates, a leaked qubit is absent | 72 qubits |
-| **3, final** | + errors it found itself | 72 qubits, Willow d = 7 and d = 5 |
+| **3, final** | + errors it found itself | 72 qubits, Willow d = 7, d = 5 and d = 3 |
 
 Willow removes its leaks in hardware, so there I added the found errors straight to version 1.
 
@@ -472,6 +473,19 @@ I learned the noise from the first 20 000 shots, without labels. I chose the set
 - **Leak tracking alone gives 0.5 %** (p = 9e-12). The chip already removes most leaks. The gain comes from the learned noise and the near-complete sum.
 - These rates come from 10 to 110 rounds only, so do not compare them with the table above or with AlphaQubit.
 
+**The small code, d = 3.** All nine patches, 1 710 000 test shots that no version had seen. At d = 3 I made two versions. One learns without labels, as everywhere else. The other gets a last learning stage with labels, from the first 20 000 shots of every run. AlphaQubit learns from labels too. I fixed both in `FROZEN_wil3.json` and scored each one once.
+
+| decoder | failures | error per round |
+|---|---|---|
+| Google, Libra | 567 585 | 0.706 % |
+| AlphaQubit, published | not given per shot | 0.650 ± 0.006 % |
+| mine, without labels | 560 940 | 0.692 % |
+| **mine, with labels** | **545 045** | **0.643 %** |
+
+- **Without labels** my error per round is 2 % lower than Libra's (95 % interval 1 to 3 %), but 6 % higher than AlphaQubit's. This is the one code where AlphaQubit wins against my version without labels.
+- **With labels** it is 9 % lower than Libra's (8 to 10 %) and equal to AlphaQubit within the errors. Libra gives 0.706 % on my shots and 0.712 % in Google's table, so my shots are slightly easier.
+- **Why labels help here and not at d = 5.** Two errors can light up the same detectors and differ only in the logical bit. The syndrome cannot tell how likely each one is, only labels can. My reading, not checked: in a code this small, two single errors can already make such a case.
+
 ### An IBM chip, ibm_boston
 
 The first version, on public data of a 2026 paper ([2610.11658](https://arxiv.org/abs/2610.11658)): 25 patches at d = 3 and 9 at d = 5, 4 to 30 rounds. I learned on one half of the shots, without labels, and scored the other half once (`FROZEN_boston.json`). The noise here is much higher than on Google's chips, so I give the share of failed shots.
@@ -483,7 +497,7 @@ The first version, on public data of a 2026 paper ([2610.11658](https://arxiv.or
 
 - **Leak tracking alone** makes 3.5 % fewer failures at d = 3 (95 % interval 2.5 to 4.8 %) and 1.2 % fewer at d = 5 (0.7 to 1.8 %), on the same shots. It helps in 45 of 50 runs at d = 3 and in 15 of 18 at d = 5.
 - **Against belief matching:** 12 % and 8 % fewer. The published counts use all the shots of each setting, mine use the second half, so this is not a comparison shot by shot.
-- At this noise d = 5 is worse than d = 3 for every decoder. The chip is above the threshold here.
+- On average over all patches, d = 5 fails more often than d = 3, for all three decoders. At this noise the bigger code does not help.
 
 ### Simulation
 
@@ -563,6 +577,14 @@ A cut ten times coarser than in my tests is 2.3 times faster, and the failures s
 
 The time depends on the noise. The quieter the chip, the fewer stories stay alive. With the offline settings of the tests, a round takes 0.09 ms on Willow at d = 5, 0.34 ms on the 72-qubit chip without leakage removal, and 0.64 ms on Willow at d = 7.
 
+**Bigger codes.** In simulation, with 0.3 % uniform noise and no leakage, the time per round grows about like the area of the code (`scale.py`, cut 0.0001, idle machine). At the same cut the search lost nothing that I could measure against one that is 10 to 100 times finer.
+
+| d | 5 | 7 | 9 | 11 |
+|---|---|---|---|---|
+| time per round | 23 µs | 49 µs | 84 µs | 143 µs |
+
+Real chips are noisier than this, so they cost more.
+
 ## Does it really find the leaks?
 
 The chip never tells, so I checked in another way. I took the rounds where the decoder thinks a qubit is leaked and counted how often each check fires. These are the seven qubits that leak most, on the 72-qubit chip without leakage removal.
@@ -619,6 +641,7 @@ The closest work in spirit is a tensor network decoder for noise with a hidden e
 
 ## Limits
 
+- **At d = 3 on Willow it needs labels** to reach AlphaQubit. Without them it is 6 % worse.
 - **I compare with the decoders Google shipped.** Google's neural decoder has no published output for these shots. Google tuned the noise model of its decoders on data from the same chip. I do not know which shots it used, so some of my test shots may have helped Google.
 - **Most of the gain without leakage is not new.** With leakage removal the 20 % comes from the near-optimal sum and the learned noise. Both ideas exist.
 - **On ibm_berlin the gain is not proven.** At d = 3 leak tracking makes 1.4 % fewer failures than the same decoder without it, on validation. My UML decoder is slightly better there.

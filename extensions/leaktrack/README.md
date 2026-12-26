@@ -40,7 +40,7 @@ This class has the basic model: ordinary errors plus leaked qubits. The Google r
 | learning the rates (EM) | `s72.py`, `vq.py`, `gpipe.py`, `wilpipe.py`, `sycpipe.py` |
 | leaks born in a CZ gate, absent qubits | `gate.py`, `vg.py`, `absent.py`, `absent2.py` |
 | check of the noise model | `fsamp2.py`, `innov2.py`, `gapr2.py`, `closure2.py` |
-| training with labels (only used at d = 3) | `lab3.py` |
+| Willow d = 3, without and with labels | `w3pass.sh`, `w3lab.sh`, `lab3.py` (training with labels), `mk_freeze3.py` |
 | errors that follow a clock | `oscil.py` (finds them in the raw detections), `clocktab.py`, `clock.py` and `clkem.py` (learns the rate of every round) |
 | does the noise repeat a pattern over the rounds? | `roundpat.py` and `clockall.py` (all detector pairs, raw detections), `swaptoy.py` (toy model of two qubits with echo pulses), `clkscore.py` (the test of the decoder that knows the clock) |
 | does the noise move from run to run? | `kalman.py` (moves all rates with one Kalman filter step, from simple counts), `kalmanval.py` (does it help? no) |
@@ -65,4 +65,4 @@ Set these paths before you run a pipeline:
 | `SYC_ZIP` | Google Sycamore 2022, `google_qec3v5_experiment_data.zip` (Zenodo 6804040) |
 | `BOSTON_ROOT` | ibm_boston, converted |
 
-The learned models of the tests are in `gfit4/` (72 qubits), `wfit5/` and `wfit7/` (Willow) and `sfit/` (Sycamore).
+The learned models of the tests are in `gfit4/` (72 qubits), `wfit3/`, `wfit5/` and `wfit7/` (Willow) and `sfit/` (Sycamore).
