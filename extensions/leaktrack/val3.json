@@ -1,0 +1,117 @@
+{
+ "q10_7 X": {
+  "libra": 2222,
+  "harmony": 2224,
+  "without_labels": 2149,
+  "with_labels": 2024
+ },
+ "q10_7 Z": {
+  "libra": 2002,
+  "harmony": 2030,
+  "without_labels": 1963,
+  "with_labels": 1847
+ },
+ "q2_7 X": {
+  "libra": 2115,
+  "harmony": 2193,
+  "without_labels": 2075,
+  "with_labels": 1949
+ },
+ "q2_7 Z": {
+  "libra": 1911,
+  "harmony": 1937,
+  "without_labels": 1939,
+  "with_labels": 1807
+ },
+ "q4_5 X": {
+  "libra": 2248,
+  "harmony": 2296,
+  "without_labels": 2249,
+  "with_labels": 2097
+ },
+ "q4_5 Z": {
+  "libra": 2035,
+  "harmony": 2092,
+  "without_labels": 1956,
+  "with_labels": 1833
+ },
+ "q4_9 X": {
+  "libra": 2488,
+  "harmony": 2516,
+  "without_labels": 2539,
+  "with_labels": 2394
+ },
+ "q4_9 Z": {
+  "libra": 2170,
+  "harmony": 2226,
+  "without_labels": 2050,
+  "with_labels": 2031
+ },
+ "q6_11 X": {
+  "libra": 2402,
+  "harmony": 2428,
+  "without_labels": 2378,
+  "with_labels": 2196
+ },
+ "q6_11 Z": {
+  "libra": 2559,
+  "harmony": 2616,
+  "without_labels": 2448,
+  "with_labels": 2373
+ },
+ "q6_3 X": {
+  "libra": 2151,
+  "harmony": 2125,
+  "without_labels": 2052,
+  "with_labels": 1944
+ },
+ "q6_3 Z": {
+  "libra": 2130,
+  "harmony": 2173,
+  "without_labels": 1946,
+  "with_labels": 1861
+ },
+ "q6_7 X": {
+  "libra": 3426,
+  "harmony": 3471,
+  "without_labels": 3324,
+  "with_labels": 3209
+ },
+ "q6_7 Z": {
+  "libra": 2673,
+  "harmony": 2720,
+  "without_labels": 2576,
+  "with_labels": 2528
+ },
+ "q8_5 X": {
+  "libra": 2572,
+  "harmony": 2628,
+  "without_labels": 2508,
+  "with_labels": 2288
+ },
+ "q8_5 Z": {
+  "libra": 2608,
+  "harmony": 2675,
+  "without_labels": 2382,
+  "with_labels": 2261
+ },
+ "q8_9 X": {
+  "libra": 3449,
+  "harmony": 3521,
+  "without_labels": 3503,
+  "with_labels": 3262
+ },
+ "q8_9 Z": {
+  "libra": 2963,
+  "harmony": 2973,
+  "without_labels": 2708,
+  "with_labels": 2668
+ },
+ "sum": {
+  "libra": 44124,
+  "harmony": 44844,
+  "without_labels": 42745,
+  "with_labels": 40572
+ },
+ "shots": 270000
+}
