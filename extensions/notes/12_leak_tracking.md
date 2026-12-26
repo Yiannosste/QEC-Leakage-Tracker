@@ -13,11 +13,11 @@ Logical error per round on three Google chips:
 | Willow, d = 7 | 0.171 % | 0.143 % | **0.119 %** |
 | Willow, d = 5 | 0.353 % | 0.303 % | **0.282 %** |
 | Sycamore 2022, d = 5 | 2.91 % | 2.75 % | **2.69 %** |
-| 72 qubits, d = 5, no leakage removal | 0.721 % | none | **0.510 %** |
+| 72 qubits, d = 5, no leakage removal | 0.721 % | none | **0.472 %** |
 | 72 qubits, d = 5, with leakage removal | 0.502 % | none | **0.375 %** |
 
 - AlphaQubit is Google's neural decoder. It learned from labelled shots of the same chip. Its answers per shot are not public, so I compare with the published numbers.
-- It also runs online. With only three rounds of look-ahead it makes 0 to 0.3 % more failures than offline.
+- It also runs online. With only three rounds of look-ahead it makes 0 to 0.6 % more failures than offline.
 - It is too slow for real time on superconducting chips: 0.1 to 0.5 ms per round at d = 5 on one CPU core.
 
 ## The problem
@@ -145,6 +145,15 @@ That a missing qubit leaves the product of its checks intact is well known from 
 | with leakage removal, 50 000 shots | 4939 failures | **4924** | −0.3 % (p = 0.6) |
 
 The same extra learning without the two changes gives only −0.2 %. With leakage removal nothing changes, as expected: hardly any leaks are left to describe.
+
+**The test.** Version 2 was scored once on 500 000 shots per run (`FROZEN_google3.json`). Version 1 had already been scored on these shots. I had used none of them to choose anything.
+
+| | Google, best of five | version 1 | **version 2** | version 2 against version 1 | against Google |
+|---|---|---|---|---|---|
+| no leakage removal | 76 096 failures | 57 464 | **54 895** | -4.5 % (p = 5e-70) | -27.9 % |
+| with leakage removal | 57 039 failures | 45 301 | **45 132** | -0.4 % (p = 0.03) | -20.9 % |
+
+Online, version 2 makes 55 153 and 45 154 failures, 0.5 % and 0.05 % more than offline.
 
 ## The decoder finds the errors it is missing
 
@@ -310,7 +319,7 @@ The decoder grew while I tested it. So three versions appear below.
 |---|---|---|
 | 1 | follows leaks, learns all rates without labels | 72 qubits, Sycamore, Willow d = 5, simulation, ibm_boston |
 | 2 | + leaks born in gates, a leaked qubit is absent | 72 qubits |
-| **3, final** | + errors it found itself | 72 qubits (fresh files), Willow d = 7 and d = 5 |
+| **3, final** | + errors it found itself | 72 qubits, Willow d = 7 and d = 5 |
 
 Willow removes its leaks in hardware, so there I added the found errors straight to version 1.
 
@@ -362,6 +371,19 @@ Google's own neural decoder is not in these files. I cannot compare with it on t
 - **22.9 % fewer failures** than Google's best decoder (95 % interval 21.6 to 24.2 %).
 - **The found errors alone bring 3.5 %** (2.5 to 4.5 %, p = 3e-12).
 - **Online costs nothing** here (p = 0.28).
+
+**The final version without leakage removal.** All shots of this run had been used to score earlier versions, but not to choose anything. The final version was frozen first and then scored once, on 300 000 shots.
+
+| decoder | failures | error per round |
+|---|---|---|
+| Google, best of five | 45 510 | 0.721 % |
+| mine, version 1 without leak tracking | 40 113 | 0.629 % |
+| mine, version 1 | 34 263 | 0.510 % |
+| mine, version 2 | 32 789 | 0.483 % |
+| **mine, final** | **32 111** | **0.472 %** |
+
+- **29.4 % fewer failures** than Google's best decoder (95 % interval 28.8 to 30.1 %).
+- **The found errors alone bring 2.1 %** (p = 1e-14). All steps after version 1 together bring 6.3 %.
 
 ### Google's older chip, Sycamore 2022
 
