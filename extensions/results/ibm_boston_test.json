@@ -1,0 +1,672 @@
+{
+ "d3": {
+  "runs": 50,
+  "missing": [],
+  "shots": 1433600,
+  "rate": {
+   "leak": 0.2059,
+   "blind": 0.2134,
+   "published": 0.2345
+  },
+  "leak_vs_blind": {
+   "ours": 295110,
+   "theirs": 305873,
+   "change": -0.0352,
+   "only_ours": 40603,
+   "only_theirs": 51366,
+   "p": 1.8231697210151363e-276,
+   "ci": [
+    -0.0476,
+    -0.0251
+   ]
+  },
+  "per_round": {
+   "4": [
+    21147,
+    22186,
+    204800
+   ],
+   "6": [
+    27249,
+    28406,
+    204800
+   ],
+   "8": [
+    33086,
+    34353,
+    204800
+   ],
+   "12": [
+    41789,
+    43242,
+    204800
+   ],
+   "16": [
+    49036,
+    50886,
+    204800
+   ],
+   "20": [
+    55750,
+    57734,
+    204800
+   ],
+   "30": [
+    67053,
+    69066,
+    204800
+   ]
+  },
+  "runs_where_tracking_wins": 45,
+  "runs_where_tracking_loses": 5,
+  "per_run": {
+   "d3_q10_X": {
+    "leak": 3261,
+    "blind": 3751,
+    "shots": 28672,
+    "rate_leak": 0.1137,
+    "rate_blind": 0.1308,
+    "rate_published": 0.1448
+   },
+   "d3_q10_Z": {
+    "leak": 5786,
+    "blind": 6059,
+    "shots": 28672,
+    "rate_leak": 0.2018,
+    "rate_blind": 0.2113,
+    "rate_published": 0.2524
+   },
+   "d3_q2_X": {
+    "leak": 7335,
+    "blind": 7533,
+    "shots": 28672,
+    "rate_leak": 0.2558,
+    "rate_blind": 0.2627,
+    "rate_published": 0.2864
+   },
+   "d3_q2_Z": {
+    "leak": 6634,
+    "blind": 6751,
+    "shots": 28672,
+    "rate_leak": 0.2314,
+    "rate_blind": 0.2355,
+    "rate_published": 0.2557
+   },
+   "d3_q21_X": {
+    "leak": 4819,
+    "blind": 5122,
+    "shots": 28672,
+    "rate_leak": 0.1681,
+    "rate_blind": 0.1786,
+    "rate_published": 0.2133
+   },
+   "d3_q21_Z": {
+    "leak": 6522,
+    "blind": 6600,
+    "shots": 28672,
+    "rate_leak": 0.2275,
+    "rate_blind": 0.2302,
+    "rate_published": 0.2433
+   },
+   "d3_q24_X": {
+    "leak": 6520,
+    "blind": 6767,
+    "shots": 28672,
+    "rate_leak": 0.2274,
+    "rate_blind": 0.236,
+    "rate_published": 0.2642
+   },
+   "d3_q24_Z": {
+    "leak": 8765,
+    "blind": 8753,
+    "shots": 28672,
+    "rate_leak": 0.3057,
+    "rate_blind": 0.3053,
+    "rate_published": 0.3178
+   },
+   "d3_q25_X": {
+    "leak": 5308,
+    "blind": 5678,
+    "shots": 28672,
+    "rate_leak": 0.1851,
+    "rate_blind": 0.198,
+    "rate_published": 0.2284
+   },
+   "d3_q25_Z": {
+    "leak": 7952,
+    "blind": 8066,
+    "shots": 28672,
+    "rate_leak": 0.2773,
+    "rate_blind": 0.2813,
+    "rate_published": 0.2844
+   },
+   "d3_q28_X": {
+    "leak": 2526,
+    "blind": 2865,
+    "shots": 28672,
+    "rate_leak": 0.0881,
+    "rate_blind": 0.0999,
+    "rate_published": 0.1215
+   },
+   "d3_q28_Z": {
+    "leak": 4133,
+    "blind": 4453,
+    "shots": 28672,
+    "rate_leak": 0.1441,
+    "rate_blind": 0.1553,
+    "rate_published": 0.1833
+   },
+   "d3_q29_X": {
+    "leak": 2451,
+    "blind": 2950,
+    "shots": 28672,
+    "rate_leak": 0.0855,
+    "rate_blind": 0.1029,
+    "rate_published": 0.1198
+   },
+   "d3_q29_Z": {
+    "leak": 4028,
+    "blind": 4433,
+    "shots": 28672,
+    "rate_leak": 0.1405,
+    "rate_blind": 0.1546,
+    "rate_published": 0.1717
+   },
+   "d3_q3_X": {
+    "leak": 7121,
+    "blind": 7169,
+    "shots": 28672,
+    "rate_leak": 0.2484,
+    "rate_blind": 0.25,
+    "rate_published": 0.2646
+   },
+   "d3_q3_Z": {
+    "leak": 8097,
+    "blind": 8161,
+    "shots": 28672,
+    "rate_leak": 0.2824,
+    "rate_blind": 0.2846,
+    "rate_published": 0.2941
+   },
+   "d3_q42_X": {
+    "leak": 10444,
+    "blind": 10434,
+    "shots": 28672,
+    "rate_leak": 0.3643,
+    "rate_blind": 0.3639,
+    "rate_published": 0.3817
+   },
+   "d3_q42_Z": {
+    "leak": 12828,
+    "blind": 12823,
+    "shots": 28672,
+    "rate_leak": 0.4474,
+    "rate_blind": 0.4472,
+    "rate_published": 0.4519
+   },
+   "d3_q43_X": {
+    "leak": 10154,
+    "blind": 10129,
+    "shots": 28672,
+    "rate_leak": 0.3541,
+    "rate_blind": 0.3533,
+    "rate_published": 0.3696
+   },
+   "d3_q43_Z": {
+    "leak": 9270,
+    "blind": 9306,
+    "shots": 28672,
+    "rate_leak": 0.3233,
+    "rate_blind": 0.3246,
+    "rate_published": 0.3452
+   },
+   "d3_q46_X": {
+    "leak": 5111,
+    "blind": 5204,
+    "shots": 28672,
+    "rate_leak": 0.1783,
+    "rate_blind": 0.1815,
+    "rate_published": 0.2259
+   },
+   "d3_q46_Z": {
+    "leak": 8313,
+    "blind": 8411,
+    "shots": 28672,
+    "rate_leak": 0.2899,
+    "rate_blind": 0.2934,
+    "rate_published": 0.3072
+   },
+   "d3_q47_X": {
+    "leak": 2147,
+    "blind": 2526,
+    "shots": 28672,
+    "rate_leak": 0.0749,
+    "rate_blind": 0.0881,
+    "rate_published": 0.1131
+   },
+   "d3_q47_Z": {
+    "leak": 4351,
+    "blind": 4761,
+    "shots": 28672,
+    "rate_leak": 0.1518,
+    "rate_blind": 0.1661,
+    "rate_published": 0.1971
+   },
+   "d3_q50_X": {
+    "leak": 2714,
+    "blind": 3206,
+    "shots": 28672,
+    "rate_leak": 0.0947,
+    "rate_blind": 0.1118,
+    "rate_published": 0.1427
+   },
+   "d3_q50_Z": {
+    "leak": 4799,
+    "blind": 5097,
+    "shots": 28672,
+    "rate_leak": 0.1674,
+    "rate_blind": 0.1778,
+    "rate_published": 0.2145
+   },
+   "d3_q6_X": {
+    "leak": 9660,
+    "blind": 9655,
+    "shots": 28672,
+    "rate_leak": 0.3369,
+    "rate_blind": 0.3367,
+    "rate_published": 0.3482
+   },
+   "d3_q6_Z": {
+    "leak": 11740,
+    "blind": 11765,
+    "shots": 28672,
+    "rate_leak": 0.4095,
+    "rate_blind": 0.4103,
+    "rate_published": 0.4283
+   },
+   "d3_q61_X": {
+    "leak": 7347,
+    "blind": 7440,
+    "shots": 28672,
+    "rate_leak": 0.2562,
+    "rate_blind": 0.2595,
+    "rate_published": 0.2862
+   },
+   "d3_q61_Z": {
+    "leak": 12639,
+    "blind": 12712,
+    "shots": 28672,
+    "rate_leak": 0.4408,
+    "rate_blind": 0.4434,
+    "rate_published": 0.4399
+   },
+   "d3_q64_X": {
+    "leak": 7044,
+    "blind": 7107,
+    "shots": 28672,
+    "rate_leak": 0.2457,
+    "rate_blind": 0.2479,
+    "rate_published": 0.2644
+   },
+   "d3_q64_Z": {
+    "leak": 8788,
+    "blind": 8809,
+    "shots": 28672,
+    "rate_leak": 0.3065,
+    "rate_blind": 0.3072,
+    "rate_published": 0.3151
+   },
+   "d3_q65_X": {
+    "leak": 2529,
+    "blind": 2746,
+    "shots": 28672,
+    "rate_leak": 0.0882,
+    "rate_blind": 0.0958,
+    "rate_published": 0.1127
+   },
+   "d3_q65_Z": {
+    "leak": 7051,
+    "blind": 7184,
+    "shots": 28672,
+    "rate_leak": 0.2459,
+    "rate_blind": 0.2506,
+    "rate_published": 0.2661
+   },
+   "d3_q68_X": {
+    "leak": 2388,
+    "blind": 2889,
+    "shots": 28672,
+    "rate_leak": 0.0833,
+    "rate_blind": 0.1008,
+    "rate_published": 0.1179
+   },
+   "d3_q68_Z": {
+    "leak": 4975,
+    "blind": 5156,
+    "shots": 28672,
+    "rate_leak": 0.1735,
+    "rate_blind": 0.1798,
+    "rate_published": 0.2051
+   },
+   "d3_q69_X": {
+    "leak": 2572,
+    "blind": 2859,
+    "shots": 28672,
+    "rate_leak": 0.0897,
+    "rate_blind": 0.0997,
+    "rate_published": 0.1236
+   },
+   "d3_q69_Z": {
+    "leak": 4652,
+    "blind": 4942,
+    "shots": 28672,
+    "rate_leak": 0.1622,
+    "rate_blind": 0.1724,
+    "rate_published": 0.1972
+   },
+   "d3_q7_X": {
+    "leak": 3886,
+    "blind": 4137,
+    "shots": 28672,
+    "rate_leak": 0.1355,
+    "rate_blind": 0.1443,
+    "rate_published": 0.1809
+   },
+   "d3_q7_Z": {
+    "leak": 8069,
+    "blind": 8226,
+    "shots": 28672,
+    "rate_leak": 0.2814,
+    "rate_blind": 0.2869,
+    "rate_published": 0.3146
+   },
+   "d3_q82_X": {
+    "leak": 4946,
+    "blind": 5355,
+    "shots": 28672,
+    "rate_leak": 0.1725,
+    "rate_blind": 0.1868,
+    "rate_published": 0.2142
+   },
+   "d3_q82_Z": {
+    "leak": 6782,
+    "blind": 6930,
+    "shots": 28672,
+    "rate_leak": 0.2365,
+    "rate_blind": 0.2417,
+    "rate_published": 0.2614
+   },
+   "d3_q83_X": {
+    "leak": 3465,
+    "blind": 3915,
+    "shots": 28672,
+    "rate_leak": 0.1208,
+    "rate_blind": 0.1365,
+    "rate_published": 0.1668
+   },
+   "d3_q83_Z": {
+    "leak": 5856,
+    "blind": 5865,
+    "shots": 28672,
+    "rate_leak": 0.2042,
+    "rate_blind": 0.2046,
+    "rate_published": 0.2227
+   },
+   "d3_q86_X": {
+    "leak": 1945,
+    "blind": 2335,
+    "shots": 28672,
+    "rate_leak": 0.0678,
+    "rate_blind": 0.0814,
+    "rate_published": 0.1032
+   },
+   "d3_q86_Z": {
+    "leak": 3822,
+    "blind": 4081,
+    "shots": 28672,
+    "rate_leak": 0.1333,
+    "rate_blind": 0.1423,
+    "rate_published": 0.1688
+   },
+   "d3_q87_X": {
+    "leak": 1880,
+    "blind": 2215,
+    "shots": 28672,
+    "rate_leak": 0.0656,
+    "rate_blind": 0.0773,
+    "rate_published": 0.1004
+   },
+   "d3_q87_Z": {
+    "leak": 4467,
+    "blind": 4694,
+    "shots": 28672,
+    "rate_leak": 0.1558,
+    "rate_blind": 0.1637,
+    "rate_published": 0.1851
+   },
+   "d3_q90_X": {
+    "leak": 2063,
+    "blind": 2470,
+    "shots": 28672,
+    "rate_leak": 0.072,
+    "rate_blind": 0.0861,
+    "rate_published": 0.1017
+   },
+   "d3_q90_Z": {
+    "leak": 5155,
+    "blind": 5378,
+    "shots": 28672,
+    "rate_leak": 0.1798,
+    "rate_blind": 0.1876,
+    "rate_published": 0.2058
+   }
+  }
+ },
+ "d5": {
+  "runs": 18,
+  "missing": [],
+  "shots": 516096,
+  "rate": {
+   "leak": 0.2677,
+   "blind": 0.2709,
+   "published": 0.2912
+  },
+  "leak_vs_blind": {
+   "ours": 138158,
+   "theirs": 139827,
+   "change": -0.0119,
+   "only_ours": 15738,
+   "only_theirs": 17407,
+   "p": 5.0080998918524214e-20,
+   "ci": [
+    -0.0181,
+    -0.0069
+   ]
+  },
+  "per_round": {
+   "4": [
+    9262,
+    9535,
+    73728
+   ],
+   "6": [
+    12636,
+    12964,
+    73728
+   ],
+   "8": [
+    15618,
+    15887,
+    73728
+   ],
+   "12": [
+    20207,
+    20531,
+    73728
+   ],
+   "16": [
+    23615,
+    23693,
+    73728
+   ],
+   "20": [
+    26513,
+    26831,
+    73728
+   ],
+   "30": [
+    30307,
+    30386,
+    73728
+   ]
+  },
+  "runs_where_tracking_wins": 15,
+  "runs_where_tracking_loses": 3,
+  "per_run": {
+   "d5_q2_X": {
+    "leak": 10016,
+    "blind": 10009,
+    "shots": 28672,
+    "rate_leak": 0.3493,
+    "rate_blind": 0.3491,
+    "rate_published": 0.3657
+   },
+   "d5_q2_Z": {
+    "leak": 11693,
+    "blind": 11686,
+    "shots": 28672,
+    "rate_leak": 0.4078,
+    "rate_blind": 0.4076,
+    "rate_published": 0.4147
+   },
+   "d5_q21_X": {
+    "leak": 8210,
+    "blind": 8266,
+    "shots": 28672,
+    "rate_leak": 0.2863,
+    "rate_blind": 0.2883,
+    "rate_published": 0.3096
+   },
+   "d5_q21_Z": {
+    "leak": 10578,
+    "blind": 10681,
+    "shots": 28672,
+    "rate_leak": 0.3689,
+    "rate_blind": 0.3725,
+    "rate_published": 0.3721
+   },
+   "d5_q24_X": {
+    "leak": 7542,
+    "blind": 7586,
+    "shots": 28672,
+    "rate_leak": 0.263,
+    "rate_blind": 0.2646,
+    "rate_published": 0.2912
+   },
+   "d5_q24_Z": {
+    "leak": 7556,
+    "blind": 7698,
+    "shots": 28672,
+    "rate_leak": 0.2635,
+    "rate_blind": 0.2685,
+    "rate_published": 0.2928
+   },
+   "d5_q25_X": {
+    "leak": 4370,
+    "blind": 4513,
+    "shots": 28672,
+    "rate_leak": 0.1524,
+    "rate_blind": 0.1574,
+    "rate_published": 0.1836
+   },
+   "d5_q25_Z": {
+    "leak": 6070,
+    "blind": 6270,
+    "shots": 28672,
+    "rate_leak": 0.2117,
+    "rate_blind": 0.2187,
+    "rate_published": 0.2419
+   },
+   "d5_q3_X": {
+    "leak": 8947,
+    "blind": 8980,
+    "shots": 28672,
+    "rate_leak": 0.312,
+    "rate_blind": 0.3132,
+    "rate_published": 0.3321
+   },
+   "d5_q3_Z": {
+    "leak": 10280,
+    "blind": 10363,
+    "shots": 28672,
+    "rate_leak": 0.3585,
+    "rate_blind": 0.3614,
+    "rate_published": 0.3829
+   },
+   "d5_q42_X": {
+    "leak": 6935,
+    "blind": 7052,
+    "shots": 28672,
+    "rate_leak": 0.2419,
+    "rate_blind": 0.246,
+    "rate_published": 0.2625
+   },
+   "d5_q42_Z": {
+    "leak": 9842,
+    "blind": 9814,
+    "shots": 28672,
+    "rate_leak": 0.3433,
+    "rate_blind": 0.3423,
+    "rate_published": 0.3469
+   },
+   "d5_q43_X": {
+    "leak": 5416,
+    "blind": 5551,
+    "shots": 28672,
+    "rate_leak": 0.1889,
+    "rate_blind": 0.1936,
+    "rate_published": 0.2202
+   },
+   "d5_q43_Z": {
+    "leak": 7322,
+    "blind": 7441,
+    "shots": 28672,
+    "rate_leak": 0.2554,
+    "rate_blind": 0.2595,
+    "rate_published": 0.2816
+   },
+   "d5_q46_X": {
+    "leak": 3599,
+    "blind": 3782,
+    "shots": 28672,
+    "rate_leak": 0.1255,
+    "rate_blind": 0.1319,
+    "rate_published": 0.1528
+   },
+   "d5_q46_Z": {
+    "leak": 6223,
+    "blind": 6461,
+    "shots": 28672,
+    "rate_leak": 0.217,
+    "rate_blind": 0.2253,
+    "rate_published": 0.2461
+   },
+   "d5_q6_X": {
+    "leak": 5843,
+    "blind": 5908,
+    "shots": 28672,
+    "rate_leak": 0.2038,
+    "rate_blind": 0.2061,
+    "rate_published": 0.2437
+   },
+   "d5_q6_Z": {
+    "leak": 7716,
+    "blind": 7766,
+    "shots": 28672,
+    "rate_leak": 0.2691,
+    "rate_blind": 0.2709,
+    "rate_published": 0.3011
+   }
+  }
+ }
+}

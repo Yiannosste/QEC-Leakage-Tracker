@@ -472,6 +472,19 @@ I learned the noise from the first 20 000 shots, without labels. I chose the set
 - **Leak tracking alone gives 0.5 %** (p = 9e-12). The chip already removes most leaks. The gain comes from the learned noise and the near-complete sum.
 - These rates come from 10 to 110 rounds only, so do not compare them with the table above or with AlphaQubit.
 
+### An IBM chip, ibm_boston
+
+The first version, on public data of a 2026 paper ([2610.11658](https://arxiv.org/abs/2610.11658)): 25 patches at d = 3 and 9 at d = 5, 4 to 30 rounds. I learned on one half of the shots, without labels, and scored the other half once (`FROZEN_boston.json`). The noise here is much higher than on Google's chips, so I give the share of failed shots.
+
+| | shots | published, belief matching | mine without leak tracking | **mine, version 1** |
+|---|---|---|---|---|
+| d = 3 | 1 433 600 | 23.5 % | 21.3 % | **20.6 %** |
+| d = 5 | 516 096 | 29.1 % | 27.1 % | **26.8 %** |
+
+- **Leak tracking alone** makes 3.5 % fewer failures at d = 3 (95 % interval 2.5 to 4.8 %) and 1.2 % fewer at d = 5 (0.7 to 1.8 %), on the same shots. It helps in 45 of 50 runs at d = 3 and in 15 of 18 at d = 5.
+- **Against belief matching:** 12 % and 8 % fewer. The published counts use all the shots of each setting, mine use the second half, so this is not a comparison shot by shot.
+- At this noise d = 5 is worse than d = 3 for every decoder. The chip is above the threshold here.
+
 ### Simulation
 
 27 test sets: d = 3, 5, 7, rounds 10, 20, 50, and a leak probability per qubit and round of 0, 0.001 and 0.002. A leaked qubit comes back after 10 rounds on average. The decoder used the same assumed rates everywhere (0.001 and 10 rounds). Learning was off.
