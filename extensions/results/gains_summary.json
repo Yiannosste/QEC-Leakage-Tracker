@@ -1,0 +1,149 @@
+{
+ "what": "validation shots 20000 to 24999 of each run, labels only used to count failures",
+ "sets": {
+  "72q_with_leakage_removal": {
+   "shots": 50000,
+   "runs": 10,
+   "failures": {
+    "correlated matching | mine, final without leaks": 9230,
+    "correlated matching | mine, ordinary errors": 9219,
+    "correlated matching (Google) | Google, from correlations": 7852,
+    "correlated matching | Google, tuned on labels": 7282,
+    "correlated matching (Google) | Google, tuned on labels": 7055,
+    "Harmony | Google, from correlations": 6531,
+    "belief matching | Google, tuned on labels": 6444,
+    "Harmony | Google, tuned on labels": 6242,
+    "my sum | Google, from correlations": 5558,
+    "my sum | Google, tuned on labels": 5536,
+    "my sum | mine, ordinary errors": 4974,
+    "my sum | mine, final": 4777
+   },
+   "pairs": [
+    {
+     "a": "my sum | Google, tuned on labels",
+     "b": "Harmony | Google, tuned on labels",
+     "only_a_fails": 1130,
+     "only_b_fails": 1836,
+     "p": 1.1179368299949051e-38
+    },
+    {
+     "a": "my sum | mine, final",
+     "b": "my sum | Google, tuned on labels",
+     "only_a_fails": 1145,
+     "only_b_fails": 1904,
+     "p": 2.569522245464645e-43
+    }
+   ]
+  },
+  "72q_without_leakage_removal": {
+   "shots": 50000,
+   "runs": 10,
+   "failures": {
+    "correlated matching | mine, ordinary errors": 10407,
+    "correlated matching | mine, final without leaks": 10393,
+    "correlated matching (Google) | Google, from correlations": 9525,
+    "correlated matching | Google, tuned on labels": 8983,
+    "correlated matching (Google) | Google, tuned on labels": 8953,
+    "Harmony | Google, from correlations": 8845,
+    "belief matching | Google, tuned on labels": 8409,
+    "Harmony | Google, tuned on labels": 8388,
+    "my sum | Google, from correlations": 7976,
+    "my sum | Google, tuned on labels": 7745,
+    "my sum | mine, ordinary errors": 7468,
+    "my sum | mine, final": 6041
+   },
+   "pairs": [
+    {
+     "a": "my sum | Google, tuned on labels",
+     "b": "Harmony | Google, tuned on labels",
+     "only_a_fails": 1807,
+     "only_b_fails": 2450,
+     "p": 6.308370323874914e-23
+    },
+    {
+     "a": "my sum | mine, final",
+     "b": "my sum | Google, tuned on labels",
+     "only_a_fails": 1984,
+     "only_b_fails": 3688,
+     "p": 6.07454894163164e-115
+    }
+   ]
+  },
+  "willow_d7": {
+   "shots": 30000,
+   "runs": 6,
+   "failures": {
+    "correlated matching | mine, final without leaks": 1943,
+    "correlated matching | Google, tuned on labels": 1633,
+    "correlated matching (Google) | Google, tuned on labels": 1586,
+    "Harmony | Google, tuned on labels": 1386,
+    "Libra | Google, tuned on labels": 1263,
+    "my sum | Google, tuned on labels (Libra)": 1136,
+    "my sum | mine, no found errors": 1073,
+    "my sum | mine, final without leaks": 952,
+    "my sum | mine, final": 949
+   },
+   "pairs": [
+    {
+     "a": "my sum | mine, final",
+     "b": "my sum | mine, final without leaks",
+     "only_a_fails": 12,
+     "only_b_fails": 15,
+     "p": 0.7011080384254456
+    },
+    {
+     "a": "my sum | Google, tuned on labels (Libra)",
+     "b": "Libra | Google, tuned on labels",
+     "only_a_fails": 131,
+     "only_b_fails": 258,
+     "p": 1.1550941435067118e-10
+    },
+    {
+     "a": "my sum | mine, final",
+     "b": "my sum | Google, tuned on labels (Libra)",
+     "only_a_fails": 273,
+     "only_b_fails": 460,
+     "p": 4.949559814980637e-12
+    }
+   ]
+  },
+  "willow_d5": {
+   "shots": 120000,
+   "runs": 24,
+   "failures": {
+    "correlated matching | mine, final without leaks": 15293,
+    "correlated matching | Google, tuned on labels": 12855,
+    "correlated matching (Google) | Google, tuned on labels": 12252,
+    "Harmony | Google, tuned on labels": 11353,
+    "Libra | Google, tuned on labels": 10844,
+    "my sum | Google, tuned on labels (Libra)": 10316,
+    "my sum | mine, no found errors": 9338,
+    "my sum | mine, final without leaks": 8881,
+    "my sum | mine, final": 8856
+   },
+   "pairs": [
+    {
+     "a": "my sum | mine, final",
+     "b": "my sum | mine, final without leaks",
+     "only_a_fails": 53,
+     "only_b_fails": 78,
+     "p": 0.03559998587055829
+    },
+    {
+     "a": "my sum | Google, tuned on labels (Libra)",
+     "b": "Libra | Google, tuned on labels",
+     "only_a_fails": 1107,
+     "only_b_fails": 1635,
+     "p": 5.799231255495938e-24
+    },
+    {
+     "a": "my sum | mine, final",
+     "b": "my sum | Google, tuned on labels (Libra)",
+     "only_a_fails": 2178,
+     "only_b_fails": 3638,
+     "p": 1.9360086237153343e-82
+    }
+   ]
+  }
+ }
+}

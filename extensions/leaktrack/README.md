@@ -46,6 +46,7 @@ This class has the basic model: ordinary errors plus leaked qubits. The Google r
 | does the noise move from run to run? | `kalman.py` (moves all rates with one Kalman filter step, from simple counts), `kalmanval.py` (does it help? no) |
 | far-apart checks that fire together, and the readout lines | `fardir.py`, `wiring.sh`, `fig_wiring.py` |
 | what the model still misses | `resid.py`, `hot.py`, `deep7.py` (how much the search loses), `lerr.py` (where the failures are), `clus.py`, `clus2.py` |
+| where the gain comes from: the noise model or the sum? | `whatgains.py` (72 qubits), `whatgainsw.py` (Willow), `dems.py` (turns noise models into each other), `gainsjson.py` (adds up) |
 | the search for missing errors | `psample.py` (draws error histories), `cooc2.py` (counts pairs), `pairx.py` (adds them), `emx2.py` (learns again), `passes2.sh` (all steps) |
 | one-time tests | `FROZEN_*.json` (settings, committed before the test), `gev.py`, `xtest.py`, `sycpipe.py`, `wilpipe.py` |
 | scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `w5compare.py`, `wscore.py` |

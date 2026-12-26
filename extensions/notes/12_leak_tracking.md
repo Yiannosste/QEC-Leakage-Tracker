@@ -470,6 +470,29 @@ Failures at 20 rounds and leak probability 0.002:
 - **The gain grows with the distance.** At d = 7 and leak probability 0.002 it makes a quarter of belief matching's failures at 10 and 20 rounds, and a third at 50.
 - **Without leakage (9 sets)** it matches the decoder without tracking in 8 of 9 sets. At d = 3 and 50 rounds it is 3 % worse, because it assumes leaks that are not there.
 
+### Where does the gain come from?
+
+Two things could make my decoder better: the noise model it learned, or the way it adds up the stories. So I mixed them. Google ships the noise models that it tuned on labels. I put them into my sum, and I put my own learned noise into correlated matching. These are validation shots (20 000 to 24 999 of every run), not a test.
+
+| decoder | noise model | 72 qubits, leakage removal | 72 qubits, no removal | Willow, d = 5 | Willow, d = 7 |
+|---|---|---|---|---|---|
+| Google's best (Harmony, on Willow Libra) | Google's | 6242 | 8388 | 10 844 | 1263 |
+| correlated matching | Google's | 7282 | 8983 | 12 855 | 1633 |
+| correlated matching | mine | 9230 | 10 393 | 15 293 | 1943 |
+| my sum | Google's | 5536 | 7745 | 10 316 | 1136 |
+| my sum | mine, without the found errors and without leaks | 4974 | 7468 | not run | not run |
+| my sum | mine, without the found errors | not run | not run | 9338 | 1073 |
+| my sum | mine, everything except the leaks | not run | not run | 8881 | 952 |
+| my sum | mine, everything | **4777** | **6041** | **8856** | **949** |
+| shots | | 50 000 | 50 000 | 120 000 | 30 000 |
+
+- **The sum helps by itself.** With Google's own noise it makes 5 to 11 % fewer failures than Google's best decoder.
+- **The learned noise brings more.** It takes away another 14 to 22 % of the failures. Google tuned its noise on labels, I did not use any.
+- **You need both.** In correlated matching my noise makes things 16 to 27 % worse than Google's. Matching wants errors that touch at most two detectors, so my bigger errors must be cut into pieces, and it takes one best story instead of the sum. Google's noise was tuned for such decoders. Mine describes the chip, and only a sum can use that.
+- **Leak tracking matters only where leaks stay.** On Willow, where the hardware removes leakage in every round, switching it off changes almost nothing (8881 against 8856, 952 against 949).
+
+Script: `whatgains.py` and `whatgainsw.py`, numbers in `gains_summary.json`.
+
 ### Online
 
 A decoder that runs next to the chip cannot see the future. The sum itself only moves forward in time. Only the guides of step 3 look ahead, so I limited them. Validation shots of the 72-qubit chip, 3000 shots:
