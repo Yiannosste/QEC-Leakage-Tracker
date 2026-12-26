@@ -22,8 +22,11 @@ ap.add_argument("--bs", type=int, default=256); ap.add_argument("--lr", type=flo
 ap.add_argument("--lr_dem", type=float, default=1e-2); ap.add_argument("--eval_every", type=int, default=150)
 ap.add_argument("--val_max", type=int, default=1500); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--threads", type=int, default=2); ap.add_argument("--rounds", type=int, nargs="*", default=None)
+ap.add_argument("--device", default="cpu"); ap.add_argument("--eval_bs", type=int, default=512)
+ap.add_argument("--max_steps", type=int, default=None, help="stop after this many steps of this call (timing and checks only)")
 ap.add_argument("--test", action="store_true", help="no training: load the checkpoint and score the test half")
 a = ap.parse_args()
+DEV = torch.device(a.device); NOT_RECIPE = ("threads", "device", "eval_bs", "max_steps")   # do not change the result
 torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(1 + a.seed)
 OUT = os.environ.get("SYC_OUT", "syc_out"); os.makedirs(OUT, exist_ok=True)
 NAME = f"{OUT}/b{a.basis}_d{a.d}_{a.center}_{a.fold}_{'static' if a.no_net else 'net'}_s{a.seed}"
@@ -40,7 +43,9 @@ class Run:
         errs = dem_errors(syc_io.dem(folders[T], a.fold)); kept = np.arange(len(lay)); self.nc = len(basis)
         if a.d == 5: errs, kept = project_errs(errs, basis[lay[:, 0]])
         self.kept = torch.tensor(kept); ml = lay[kept]
-        self.ml = LearnedML(errs, ml[:, 1], K=1)
+        self.ml = LearnedML(errs, ml[:, 1], K=1).to(DEV)
+        self.ml.plan = [(n, None if P is None else P.to(DEV), None if i is None else i.to(DEV), c, w) for n, P, i, c, w in self.ml.plan]
+        self.ml.free, self.ml.free_obs = self.ml.free.to(DEV), self.ml.free_obs.to(DEV)
         self.keys, self.p0 = [], np.array([e[2] for e in errs]).clip(1e-6, 0.45)
         for ds, o, _ in errs:
             r0 = min((ml[x, 1] for x in ds), default=0)
@@ -54,10 +59,10 @@ class Run:
 
 runs = [Run(T) for T in RS]
 cls = {}
-for r in runs: r.cid = torch.tensor([cls.setdefault(k, len(cls)) for k in r.keys])
+for r in runs: r.cid = torch.tensor([cls.setdefault(k, len(cls)) for k in r.keys], device=DEV)
 init, cnt = np.zeros(len(cls)), np.zeros(len(cls))
 for r in runs:
-    np.add.at(init, r.cid.numpy(), np.log(2 * r.p0 / (1 - 2 * r.p0))); np.add.at(cnt, r.cid.numpy(), 1)
+    np.add.at(init, r.cid.cpu().numpy(), np.log(2 * r.p0 / (1 - 2 * r.p0))); np.add.at(cnt, r.cid.cpu().numpy(), 1)
 
 
 class Model(torch.nn.Module):
@@ -73,10 +78,11 @@ class Model(torch.nn.Module):
             g = torch.zeros(len(idx), r.nc * r.R); g[:, r.flat] = x.float()
             u = self.net(g.view(len(idx), r.nc, r.R), r.extra.expand(len(idx), -1, -1))
             off = u.reshape(len(idx), -1)[:, r.flat].double() @ r.A.T
-        return r.ml(x[:, r.kept], off=off, theta=self.theta[r.cid] + self.bias[ri])
+        return r.ml(x[:, r.kept].to(DEV), off=off, theta=self.theta[r.cid] + self.bias[ri])
 
 
-m = Model()
+assert a.no_net or DEV.type == "cpu", "PriorNet has no device handling yet"
+m = Model().to(DEV)
 print(NAME, f"{len(cls)} classes, {sum(p.numel() for p in m.parameters())} trained numbers, widths", [r.ml.width for r in runs], flush=True)
 
 
@@ -84,13 +90,13 @@ def wrong(ri, idx):
     """An empty syndrome is always read as 'no flip'."""
     r = runs[ri]; nz = r.dets[idx].any(1); p = np.zeros(len(idx), bool); q = idx[nz]
     with torch.no_grad():
-        if len(q): p[nz] = torch.cat([m(ri, q[i:i + 512]) for i in range(0, len(q), 512)]).numpy() > 0
+        if len(q): p[nz] = torch.cat([m(ri, q[i:i + a.eval_bs]) for i in range(0, len(q), a.eval_bs)]).cpu().numpy() > 0
     return p != r.obs[idx]
 
 
 if a.test:
     assert not os.path.exists(NAME + "_test.json"), "test was already scored"
-    m.load_state_dict(torch.load(NAME + ".pt"))
+    m.load_state_dict(torch.load(NAME + ".pt", map_location=DEV))
     w = {f"r{r.T}": wrong(i, r.te) for i, r in enumerate(runs)}
     np.savez_compressed(NAME + "_test_wrong.npz", **w)
     json.dump({k: dict(errors=int(v.sum()), shots=len(v)) for k, v in w.items()}, open(NAME + "_test.json", "w"), indent=1)
@@ -103,7 +109,7 @@ w = np.array([1 / np.sqrt(r.T) for r in runs]); w /= w.sum()
 val = lambda cap: {f"r{r.T}": int(wrong(i, r.va[:cap] if cap else r.va).sum()) for i, r in enumerate(runs)}
 t0, start, RES = time.time(), 0, NAME + "_resume.pt"
 if os.path.exists(RES):                                      # interrupted run: go on exactly where it was
-    s = torch.load(RES, weights_only=False); assert s["args"] == {k: x for k, x in vars(a).items() if k != "threads"}, "other arguments"
+    s = torch.load(RES, weights_only=False, map_location=DEV); assert {k: x for k, x in s["args"].items() if k not in NOT_RECIPE} == {k: x for k, x in vars(a).items() if k not in NOT_RECIPE}, "other arguments"
     m.load_state_dict(s["model"]); opt.load_state_dict(s["opt"]); rng.bit_generator.state = s["rng"]
     best, hist, start = s["best"], s["hist"], s["step"]; torch.save(s["best_model"], NAME + ".pt")
     print("resumed at step", start, "best val", best, flush=True)
@@ -113,16 +119,18 @@ else:
 for step in range(start + 1, a.steps + 1):
     ri = rng.choice(len(runs), p=w); r = runs[ri]; b = rng.choice(r.tr, min(a.bs, len(r.tr)), replace=False)
     for g, l in zip(opt.param_groups, base): g["lr"] = l * min(1.0, step / 100) * 0.5 * (1 + np.cos(np.pi * step / a.steps))
-    loss = F.binary_cross_entropy_with_logits(m(ri, b), torch.from_numpy(r.obs[b]).double())
+    loss = F.binary_cross_entropy_with_logits(m(ri, b), torch.from_numpy(r.obs[b]).double().to(DEV))
     opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step()
+    if a.max_steps: print("loss", step, r.T, repr(loss.item()), f"{time.time() - t0:.2f}", flush=True)
+    if a.max_steps and step == start + a.max_steps: raise SystemExit
     if step % a.eval_every == 0:
         s = sum(val(a.val_max).values()); hist.append(dict(step=step, val=s, secs=round(time.time() - t0)))
         print(f"step {step} ({time.time() - t0:.0f} s) val {s}", flush=True)
         if s < best: best = s; torch.save(m.state_dict(), NAME + ".pt")
-        torch.save(dict(args={k: x for k, x in vars(a).items() if k != "threads"}, model=m.state_dict(), opt=opt.state_dict(),
-                        rng=rng.bit_generator.state, best=best, hist=hist, step=step, best_model=torch.load(NAME + ".pt")), RES + ".tmp")
+        torch.save(dict(args={k: x for k, x in vars(a).items() if k not in NOT_RECIPE}, model=m.state_dict(), opt=opt.state_dict(),
+                        rng=rng.bit_generator.state, best=best, hist=hist, step=step, best_model=torch.load(NAME + ".pt", map_location=DEV)), RES + ".tmp")
         os.replace(RES + ".tmp", RES)
-m.load_state_dict(torch.load(NAME + ".pt")); full = val(0)
+m.load_state_dict(torch.load(NAME + ".pt", map_location=DEV)); full = val(0)
 goog = {}
 for r in runs:                                               # Google's decoders on the same val shots
     for k, p in syc_io.google_predictions(folders[r.T]).items(): goog[k] = goog.get(k, 0) + int((p[r.va] != r.obs[r.va]).sum())

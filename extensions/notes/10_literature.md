@@ -4,7 +4,7 @@ The decoder is the one of note 09: exact maximum likelihood (ML), a noise model 
 
 ## Short answer
 
-A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. On Sycamore d = 3 it is level with AlphaQubit. Most of the gain comes from a training idea that is already published, though only in simulation.
+A serious paper, yes. A very strong one, not yet. On ibm_berlin memory it beats the only published neural decoder on the same shots. On Sycamore d = 3 it is level with AlphaQubit. On Sycamore d = 5 it loses clearly. Most of the gain comes from a training idea that is already published, though only in simulation.
 
 ## What others have done
 
@@ -89,11 +89,11 @@ Numbers: `results/ablation_no_net.json`, `results/ablation_no_net_d5.json`. Code
 ## What is missing for a strong paper
 
 1. **A clear line against NVIDIA.** The paper must cite 2609.00169 as the origin of the training idea and say exactly what is added.
-2. **A second chip.** Sycamore d = 3 is done (note 11): 2.89 % per round, level with AlphaQubit (2.901 %) and ahead of Google's tensor network. d = 5 is running.
+2. **A second chip.** Sycamore d = 3 is done (note 11): 2.89 % per round, level with AlphaQubit (2.901 %) and ahead of Google's tensor network. d = 5 is done too, and there it loses: 4.10 % against 2.748 % for AlphaQubit and 2.913 % for the tensor network. At d = 5 I use only half of the checks. The next version must use all of them.
 3. **One claim.** On stability runs VoteNet is still better (2168 errors against 2285 on validation). So the claim is about memory. The other decoders go in as baselines and ablations, or in a second paper.
 4. **Size.** Exact ML grows exponentially with d. At d = 5 I already use only the Z checks. I have nothing at d = 7.
 
-My reading of the venue, which is an opinion: with the ibm_berlin results alone, Physical Review Research or Quantum is realistic. With a second chip and a result level with AlphaQubit, a higher one such as PRX Quantum. Nature is not realistic without d = 7.
+My reading of the venue, which is an opinion: with the ibm_berlin results alone, Physical Review Research or Quantum is realistic. A higher one, such as PRX Quantum, needs a result level with AlphaQubit at d = 5 too. This decoder does not have it. Nature is not realistic without d = 7.
 
 ## Coverage
 
