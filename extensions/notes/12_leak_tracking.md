@@ -410,11 +410,13 @@ I learned the noise from the first 20 000 shots, without labels. I chose the set
 | Google, Libra (its best shipped decoder) | 27 302 | 0.171 % |
 | AlphaQubit, published | not given per shot | 0.143 % |
 | **mine** | **20 521** | **0.119 %** |
+| **mine, online** | **20 643** | **0.119 %** |
 
 - **Against Libra, on the same shots: 25 % fewer failures.** The error per round is 31 % lower (95 % interval 29 to 32 %).
 - **Against AlphaQubit:** 0.119 % (95 % interval 0.116 to 0.121) against 0.143 ± 0.003 %, so 17 % lower. Its answers for these shots are not public, so I can only compare with the published number. The two scales agree: Libra gives 0.171 % on my test shots, and Google published 0.171 %.
 - **What each one needs.** For d = 7 AlphaQubit trained on about 4 billion simulated shots, then on labelled shots of the chip. My decoder learned each basis from 60 000 shots without labels, in about one hour on a CPU.
 - **Against the closest method without labels.** Cao et al. ([2602.19722](https://arxiv.org/abs/2602.19722)) learn the noise from the syndrome and decode with Tesseract. They report 0.175 % for X and 0.144 % for Z. Mine makes 0.129 and 0.109 %, so about 25 % less. They use all 50 000 shots of every run, also the ones I learned from, so the shots are not the same.
+- **Online costs almost nothing.** The online version sees only three rounds ahead. It makes 20 643 failures against 20 521 offline, 0.6 % more. Its error per round is 0.1195 % (0.117 to 0.122) against 0.1187 %. Same shots, scored once.
 - I found no published number below 0.143 %.
 
 **The final version, d = 5.** All four d = 5 codes, 10 to 250 rounds, 760 000 shots. I froze the models and scored them once.
