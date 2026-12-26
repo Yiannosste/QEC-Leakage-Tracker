@@ -274,7 +274,14 @@ Every row has 25 000 shots per basis, and "not flat" means p < 1e-6. With all te
 
 So the noise has a clock in the runs with leakage removal, and almost none in the runs without it. That step is the natural suspect. I cannot check it from the outside.
 
-A decoder that knows the clock explains the data better. On validation shots it makes 0.4 % fewer failures at d = 3 (p = 0.06) and 1.0 % fewer at d = 5 (p = 0.10). So the gain is not proven yet. A larger test, scored once, is running.
+**Does it help the decoder?** Yes, a little. I gave the clock to the decoder: the rate of each swap now depends on the round. Settings fixed in `FROZEN_clock.json` and committed before the test, scored once, 500 000 shots per row.
+
+| 72-qubit chip with leakage removal | failures without the clock | with the clock | change | 95 % interval | p |
+|---|---|---|---|---|---|
+| d = 3 code at (5,7), shots no version had seen | 102 735 | 102 246 | -0.48 % | -0.68 to -0.27 % | 5e-6 |
+| d = 5, shots that earlier versions were scored on | 43 863 | 43 332 | **-1.21 %** | -1.59 to -0.83 % | 3e-10 |
+
+The gain is small because only a few pairs swap. But it is real, and it shows that the clock is not an artifact of how I counted.
 
 I found no earlier report of error rates that oscillate with the round number, in several searches. Spitz et al. (2018) and others follow a slow drift of the noise. Takou and Brown ([2510.23797](https://arxiv.org/abs/2510.23797)) estimate coherent errors from the syndrome in simulation, with rates that do not depend on the round.
 
