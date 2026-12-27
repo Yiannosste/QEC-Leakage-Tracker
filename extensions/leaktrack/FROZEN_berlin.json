@@ -1,0 +1,252 @@
+{
+ "what": "ibm_berlin memory runs of Lange et al. (Zenodo 23335425): d=3 (two patches) and d=5, 5 to 50 rounds, 10,000 test shots per run",
+ "split": "their 80/10/10 split, seed 42. Learning on train shots, every choice on validation shots, test shots scored once with this file",
+ "versions": {
+  "lab": "final version with the last learning stage on labels (train shots)",
+  "v3": "final version without labels: leaks and found error pairs",
+  "v1": "first version without labels: leaks, no found error pairs",
+  "blind": "same start, same label stage, leak tracking off"
+ },
+ "main": "lab against GNN-RNN (Lange et al., trained on the labels of the same train shots), failures on the same 150,000 test shots",
+ "disclosure": "The leak decoder has never decoded these test shots. Other decoders of this project were scored on them before (UML, UniNet, matching, belief matching, exact sum), and I know their test results and the published ones of GNN-RNN.",
+ "rounds": [
+  5,
+  10,
+  20,
+  30,
+  50
+ ],
+ "out": "berlin/test",
+ "part": "test",
+ "engine": "lt11.cpp",
+ "models": [
+  {
+   "patch": "memory_d3_q36",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d3_q36_lab2.pkl",
+   "sha256": "ffee18e07c982e571d6b8fc0cfcdc3b87cd3025180eee0b826b52a122a12ee8a"
+  },
+  {
+   "patch": "memory_d3_q85",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/L_g.pkl",
+   "sha256": "4adb9ff0cd28032c43de948f22452af596ee377c25250a3c1bdd9ebc97638774"
+  },
+  {
+   "patch": "memory_d5_q85",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/L5a.pkl",
+   "sha256": "cc2cf830080fa8b15cb0daff3c26ab8cbed62a9bd7d1a2b53ddb565f8f184e51"
+  },
+  {
+   "patch": "memory_d3_q36",
+   "version": "v3",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d3_q36_v3.pkl",
+   "sha256": "23923c877c5408cd3bc285f23bae40fccc59c3eda9d22a46c7c595443b751064"
+  },
+  {
+   "patch": "memory_d3_q85",
+   "version": "v3",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/g85.pkl",
+   "sha256": "915819869b6175a0eb100cccda338678eab2e826ab5e90246ee8f9065f50463d"
+  },
+  {
+   "patch": "memory_d5_q85",
+   "version": "v3",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d5_q85_v3.pkl",
+   "sha256": "39dc3ae5adb7c1319cf568ce411a263214929e051e805a094a08dfaeef8b3299"
+  },
+  {
+   "patch": "memory_d3_q36",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d3_q36_v1.pkl",
+   "sha256": "e8438a68b534860b633e2d5cd4800e62388a504bdbbc4d4cb54c14c823836ce6"
+  },
+  {
+   "patch": "memory_d3_q85",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/e85_leak.pkl",
+   "sha256": "d6ee9c807f92c9bfbfdd7cdafa3cb8c7abd85686a13bdd9f639df9672f877371"
+  },
+  {
+   "patch": "memory_d5_q85",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d5_q85_v1.pkl",
+   "sha256": "fe5faa426a8907bc74f4eb16c2c50d99ccaad84b46f8dc7a382651af567c4c37"
+  },
+  {
+   "patch": "memory_d3_q36",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d3_q36_blind.pkl",
+   "sha256": "32ac28deef7804bb33746118171b9cce5e06e87f2af742afad823cb8b0ed8c83"
+  },
+  {
+   "patch": "memory_d3_q85",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d3_q85_blind.pkl",
+   "sha256": "e701e85ebbe0f541eae5429b4e4deb0a2610a593bbcdffa6cee32abdf6baaa4a"
+  },
+  {
+   "patch": "memory_d5_q85",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "berlin/d5_q85_blind.pkl",
+   "sha256": "1f84be8ce40bb071f278d2f85bf779a2625b33dc38237a0749d2ab53f74f691c"
+  }
+ ]
+}

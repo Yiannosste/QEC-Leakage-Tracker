@@ -1,0 +1,4 @@
+{"lab":{"d3_q36":"berlin/d3_q36_lab2.pkl","d3_q85":"berlin/L_g.pkl","d5_q85":"berlin/L5a.pkl"},
+ "v3":{"d3_q36":"berlin/d3_q36_v3.pkl","d3_q85":"berlin/g85.pkl","d5_q85":"berlin/d5_q85_v3.pkl"},
+ "v1":{"d3_q36":"berlin/d3_q36_v1.pkl","d3_q85":"berlin/e85_leak.pkl","d5_q85":"berlin/d5_q85_v1.pkl"},
+ "blind":{"d3_q36":"berlin/d3_q36_blind.pkl","d3_q85":"berlin/d3_q85_blind.pkl","d5_q85":"berlin/d5_q85_blind.pkl"}}
