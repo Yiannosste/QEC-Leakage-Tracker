@@ -17,6 +17,7 @@ Logical error per round on three Google chips:
 | 72 qubits, d = 5, no leakage removal | 0.721 % | none | **0.472 %** |
 | 72 qubits, d = 5, with leakage removal | 0.502 % | none | **0.375 %** |
 
+- On an IBM chip, ibm_berlin, it makes 6.5 % fewer failures than the neural decoder GNN-RNN on the same test shots, both trained with labels. At d = 5 it is 10 %.
 - AlphaQubit is Google's neural decoder. It learned from labelled shots of the same chip. Its answers per shot are not public, so I compare with the published numbers.
 - It also runs online. With only three rounds of look-ahead it makes 0 to 0.6 % more failures than offline.
 - It is too slow for real time on superconducting chips: 0.1 to 0.5 ms per round at d = 5 on one CPU core.
@@ -173,7 +174,7 @@ My decoder does the same with errors.
 
 It needs no labels and no list of suspects. The only limit: the two errors are at most 3.7 sites and one round apart.
 
-Riverlane ([2611.06605](https://arxiv.org/abs/2611.06605)) also adds pairs of errors, so the goal is not new. They pick the pairs from detector correlations, choose the cut-offs with labels and keep the old rates. I count inside complete error stories, use no labels, learn every rate again and can repeat.
+Riverlane ([2611.06605](https://arxiv.org/abs/2611.06605)) also adds pairs of errors, so the goal is not new. They pick the pairs from detector correlations and choose the cut-offs by the logical error rate, on separate data. On the real chip they then set all the weights again from pair correlations. I count inside complete error stories, use no labels, learn every rate again with EM and can repeat.
 
 ### What it found
 
@@ -499,6 +500,32 @@ The first version, on public data of a 2026 paper ([2610.11658](https://arxiv.or
 - **Against belief matching:** 12 % and 8 % fewer. The published counts use all the shots of each setting, mine use the second half, so this is not a comparison shot by shot.
 - On average over all patches, d = 5 fails more often than d = 3, for all three decoders. At this noise the bigger code does not help.
 
+### A second IBM chip, ibm_berlin, against a neural decoder
+
+This is the chip of Lange et al., with their neural decoder GNN-RNN. It is the only chip here where a neural decoder and mine meet on the same test shots. Two codes at d = 3 and one at d = 5, 5 to 50 rounds, 15 runs, about 10,000 test shots in each. The chip leaks a lot and has no leakage removal.
+
+I used their split. I learned on the training shots, chose everything on the validation shots and froze it (`FROZEN_berlin.json`). Then I scored the test shots once. Failures:
+
+| | d = 3, q36 | d = 3, q85 | d = 5, q85 | all |
+|---|---|---|---|---|
+| shots | 50 003 | 50 008 | 50 000 | 150 011 |
+| belief matching | 12 039 | 11 579 | 15 668 | 39 286 |
+| GNN-RNN, trained on labels | 11 387 | 10 289 | 15 012 | 36 688 |
+| mine, version 1, no labels | 11 717 | 10 609 | 14 210 | 36 536 |
+| mine, final, no labels | 11 690 | 10 298 | 13 674 | 35 662 |
+| **mine, final, with labels** | **11 074** | **9 736** | **13 489** | **34 299** |
+| the same without leak tracking | 11 052 | 9 755 | 13 549 | 34 356 |
+
+- **With labels, as GNN-RNN has them:** 6.5 % fewer failures (95 % interval 5.3 to 7.6 %). At d = 5 it is 10.1 % (8.5 to 11.8 %), at d = 3 it is 4.0 % (2.4 to 5.5 %).
+- **Without any label:** 2.8 % fewer (1.6 to 4.0 %). At d = 5 it is 8.9 % fewer. At d = 3 it is 1.4 % more, which is within the noise.
+- **Leak tracking brings nothing here once labels are used:** 0.2 % fewer failures, interval -0.5 to 0.8 %. I gave the version without it the same found errors and the same label stage. So the gain over GNN-RNN comes from the near-complete sum, the found errors and the learned rates.
+- **Found errors help:** 2.4 % fewer failures than version 1 (1.7 to 3.1 %), shot by shot. Among them are errors that light up the same check two rounds apart. That fits a chip that does not reset its check qubits.
+- **My older UML decoder is equal** at d = 3: 20 796 failures against 20 810. I have no answers per shot for it at d = 5, only the total, 13 447.
+- **The comparison:** GNN-RNN's counts come from the authors' repository. I do not have its answers for each shot here, so I treat the two counts as independent. That makes the interval too wide, not too narrow.
+- **Were the shots fresh?** The leak decoder had never decoded them. My older decoders had been scored on them, and I knew those results and the ones of GNN-RNN.
+
+The same neural decoder also has published numbers on Willow, for the Z runs only and on other shots. Error per round, GNN-RNN and mine without labels: 0.628 and 0.631 % at d = 3, 0.328 and 0.258 % at d = 5, 0.178 and 0.109 % at d = 7. The distance decides: equal at d = 3, 39 % lower at d = 7 (`willow_gnnrnn.json`).
+
 ### Simulation
 
 27 test sets: d = 3, 5, 7, rounds 10, 20, 50, and a leak probability per qubit and round of 0, 0.001 and 0.002. A leaked qubit comes back after 10 rounds on average. The decoder used the same assumed rates everywhere (0.001 and 10 rounds). Learning was off.
@@ -642,9 +669,9 @@ The closest work in spirit is a tensor network decoder for noise with a hidden e
 ## Limits
 
 - **At d = 3 on Willow it needs labels** to reach AlphaQubit. Without them it is 6 % worse.
-- **I compare with the decoders Google shipped.** Google's neural decoder has no published output for these shots. Google tuned the noise model of its decoders on data from the same chip. I do not know which shots it used, so some of my test shots may have helped Google.
+- **I compare with the decoders Google shipped.** Google's neural decoder has no published output for these shots. Google tuned the noise model of its matching decoders on a separate calibration set of 13 rounds, taken just before the experiment ([2408.13687](https://arxiv.org/abs/2408.13687), supplement). So my test shots did not help Google.
 - **Most of the gain without leakage is not new.** With leakage removal the 20 % comes from the near-optimal sum and the learned noise. Both ideas exist.
-- **On ibm_berlin the gain is not proven.** At d = 3 leak tracking makes 1.4 % fewer failures than the same decoder without it, on validation. My UML decoder is slightly better there.
+- **On ibm_berlin leak tracking itself does not help** when the noise is learned with labels. My decoder beats the neural decoder there for other reasons, and my UML decoder is as good at d = 3.
 - **Speed.** It is far from the 1 µs per round that a superconducting chip needs. For atoms and ions, where a round takes a millisecond or more, it is fast enough.
 - **Confidence.** The fast version is too sure of itself. Anyone who uses the log-odds, for example to throw away doubtful shots, needs the slow version.
 

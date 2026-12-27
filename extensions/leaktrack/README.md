@@ -48,6 +48,7 @@ This class has the basic model: ordinary errors plus leaked qubits. The Google r
 | what the model still misses | `resid.py`, `hot.py`, `deep7.py` (how much the search loses), `lerr.py` (where the failures are), `clus.py`, `clus2.py` |
 | where the gain comes from: the noise model or the sum? | `whatgains.py` (72 qubits), `whatgainsw.py` (Willow), `dems.py` (turns noise models into each other), `gainsjson.py` (adds up) |
 | the search for missing errors | `psample.py` (draws error histories), `cooc2.py` (counts pairs), `pairx.py` (adds them), `emx2.py` (learns again), `passes2.sh` (all steps) |
+| ibm_berlin, against the neural decoder GNN-RNN | `berlin.py` (model and learning), `berlin_run.sh` (all steps), `berlin_find.py` (missing errors), `berlin_lab.py` (labels), `berlin_test.py` and `berlin_sum.py` (the test), `gnn_willow.py` (its published Willow numbers) |
 | one-time tests | `FROZEN_*.json` (settings, committed before the test), `gev.py`, `xtest.py`, `sycpipe.py`, `wilpipe.py` |
 | scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `w5compare.py`, `wscore.py` |
 | figures | `fig_*.py` |
@@ -64,5 +65,6 @@ Set these paths before you run a pipeline:
 | `WILLOW_ROOT` | Google Willow, `google_105Q_surface_code_d3_d5_d7` (Zenodo 13273331) |
 | `SYC_ZIP` | Google Sycamore 2022, `google_qec3v5_experiment_data.zip` (Zenodo 6804040) |
 | `BOSTON_ROOT` | ibm_boston, converted |
+| `LT_DATA`, `LANGE_REPO` | folder with `ibm_berlin/` (Zenodo 23335425), clone of the Lange et al. repository |
 
-The learned models of the tests are in `gfit4/` (72 qubits), `wfit3/`, `wfit5/` and `wfit7/` (Willow) and `sfit/` (Sycamore).
+The learned models of the tests are in `gfit4/` (72 qubits), `wfit3/`, `wfit5/` and `wfit7/` (Willow), `sfit/` (Sycamore) and `berlin/` (ibm_berlin). The answers of the ibm_berlin test, shot by shot, are in `results/ibm_berlin_leaktrack_llr.npz`.
