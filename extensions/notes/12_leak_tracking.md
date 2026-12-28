@@ -510,18 +510,18 @@ I used their split. I learned on the training shots, chose everything on the val
 |---|---|---|---|---|
 | shots | 50 003 | 50 008 | 50 000 | 150 011 |
 | belief matching | 12 039 | 11 579 | 15 668 | 39 286 |
-| GNN-RNN, trained on labels | 11 387 | 10 289 | 15 012 | 36 688 |
+| GNN-RNN, trained on labels | 11 391 | 10 290 | 15 017 | 36 698 |
 | mine, version 1, no labels | 11 717 | 10 609 | 14 210 | 36 536 |
 | mine, final, no labels | 11 690 | 10 298 | 13 674 | 35 662 |
 | **mine, final, with labels** | **11 074** | **9 736** | **13 489** | **34 299** |
 | the same without leak tracking | 11 052 | 9 755 | 13 549 | 34 356 |
 
-- **With labels, as GNN-RNN has them:** 6.5 % fewer failures (95 % interval 5.3 to 7.6 %). At d = 5 it is 10.1 % (8.5 to 11.8 %), at d = 3 it is 4.0 % (2.4 to 5.5 %).
-- **Without any label:** 2.8 % fewer (1.6 to 4.0 %). At d = 5 it is 8.9 % fewer. At d = 3 it is 1.4 % more, which is within the noise.
+- **With labels, as GNN-RNN has them:** 6.5 % fewer failures (95 % interval 5.6 to 7.4 %). At d = 5 it is 10.2 % (8.7 to 11.6 %), at d = 3 it is 4.0 % (2.9 to 5.1 %).
+- **Without any label:** 2.8 % fewer (1.9 to 3.7 %). At d = 5 it is 8.9 % fewer (7.5 to 10.4 %). At d = 3 it loses: 1.4 % more failures (0.2 to 2.6 %).
 - **Leak tracking brings nothing here once labels are used:** 0.2 % fewer failures, interval -0.5 to 0.8 %. I gave the version without it the same found errors and the same label stage. So the gain over GNN-RNN comes from the near-complete sum, the found errors and the learned rates.
 - **Found errors help:** 2.4 % fewer failures than version 1 (1.7 to 3.1 %), shot by shot. Among them are errors that light up the same check two rounds apart. That fits a chip that does not reset its check qubits.
 - **My older UML decoder is equal** at d = 3: 20 796 failures against 20 810. I have no answers per shot for it at d = 5, only the total, 13 447.
-- **The comparison:** GNN-RNN's counts come from the authors' repository. I do not have its answers for each shot here, so I treat the two counts as independent. That makes the interval too wide, not too narrow.
+- **The comparison is shot by shot.** I ran the authors' published models again on the test shots. The total is 36 698 failures, the published total is 36 688. First I had only the published totals. The intervals above come from the later, paired comparison; nothing in my decoder changed.
 - **Were the shots fresh?** The leak decoder had never decoded them. My older decoders had been scored on them, and I knew those results and the ones of GNN-RNN.
 
 The same neural decoder also has published numbers on Willow, for the Z runs only and on other shots. Error per round, GNN-RNN and mine without labels: 0.628 and 0.631 % at d = 3, 0.328 and 0.258 % at d = 5, 0.178 and 0.109 % at d = 7. The distance decides: equal at d = 3, 39 % lower at d = 7 (`willow_gnnrnn.json`).

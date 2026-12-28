@@ -67,4 +67,4 @@ Set these paths before you run a pipeline:
 | `BOSTON_ROOT` | ibm_boston, converted |
 | `LT_DATA`, `LANGE_REPO` | folder with `ibm_berlin/` (Zenodo 23335425), clone of the Lange et al. repository |
 
-The learned models of the tests are in `gfit4/` (72 qubits), `wfit3/`, `wfit5/` and `wfit7/` (Willow), `sfit/` (Sycamore) and `berlin/` (ibm_berlin). The answers of the ibm_berlin test, shot by shot, are in `results/ibm_berlin_leaktrack_llr.npz`.
+The learned models of the tests are in `gfit4/` (72 qubits), `wfit3/`, `wfit5/` and `wfit7/` (Willow), `sfit/` (Sycamore) and `berlin/` (ibm_berlin). The answers of the ibm_berlin test, shot by shot, are in `results/ibm_berlin_leaktrack_llr.npz`, those of GNN-RNN in `results/ibm_berlin_gnnrnn_wrong.npz`.
