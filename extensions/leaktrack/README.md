@@ -49,6 +49,7 @@ This class has the basic model: ordinary errors plus leaked qubits. The Google r
 | where the gain comes from: the noise model or the sum? | `whatgains.py` (72 qubits), `whatgainsw.py` (Willow), `dems.py` (turns noise models into each other), `gainsjson.py` (adds up) |
 | the search for missing errors | `psample.py` (draws error histories), `cooc2.py` (counts pairs), `pairx.py` (adds them), `emx2.py` (learns again), `passes2.sh` (all steps) |
 | ibm_berlin, against the neural decoder GNN-RNN | `berlin.py` (model and learning), `berlin_run.sh` (all steps), `berlin_find.py` (missing errors), `berlin_lab.py` (labels), `berlin_test.py` and `berlin_sum.py` (the test), `gnn_willow.py` (its published Willow numbers) |
+| the stability runs of ibm_berlin | `stab.py` (model), `stab_dev.py` (learning without labels), `stab_lab.py` (with labels), `stab_find.py` (missing errors), `mk_freeze_stab.py`, `stab_test.py` and `stab_sum.py` (the test) |
 | one-time tests | `FROZEN_*.json` (settings, committed before the test), `gev.py`, `xtest.py`, `sycpipe.py`, `wilpipe.py` |
 | scores | `gscore.py`, `gscore4.py`, `sscore.py`, `wlong.py`, `w5compare.py`, `wscore.py` |
 | figures | `fig_*.py` |

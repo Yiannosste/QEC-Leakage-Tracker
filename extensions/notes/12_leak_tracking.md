@@ -526,6 +526,28 @@ I used their split. I learned on the training shots, chose everything on the val
 
 The same neural decoder also has published numbers on Willow, for the Z runs only and on other shots. Error per round, GNN-RNN and mine without labels: 0.628 and 0.631 % at d = 3, 0.328 and 0.258 % at d = 5, 0.178 and 0.109 % at d = 7. The distance decides: equal at d = 3, 39 % lower at d = 7 (`willow_gnnrnn.json`).
 
+### The stability runs of ibm_berlin
+
+A stability run asks a different question from a memory run. The code has no logical qubit to protect. The product of the six X checks is known in advance, and the decoder must find it from noisy readings. More rounds make it easier. It is a d = 3 patch, 17 runs: five plain ones of 5 to 100 rounds, and twelve where a rotation error of angle α is added on purpose.
+
+Same rules as above. I learned on the training shots, chose everything on validation and froze it (`FROZEN_stability.json`). Then I scored the 110 007 test shots once. Failures:
+
+| | plain, 5 runs | with rotation, 12 runs | all |
+|---|---|---|---|
+| GNN-RNN | 2 511 | 6 211 | 8 722 |
+| VoteNet + StreamNet, my networks | **2 185** | 5 125 | **7 310** |
+| leak decoder, version 1, no labels | 3 361 | 5 967 | 9 328 |
+| leak decoder, with labels | 2 419 | **5 053** | 7 472 |
+| the same without leak tracking | 2 457 | 5 066 | 7 523 |
+
+- **Against GNN-RNN:** 14.3 % fewer failures (95 % interval 12.7 to 15.9 %). Most of it comes from the runs with rotation, 18.6 %. On the plain runs it is 3.7 % (0.7 to 6.6 %).
+- **Against my own networks it loses:** 2.2 % more failures than VoteNet + StreamNet (0.5 to 4.1 %). On the plain runs the loss is 10.7 %. On the runs with rotation there is no clear difference, 1.4 % fewer (-0.7 to 3.5 %).
+- **Leak tracking brings nothing here:** 0.7 % fewer failures, interval -0.4 to 1.7 %. It explains the detections better, but it almost never changes the answer. The memory runs of the same chip say the same.
+- **Without labels it loses to GNN-RNN:** 6.9 % more failures (4.9 to 9.2 %). This is version 1, without the found errors. On these runs the learned rates need the labels.
+- **The noise grows with the round number,** so the rates here change over blocks of rounds. I use one noise model for the plain runs and one per angle.
+- **Tried on validation, no gain:** found error pairs, a noise level that differs from shot to shot, longer training. The failures that remain sit in few, noisy shots.
+- **Were the shots fresh?** The leak decoder had never decoded them. My other decoders had been scored on them, and I knew those results.
+
 ### Simulation
 
 27 test sets: d = 3, 5, 7, rounds 10, 20, 50, and a leak probability per qubit and round of 0, 0.001 and 0.002. A leaked qubit comes back after 10 rounds on average. The decoder used the same assumed rates everywhere (0.001 and 10 rounds). Learning was off.
@@ -672,6 +694,7 @@ The closest work in spirit is a tensor network decoder for noise with a hidden e
 - **I compare with the decoders Google shipped.** Google's neural decoder has no published output for these shots. Google tuned the noise model of its matching decoders on a separate calibration set of 13 rounds, taken just before the experiment ([2408.13687](https://arxiv.org/abs/2408.13687), supplement). So my test shots did not help Google.
 - **Most of the gain without leakage is not new.** With leakage removal the 20 % comes from the near-optimal sum and the learned noise. Both ideas exist.
 - **On ibm_berlin leak tracking itself does not help** when the noise is learned with labels. My decoder beats the neural decoder there for other reasons, and my UML decoder is as good at d = 3.
+- **On the stability runs it is not my best decoder.** VoteNet + StreamNet makes 2 % fewer failures.
 - **Speed.** It is far from the 1 µs per round that a superconducting chip needs. For atoms and ions, where a round takes a millisecond or more, it is fast enough.
 - **Confidence.** The fast version is too sure of itself. Anyone who uses the log-odds, for example to throw away doubtful shots, needs the slow version.
 
