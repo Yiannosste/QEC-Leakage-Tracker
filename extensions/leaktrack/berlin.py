@@ -106,7 +106,7 @@ def mstep(pr,A,g,leak):
     pr.p=np.clip((S['p'][:,0]*f+5*np.minimum(np.maximum(pr.p0,1e-5),.05))/(S['p'][:,1]*f+5),1e-7,.49)
     if leak: pr.b0={T:np.clip((v[:,0]*f+1)/(v[:,1]*f+500),1e-6,.7) for T,v in S['b0'].items()}; pr.b=np.clip((S['b'][:,0]*f+1)/(S['b'][:,1]*f+1000),1e-6,.3); pr.d=np.clip((S['d'][:,0]*f+2)/(S['d'][:,1]*f+40),1e-3,.95); pr.t=np.clip((S['t'][:,:,1]*f+10)/(S['t'].sum(2)*f+20),.003,.997)
 lgt=lambda p:np.log(p/(1-p)); sig=lambda x:1/(1+np.exp(-x))
-def adam(pr,M,tr,steps,nb,lr=.05,evw=.02,dcut=2e-4,seed=1,every=50,leak=True,K=1000,thr=1,call=None,log=print,avg_from=.5,T0=0.):
+def adam(pr,M,tr,steps,nb,lr=.05,evw=.02,dcut=2e-4,seed=1,every=50,leak=True,K=1000,thr=1,call=None,log=print,avg_from=.5,T0=0.,eps=.3):
     """learning with labels: the gradient of log P(true logical bit | syndrome) + evw * log P(syndrome) over all log-odds. The second half of the steps is averaged"""
     rng=np.random.default_rng(seed); Ts=list(M); get=lambda:{'p':pr.p,**({'b':pr.b,'d':pr.d,'t':pr.t,**{('b0',T):pr.b0[T] for T in Ts}} if leak else {})}
     th={k:lgt(np.clip(v,1e-7,1-1e-7)) for k,v in get().items()}; m1={k:0*v for k,v in th.items()}; m2={k:0*v for k,v in th.items()}; av={k:0*v for k,v in th.items()}; na=0; h=[]; t0=time.time()
@@ -121,7 +121,7 @@ def adam(pr,M,tr,steps,nb,lr=.05,evw=.02,dcut=2e-4,seed=1,every=50,leak=True,K=1
             for T in Ts: g['b0',T]=A['b0'][T][:,0]-pr.b0[T]*A['b0'][T][:,1]
         s=min(1.,(steps-it)/(.3*steps))*lr
         for k in th:
-            x=g[k]/n*1e3; m1[k]=.9*m1[k]+.1*x; m2[k]=.99*m2[k]+.01*x*x; th[k]=np.clip(th[k]+s*(m1[k]/(1-.9**(it+1)))/(np.sqrt(m2[k]/(1-.99**(it+1)))+.3),-16,8)
+            x=g[k]/n*1e3; m1[k]=.9*m1[k]+.1*x; m2[k]=.99*m2[k]+.01*x*x; th[k]=np.clip(th[k]+s*(m1[k]/(1-.9**(it+1)))/(np.sqrt(m2[k]/(1-.99**(it+1)))+eps),-16,8)
             if it>=steps*avg_from: av[k]+=th[k]
         na+=it>=steps*avg_from
         if (it+1)%every==0:
