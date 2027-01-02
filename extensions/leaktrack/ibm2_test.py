@@ -6,7 +6,7 @@ def family(g): return ('stab_ignored' if 'ignored' in g else 'stab') if isstab(g
 def sha(f): return hashlib.sha256(open(f,'rb').read()).hexdigest()
 if __name__=='__main__' and sys.argv[1]=='freeze':
     d,ch,out=sys.argv[2:5]; ch=json.load(open(ch)); assert not os.path.exists(out),'already frozen'
-    json.dump(dict(what=__doc__.split('\n')[0],levels=LV,choices=ch,models={g:{v:sha(f'{d}/{g}_{v}.pkl') for v in ch[family(g)]} for g in G if family(g) in ch}),open(out,'w'),indent=1)
+    json.dump(dict(what=__doc__.split('\n')[0],levels=LV,choices=ch,models={g:{v:sha(f'{d}/{g}_{v}.pkl') for v in ch[family(g)]} for g in G if family(g) in ch and not g.startswith('bos0601_d5')}),open(out,'w'),indent=1)
 elif __name__=='__main__':
     Z=json.load(open(sys.argv[2])); d,out,g=sys.argv[3:6]; vs=sys.argv[6].split('+') if len(sys.argv)>6 else list(Z['models'][g]); os.makedirs(out,exist_ok=True); ibm2.ALLOW_TEST=True
     for v in vs:
