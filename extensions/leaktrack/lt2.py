@@ -80,11 +80,11 @@ class LT:
                     nx=nd
                     for r in range(R-1,-1,-1):
                         nx=min([nx]+[fst[x][r] for x in [p]+cs if r in fst.get(x,{})]); 
-                        if nx<nd: fst[p][r]=nx
+                        if nx<nd: fst.setdefault(p,{})[r]=nx
                     for c in cs:
-                        for r in list(fst[c]): fst[c][r]=min(fst[c][r],fst[p].get(r+1,nd))
+                        for r in list(fst.get(c,{})): fst[c][r]=min(fst[c][r],fst.get(p,{}).get(r+1,nd))
                 for q,d in byq.items():
-                    b=fst[q]; bp=fst[parent[q]] if q in parent else {}; e={r:max((d.get(r) or [0])+[b[r],b.get(r+1,0),bp.get(r+1,0)]) for r in b}
+                    b=fst[q]; bp=fst.get(parent[q],{}) if q in parent else {}; e={r:max((d.get(r) or [0])+[b[r],b.get(r+1,0),bp.get(r+1,0)]) for r in b}
                     for r in b: birth[b[r]].append((q,r)); exp[e[r]].append((q,r)); F=max(F,1+sum(1 for x in b if x>r and b[x]<=e[r]))
                 byq={}
             for q,d in byq.items():

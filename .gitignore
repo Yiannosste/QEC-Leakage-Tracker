@@ -20,3 +20,10 @@ docs/working_notes/
 extensions/leaktrack/*.so
 extensions/leaktrack/stab/*.pkl
 extensions/leaktrack/stab/val_sum.json
+
+# caches and trial models of the Sycamore runs
+extensions/leaktrack/gcache/
+extensions/leaktrack/cooc/
+extensions/leaktrack/innov/
+extensions/leaktrack/gfit/
+extensions/leaktrack/syc_circuits/

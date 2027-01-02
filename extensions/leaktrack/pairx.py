@@ -3,13 +3,14 @@ rates(tag, b, zmin): {(pattern, observable): rate per round}; loadX: the final m
 import os,sys
 CHIP=os.environ.get('CHIP','72')
 if CHIP=='wil': _a=sys.argv; sys.argv=['x']; import wilpipe,fastmodel; fastmodel.on(); sys.argv=_a   # must come first, it redirects the data and the folders
+if CHIP=='syc': _a=sys.argv; sys.argv=['x']; import sycpipe,fastmodel; fastmodel.on(); sys.argv=_a
 import vg,absent
 from absent import *
 from pairs import extend5
 import glob
 if 'PATCH' in os.environ: P=os.environ['PATCH']; vg.P=absent.P=P
 def fitof(S,b):
-    f=f'wfit/{S}_{P}_{b}_leak_free.pkl' if CHIP=='wil' else f'gfit/{S}_{P}_{b}_leak_ev.pkl'; return pickle.load(open(f if os.path.exists(f) else f.replace('_free','_stage1'),'rb'))
+    f=f'sfit/{S}_{P}_{b}_leak_free.pkl' if CHIP=='syc' else f'wfit/{S}_{P}_{b}_leak_free.pkl' if CHIP=='wil' else f'gfit/{S}_{P}_{b}_leak_ev.pkl'; return pickle.load(open(f if os.path.exists(f) else f.replace('_free','_stage1'),'rb'))
 def table(tag,b,what='real'):
     """counts C and expected counts E of every pair (i, j, lag), added up over the files. Same model in all files, so the same names"""
     C=E=names=None; sr=0
