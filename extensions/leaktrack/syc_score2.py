@@ -8,7 +8,7 @@ def one(k,S,p,b,r):
 def fails(k,S,p,b,r):
     O=syc.data(S.replace('syc_',''),p,b,r,LO,HI)[1]
     if k in ('tn','bm'): return sycpipe.pred(S,p,b,r,dict(tn='tensor_network_contraction',bm='belief_matching')[k],LO,HI).astype(bool)!=O
-    if k=='labels': return (np.clip(one('lm',S,p,b,r),-C,C)+np.clip(one('ln',S,p,b,r),-C,C)>0)!=O
+    if k=='labels': return (sum(np.clip(one(x,S,p,b,r),-C,C) for x in ('free','lm','ln'))>0)!=O
     return (one(k,S,p,b,r)>0)!=O
 res={}; KS=('labels','free','lm','ln','tn','bm')
 for g in ('d3','d5'):
