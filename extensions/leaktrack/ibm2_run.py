@@ -61,7 +61,7 @@ def lab(stage,init,leak):
     if os.path.exists(F(stage)): return
     z=load(init); ex={k:v for k,v in z['extra'].items() if max([z['p'][i] for c,i in z['ci'].items() if c[0]=='x' and c[1:4]==k] or [0])>=1e-5}; M=models(ex); pr=Par(M).load(z); tr={r:data_of(g_,r,w_) for r in RS}; nb={r:int(min(300,max(10,opt('nbl',1500)/r))) for r in RS}
     adam(pr,M,tr,opt('steps',300),nb,lr=opt('lr',.05),evw=opt('evw',.02),dcut=opt('dcl',1e-3),leak=leak,thr=thr,every=100,log=lambda *a,**k:say(stage,*a),eps=opt('eps',.3)); dump(dict(pr.state(),extra=ex,bins=BINS,leak=leak,opt=o),F(stage))
-INIT=dict(s='v1',v3='s',bs='blind',b3='bs',lab=opt('from','v3'),labblind='b3')
+INIT=dict(s='v1',v3='s',bs='blind',b3='bs',lab=opt('from','v3'),labblind=opt('from','b3'))
 for s in stages.split(','):
     if s in('v1','blind'): em(s,s=='v1')
     elif s in('v3','b3'): em(s,s=='v3',F(INIT[s]))
