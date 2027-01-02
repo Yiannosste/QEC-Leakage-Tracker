@@ -1,0 +1,3 @@
+import sys,time,numpy as np; p,b,r,n=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); sys.argv=['x']; from wilpipe import *; import fastmodel,pickle; fastmodel.on()
+CF=json.load(open('FROZEN_wil.json')); fit=pickle.load(open(f'wfit/wil_{p}_{b}_leak_free.pkl','rb')); t=time.time(); c=time.process_time(); o=decode('wil',p,b,'leak',fit,[r],25000,25000+n,CF['d5'])[r]
+z=np.load(f'wtest/wil_{p}_{b}_leak_r{r}.npz'); print(p,b,'r',r,'shots',n,'largest log odds difference %.2e'%np.abs(o[0]-z['llr'][:n]).max(),'evidence %.2e'%np.abs(o[1]-z['ev'][:n]).max(),'%.0f s, cpu %.0f s'%(time.time()-t,time.process_time()-c))

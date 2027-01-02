@@ -1,0 +1,185 @@
+{
+ "note": "Willow d=7, the version with the error groups that the decoder found itself. Written and committed before any test shot of the d=7 runs was decoded",
+ "honest": [
+  "no version of my decoder has decoded or learned from d=7 shots from 25000 on",
+  "I have seen the failure counts of Google's own decoders on all d=7 shots, because I checked the fit protocol on them (protocol.py: it reproduces the published Libra number)",
+  "learning used shots 0..19999, detection events only, no labels. The number of search passes and the beam (one level, cut 1e-4, for every shot) were chosen on validation shots 20000..24999",
+  "the online version was never tried at d=7 before this file. Its settings come from the 72-qubit chip",
+  "the long runs have fewer test shots only to save computing time"
+ ],
+ "learning": "wilpipe.py stage 1 (leak tracking, 10 and 30 round runs), then passes2.sh: pairs counted in error histories drawn from the decoder's own sum (X and Z runs pooled), all rates learned again with EM on the 10 and 30 round runs",
+ "passes": 1,
+ "validation, 5000 shots per run, 10, 30, 50 rounds, X and Z": {
+  "failures of 30000 shots": {
+   "correlated matching (Google)": 1586,
+   "Harmony (Google)": 1386,
+   "Libra (Google)": 1263,
+   "before the search": 1094,
+   "one search, two-level beam": 973,
+   "one search, cut 1e-4 on every shot": 949,
+   "two searches, two-level beam": 969,
+   "two searches, cut 1e-4 on every shot": 952
+  },
+  "choice": "one search, cut 1e-4 on every shot. The rule was: take the second search only if it fails less often",
+  "finer beam (finer.py)": "cut 1e-5 with 3000 states on the unsure shots, 10 and 30 rounds: 427 failures against 432, 17 fixed and 12 broken, so not needed"
+ },
+ "engine": "lt11.cpp",
+ "levels": [
+  [
+   0.0001,
+   1000,
+   0.0
+  ]
+ ],
+ "floor": 0.001,
+ "online_settings": {
+  "cut": 0.0001,
+  "K": 1000,
+  "la": 1,
+  "lag": 1
+ },
+ "score": "wlong.py: weighted straight line through ln(1-2p) over 10 to 250 rounds, X and Z, then the mean, as Google does. Main comparisons: Libra on the same shots, AlphaQubit as published (1.43 +- 0.03 per 1000 rounds)",
+ "runs": {
+  "d7": {
+   "chip": "wil",
+   "patch": "d7_at_q6_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit7/wil_d7_at_q6_7_X.pkl",
+    "Z": "wfit7/wil_d7_at_q6_7_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w7test",
+   "models_sha256": {
+    "X": "d30b18da61e03f9f",
+    "Z": "dd3a8812165566ce"
+   }
+  },
+  "d7_online": {
+   "chip": "wil",
+   "patch": "d7_at_q6_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit7/wil_d7_at_q6_7_X.pkl",
+    "Z": "wfit7/wil_d7_at_q6_7_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": true,
+   "out": "w7test",
+   "kinds": [
+    "online"
+   ],
+   "models_sha256": {
+    "X": "d30b18da61e03f9f",
+    "Z": "dd3a8812165566ce"
+   }
+  }
+ }
+}

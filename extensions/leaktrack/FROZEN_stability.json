@@ -1,0 +1,421 @@
+{
+ "what": "ibm_berlin stability runs of Lange et al. (Zenodo 23335425), d=3, 17 runs: T=5..100, and T=20, 100 at six rotation angles",
+ "split": "their 80/10/10 split, seed 42. Learning on train shots, every choice on validation shots, test shots scored once with this file",
+ "versions": {
+  "lab": "leak decoder, learned with the labels of the train shots",
+  "v1": "leak decoder, rates learned without labels",
+  "blind": "learned with labels, leak tracking off"
+ },
+ "main": "lab against GNN-RNN (Lange et al.), all 17 test sets together, exact McNemar test",
+ "disclosure": "The leak decoder has never decoded these test shots. Other decoders of this project were scored on them before (VoteNet, StreamNet, UniNet, matching and others), and I know their test results and the published ones of GNN-RNN.",
+ "kinds": "a",
+ "bins": [
+  5,
+  10,
+  20,
+  40,
+  70
+ ],
+ "engine": "lt11.cpp",
+ "models": [
+  {
+   "group": "base",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/base_lab.pkl",
+   "sha256": "001c1e72129ed908616bae1d3c855208fbbd7c2d9dfba70fb485cceef537fbc8"
+  },
+  {
+   "group": "0.15",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.15_lab.pkl",
+   "sha256": "1427ce814631341d8301dc1cc3b9bc15371b02690f631ea98fe3e5cd24e88661"
+  },
+  {
+   "group": "0.3",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.3_lab.pkl",
+   "sha256": "0ae4964710f70840d4a447601086ab7a8e3f822b50dfd14a487e2008baf412ee"
+  },
+  {
+   "group": "0.45",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.45_lab.pkl",
+   "sha256": "44aa9a776d04f718360ff2d7e78162ddfef59895f1d244be22ac582e55b82044"
+  },
+  {
+   "group": "0.6",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.6_lab.pkl",
+   "sha256": "29f87901e6df2bc670ff067b92e0b07e69f04485d3398133759056a958e394a0"
+  },
+  {
+   "group": "0.8",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.8_lab.pkl",
+   "sha256": "75bef9e740bb2d3ce27d7120f33995521f904af86848662871f4b82f16147281"
+  },
+  {
+   "group": "1.0",
+   "version": "lab",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a1.0_lab.pkl",
+   "sha256": "0583a92e527bb2cb1cfa8d87a79bf646a361571f730c8bd7cc9aee5e91c9fb6f"
+  },
+  {
+   "group": "base",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/base_blind.pkl",
+   "sha256": "cefe6838757521333e63f3f9f71d39bdd573a25806ef440995c540ff497e0c0b"
+  },
+  {
+   "group": "0.15",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.15_blind.pkl",
+   "sha256": "54dbe3e9396a96d56843d289c9e1d0d653db09b74b83213e2c7e3b7d7cb28704"
+  },
+  {
+   "group": "0.3",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.3_blind.pkl",
+   "sha256": "9e402f8d635db53c83e8d8fa5f18a127b3d9b8c62c5714c74f85f5ef9ed691ee"
+  },
+  {
+   "group": "0.45",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.45_blind.pkl",
+   "sha256": "7b6e877be5171370e634ce1af698b470d517decc247e54089453270c69cce14e"
+  },
+  {
+   "group": "0.6",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.6_blind.pkl",
+   "sha256": "6bfe66144f43e300c923c5aa5ece350c167eda2ffbf78590d17b0af7e4de7d6a"
+  },
+  {
+   "group": "0.8",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.8_blind.pkl",
+   "sha256": "6f215d05e4c0fc468e95a370e3ea43ff1f8232230584bf19e1fb6b5071362ca3"
+  },
+  {
+   "group": "1.0",
+   "version": "blind",
+   "leak": false,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a1.0_blind.pkl",
+   "sha256": "6e4f613a05a4f8466d58c97730259de8795418a0216a154065e00ceb832e76f7"
+  },
+  {
+   "group": "base",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/base_v1.pkl",
+   "sha256": "d86586dce7d9856d20523282936ddcaef740fde8504bd42041eb77b54158f2e6"
+  },
+  {
+   "group": "0.15",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.15_v1.pkl",
+   "sha256": "057e04aa5f408723c6e1ac244e3f754431765ab2d0611572ac90930f21fcc511"
+  },
+  {
+   "group": "0.3",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.3_v1.pkl",
+   "sha256": "84f844492cff5c1df750f2f41624d35497c3fa5001327891ff38c498b88893fe"
+  },
+  {
+   "group": "0.45",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.45_v1.pkl",
+   "sha256": "2df6c502127a43610a026711c1d8da8a807a13cd160b499bcda7b954c605393a"
+  },
+  {
+   "group": "0.6",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.6_v1.pkl",
+   "sha256": "919d694ad6be5886a69c28917421e3fe862da83a6ded2d541cdf2fd15e6a2d45"
+  },
+  {
+   "group": "0.8",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a0.8_v1.pkl",
+   "sha256": "36a90ee6e7641a55081bf6d6011e11831736eb73fa545a306d09b8a28d96c289"
+  },
+  {
+   "group": "1.0",
+   "version": "v1",
+   "leak": true,
+   "levels": [
+    [
+     0.001,
+     1000,
+     3.0
+    ],
+    [
+     0.0001,
+     1000,
+     0.0
+    ]
+   ],
+   "file": "stab/models/a1.0_v1.pkl",
+   "sha256": "e3f2ff03fb77b7b8547eab54d46abb672ebb1e299bf05f7617d45d4784d0935e"
+  }
+ ]
+}

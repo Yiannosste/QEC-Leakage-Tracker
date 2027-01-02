@@ -1,0 +1,204 @@
+{
+ "part": "fresh",
+ "settings": "FROZEN_google4.json",
+ "shots": {
+  "7": [
+   0,
+   50000
+  ],
+  "19": [
+   0,
+   50000
+  ]
+ },
+ "rounds": [
+  7,
+  19
+ ],
+ "groups": {
+  "sample_07": {
+   "n": 200000,
+   "failures": {
+    "bm_rl": 11997,
+    "ha_rl": 11386,
+    "cm_rl": 13139,
+    "ha_corr": 11932,
+    "bm_corr": 12670,
+    "cm_corr": 14763,
+    "found groups, offline": 8779,
+    "found groups, online": 8765,
+    "without found groups": 9100,
+    "earlier version": 9149,
+    "no tracking": 9126
+   },
+   "best_google": "ha_rl",
+   "eps": null,
+   "per_round": {
+    "bm_rl": [
+     3211,
+     8786
+    ],
+    "ha_rl": [
+     3056,
+     8330
+    ],
+    "cm_rl": [
+     3558,
+     9581
+    ],
+    "ha_corr": [
+     3142,
+     8790
+    ],
+    "bm_corr": [
+     3413,
+     9257
+    ],
+    "cm_corr": [
+     3984,
+     10779
+    ],
+    "found groups, offline": [
+     2383,
+     6396
+    ],
+    "found groups, online": [
+     2382,
+     6383
+    ],
+    "without found groups": [
+     2416,
+     6684
+    ],
+    "earlier version": [
+     2481,
+     6668
+    ],
+    "no tracking": [
+     2423,
+     6703
+    ]
+   },
+   "per_basis": {
+    "bm_rl": {
+     "X": 5681,
+     "Z": 6316
+    },
+    "ha_rl": {
+     "X": 5409,
+     "Z": 5977
+    },
+    "cm_rl": {
+     "X": 6198,
+     "Z": 6941
+    },
+    "ha_corr": {
+     "X": 5600,
+     "Z": 6332
+    },
+    "bm_corr": {
+     "X": 6034,
+     "Z": 6636
+    },
+    "cm_corr": {
+     "X": 6602,
+     "Z": 8161
+    },
+    "found groups, offline": {
+     "X": 4333,
+     "Z": 4446
+    },
+    "found groups, online": {
+     "X": 4323,
+     "Z": 4442
+    },
+    "without found groups": {
+     "X": 4500,
+     "Z": 4600
+    },
+    "earlier version": {
+     "X": 4497,
+     "Z": 4652
+    },
+    "no tracking": {
+     "X": 4514,
+     "Z": 4612
+    }
+   },
+   "paired": {
+    "found groups, offline vs without found groups": {
+     "ours": 8779,
+     "theirs": 9100,
+     "only_ours": 901,
+     "only_theirs": 1222,
+     "change": -0.0353,
+     "ci": [
+      -0.0448,
+      -0.0254
+     ],
+     "p": 3.4507167265894237e-12
+    },
+    "found groups, offline vs earlier version": {
+     "ours": 8779,
+     "theirs": 9149,
+     "only_ours": 1012,
+     "only_theirs": 1382,
+     "change": -0.0404,
+     "ci": [
+      -0.0506,
+      -0.0301
+     ],
+     "p": 4.143483904261684e-14
+    },
+    "found groups, offline vs no tracking": {
+     "ours": 8779,
+     "theirs": 9126,
+     "only_ours": 975,
+     "only_theirs": 1322,
+     "change": -0.038,
+     "ci": [
+      -0.0481,
+      -0.0277
+     ],
+     "p": 4.731090994843182e-13
+    },
+    "found groups, offline vs ha_rl": {
+     "ours": 8779,
+     "theirs": 11386,
+     "only_ours": 2091,
+     "only_theirs": 4698,
+     "change": -0.229,
+     "ci": [
+      -0.2416,
+      -0.2163
+     ],
+     "p": 3.210514853683303e-225
+    },
+    "found groups, online vs found groups, offline": {
+     "ours": 8765,
+     "theirs": 8779,
+     "only_ours": 65,
+     "only_theirs": 79,
+     "change": -0.0016,
+     "ci": [
+      -0.0043,
+      0.001
+     ],
+     "p": 0.27861454634422145
+    },
+    "found groups, online vs ha_rl": {
+     "ours": 8765,
+     "theirs": 11386,
+     "only_ours": 2088,
+     "only_theirs": 4709,
+     "change": -0.2302,
+     "ci": [
+      -0.2432,
+      -0.2172
+     ],
+     "p": 2.0752740369646648e-227
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "note": "third scoring on the 72-qubit chip, d=5: the final version of the decoder. Written and committed before any test shot was decoded with it",
+ "honest": "these shots (25000..49999) are not fresh. The earlier version was scored on them in the first and second test. The changes were chosen on validation shots 20000..24999 only, and nothing was changed after the freeze",
+ "new": [
+  "leaks that are born in a CZ gate together with a flip of the partner qubit (one learned rate per gate side, gates above 5e-5 per round kept)",
+  "a leaked data qubit is absent, not random: it flips each neighbour check with its own learned chance (absent.py, then a second learning pass that leaves the saddle point at 1/2, absent2.py)"
+ ],
+ "learning": "label-free EM on shots 0..19999 of the runs with 10, 20, 30 and 50 rounds, 400 random shots per run and step, over-relaxed (1.8). Same recipe for all four fits: vg.py (12 screening steps, 40 steps, all 112 gate sides start at 1e-4), trimg.py (keep gates above 5e-5), absent.py (20 steps), absent2.py (24 steps)",
+ "models_sha256": {
+  "sample_11_X": "8bc02a4885791094",
+  "sample_11_Z": "73670be1d441172c",
+  "sample_07_X": "4de8c45e5a7f1b97",
+  "sample_07_Z": "509651eaee938e78"
+ },
+ "engine": "lt9.cpp",
+ "rounds": [
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50
+ ],
+ "test_from": 25000,
+ "test_shots": 25000,
+ "levels": [
+  [
+   0.001,
+   1000,
+   3.0
+  ],
+  [
+   0.0001,
+   1000,
+   0.0
+  ]
+ ],
+ "floor": 0.001,
+ "online": "one beam for every shot, cut 0.0001, K 1000, floor 0.001, la 1, lag 1. Looks 3 rounds ahead (causalA.py)",
+ "validation": "shots 20000..24999, rounds 10, 20, 25, 30, 40, 50, failures new against earlier version: sample_11 X 3600 / 3754, Z 3559 / 3689; sample_07 (without 25) X 2455 / 2468, Z 2469 / 2471",
+ "main_comparison": "failures of the offline version on sample_11, summed over rounds and bases, against the earlier version on the same shots (exact McNemar)",
+ "second": [
+  "the same against Google's decoder with the fewest failures",
+  "sample_07, where no change is expected",
+  "online against offline"
+ ]
+}

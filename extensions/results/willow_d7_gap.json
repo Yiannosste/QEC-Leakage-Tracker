@@ -1,0 +1,78 @@
+{
+ "note": "Willow d=7, final model (version 3). Why does the chip fail more often than the learned model predicts? Shots 0..19999 (chip against shots drawn from the model), validation shots 20000..24999 for the Kalman step. No test shot is used here",
+ "chip_against_model": {
+  "X 10 rounds": {
+   "chip": 0.0122,
+   "model": 0.00945,
+   "ratio": 1.291,
+   "error": 0.15
+  },
+  "Z 10 rounds": {
+   "chip": 0.0092,
+   "model": 0.00745,
+   "ratio": 1.235,
+   "error": 0.164
+  },
+  "X 30 rounds": {
+   "chip": 0.0425,
+   "model": 0.0297,
+   "ratio": 1.431,
+   "error": 0.091
+  },
+  "Z 30 rounds": {
+   "chip": 0.0343,
+   "model": 0.02435,
+   "ratio": 1.41
+  }
+ },
+ "search_loss": {
+  "note": "shots drawn from the model without leaks, 30 rounds, X. extra failures above the best possible decoder",
+  "best_possible": 0.02816,
+  "extra": {
+   "cut 1e-2": 0.01497,
+   "cut 1e-3": 0.002605,
+   "cut 1e-4 (final setting)": 0.000581,
+   "cut 1e-5, 3000 states": 6.1e-05
+  }
+ },
+ "kalman_step": {
+  "note": "all rates moved with one Kalman filter step from the detection counts of the same run (kalman.py). failures in 5000 validation shots per run",
+  "failures": {
+   "X 10": [
+    57,
+    51
+   ],
+   "X 30": [
+    189,
+    191
+   ],
+   "X 50": [
+    267,
+    275
+   ],
+   "Z 10": [
+    41,
+    41
+   ],
+   "Z 30": [
+    145,
+    147
+   ],
+   "Z 50": [
+    250,
+    246
+   ]
+  },
+  "total_of_30000": [
+   949,
+   951
+  ]
+ },
+ "far_pairs": {
+  "note": "search for missing pairs up to 8.7 sites apart, both bases, 30 rounds. new pairs that are not in the model",
+  "new_pairs_z4": 159,
+  "rate_per_round_z4": 0.0042,
+  "wider_than_5_sites_z4": 16,
+  "errors_per_round_in_the_model": 1.66
+ }
+}

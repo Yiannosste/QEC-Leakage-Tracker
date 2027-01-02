@@ -15,3 +15,8 @@ __pycache__/
 *.log
 .DS_Store
 docs/working_notes/
+
+# compiled engines and trial models (the frozen ones are in stab/models)
+extensions/leaktrack/*.so
+extensions/leaktrack/stab/*.pkl
+extensions/leaktrack/stab/val_sum.json

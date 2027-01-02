@@ -1,0 +1,112 @@
+[
+ {
+  "patch": "memory_d3_q36",
+  "rounds": 5,
+  "test_shots": 10002,
+  "uml_test": 966,
+  "uml_val": 923,
+  "gnnrnn_test": 1001,
+  "gnnrnn_shots": 10002,
+  "gmi2_test": 995,
+  "mwpm_test": 1298
+ },
+ {
+  "patch": "memory_d3_q36",
+  "rounds": 10,
+  "test_shots": 10001,
+  "uml_test": 1566,
+  "uml_val": 1581,
+  "gnnrnn_test": 1654,
+  "gnnrnn_shots": 10001,
+  "gmi2_test": 1609,
+  "mwpm_test": 2508
+ },
+ {
+  "patch": "memory_d3_q36",
+  "rounds": 20,
+  "test_shots": 10000,
+  "uml_test": 2199,
+  "uml_val": 2171,
+  "gnnrnn_test": 2319,
+  "gnnrnn_shots": 10000,
+  "gmi2_test": 2354,
+  "mwpm_test": 3214
+ },
+ {
+  "patch": "memory_d3_q36",
+  "rounds": 30,
+  "test_shots": 10000,
+  "uml_test": 2713,
+  "uml_val": 2662,
+  "gnnrnn_test": 2797,
+  "gnnrnn_shots": 10000,
+  "gmi2_test": 3000,
+  "mwpm_test": 4313
+ },
+ {
+  "patch": "memory_d3_q36",
+  "rounds": 50,
+  "test_shots": 10000,
+  "uml_test": 3547,
+  "uml_val": 3530,
+  "gnnrnn_test": 3616,
+  "gnnrnn_shots": 10000,
+  "gmi2_test": 3860,
+  "mwpm_test": 4319
+ },
+ {
+  "patch": "memory_d3_q85",
+  "rounds": 5,
+  "test_shots": 10002,
+  "uml_test": 647,
+  "uml_val": 672,
+  "gnnrnn_test": 704,
+  "gnnrnn_shots": 10002,
+  "gmi2_test": 662,
+  "mwpm_test": 1098
+ },
+ {
+  "patch": "memory_d3_q85",
+  "rounds": 10,
+  "test_shots": 10002,
+  "uml_test": 1128,
+  "uml_val": 1196,
+  "gnnrnn_test": 1208,
+  "gnnrnn_shots": 10002,
+  "gmi2_test": 1165,
+  "mwpm_test": 2107
+ },
+ {
+  "patch": "memory_d3_q85",
+  "rounds": 20,
+  "test_shots": 10002,
+  "uml_test": 1966,
+  "uml_val": 1916,
+  "gnnrnn_test": 2064,
+  "gnnrnn_shots": 10002,
+  "gmi2_test": 2072,
+  "mwpm_test": 3270
+ },
+ {
+  "patch": "memory_d3_q85",
+  "rounds": 30,
+  "test_shots": 10002,
+  "uml_test": 2559,
+  "uml_val": 2547,
+  "gnnrnn_test": 2718,
+  "gnnrnn_shots": 10002,
+  "gmi2_test": 2794,
+  "mwpm_test": 3994
+ },
+ {
+  "patch": "memory_d3_q85",
+  "rounds": 50,
+  "test_shots": 10000,
+  "uml_test": 3505,
+  "uml_val": 3443,
+  "gnnrnn_test": 3595,
+  "gnnrnn_shots": 10000,
+  "gmi2_test": 3889,
+  "mwpm_test": 4580
+ }
+]

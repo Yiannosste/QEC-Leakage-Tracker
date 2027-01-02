@@ -1,0 +1,50 @@
+{
+ "(4,6) with (4,8)": {
+  "X": {
+   "mean": 0.01169473055260058,
+   "depth": 0.9502931486800266,
+   "depth_error": 0.011040481375058468,
+   "period": 3.1016609752475333,
+   "period_error": 0.001438544324689302,
+   "phase": -1.6886982678878315,
+   "phase_error": 0.01992496654973803,
+   "chi2": 2.3005742132164406,
+   "same value in runs of different length, spread / counting noise": 0.9718559700487521
+  },
+  "Z": {
+   "mean": 0.011907691280817534,
+   "depth": 0.9325497034631981,
+   "depth_error": 0.008817903759887067,
+   "period": 3.1021524837944807,
+   "period_error": 0.0011916872328064981,
+   "phase": -1.874696759801191,
+   "phase_error": 0.016570119731512487,
+   "chi2": 1.5285965377580562,
+   "same value in runs of different length, spread / counting noise": 0.9756904334228846
+  }
+ },
+ "(5,7) with (5,9)": {
+  "X": {
+   "mean": 0.0105737018875129,
+   "depth": 0.8920462714457501,
+   "depth_error": 0.012109388423413308,
+   "period": 16.02526431873879,
+   "period_error": 0.05295023029489299,
+   "phase": 2.67945819208866,
+   "phase_error": 0.02810188954226314,
+   "chi2": 3.280146716724841,
+   "same value in runs of different length, spread / counting noise": 1.0130900457427254
+  },
+  "Z": {
+   "mean": 0.010503157410512698,
+   "depth": 0.9101218927183894,
+   "depth_error": 0.010577224103043749,
+   "period": 16.041654730457367,
+   "period_error": 0.04705416430745837,
+   "phase": 2.30883875542143,
+   "phase_error": 0.02504545755698187,
+   "chi2": 2.7130479723738308,
+   "same value in runs of different length, spread / counting noise": 1.0286292408596514
+  }
+ }
+}

@@ -1,0 +1,1395 @@
+{
+ "note": "Willow d=3, all nine patches, the version with the error groups that the decoder found itself. Written and committed before any test shot was decoded",
+ "honest": [
+  "no version of my decoder has decoded or learned from any shot from 25000 on at d=3",
+  "I have seen the failure counts of Google's own decoders on all of these runs, because I checked the fit protocol on them (protocol.py)",
+  "learning used shots 0..19999, detection events only, no labels. One search pass, as at d=5 and d=7, looked at on validation shots 20000..24999",
+  "an earlier look at patch q6_7 on validation shots had shown only 3 % fewer failures than Libra without labels, so without labels I expect to stay behind AlphaQubit",
+  "the settings of the stage with labels were chosen on patch q6_7 only, on its validation shots. The other eight patches got them unchanged"
+ ],
+ "two models per patch": "without labels (main result against Libra) and with labels of the learning shots 0..19999 (main result against AlphaQubit, which also learns from labels). Both are scored once and both are reported",
+ "learning with labels": "lab3.py: starts from the model without labels, twins with share .05 (found pairs .3), 160 steps, 200 shots per step and run, lr .05, weight of the syndrome evidence .02, runs with 10, 30 and 50 rounds",
+ "learning": "wilpipe.py free (leak tracking, 10 and 30 round runs), then w3pass.sh: pairs counted in error histories drawn from the decoder's own sum (runs with 30 and 50 rounds, X and Z pooled), all rates learned again with EM on the 10 and 30 round runs",
+ "validation, 5000 shots per run, 10, 30, 50 rounds, X and Z": {
+  "q10_7 X": {
+   "libra": 2222,
+   "harmony": 2224,
+   "without_labels": 2149,
+   "with_labels": 2024
+  },
+  "q10_7 Z": {
+   "libra": 2002,
+   "harmony": 2030,
+   "without_labels": 1963,
+   "with_labels": 1847
+  },
+  "q2_7 X": {
+   "libra": 2115,
+   "harmony": 2193,
+   "without_labels": 2075,
+   "with_labels": 1949
+  },
+  "q2_7 Z": {
+   "libra": 1911,
+   "harmony": 1937,
+   "without_labels": 1939,
+   "with_labels": 1807
+  },
+  "q4_5 X": {
+   "libra": 2248,
+   "harmony": 2296,
+   "without_labels": 2249,
+   "with_labels": 2097
+  },
+  "q4_5 Z": {
+   "libra": 2035,
+   "harmony": 2092,
+   "without_labels": 1956,
+   "with_labels": 1833
+  },
+  "q4_9 X": {
+   "libra": 2488,
+   "harmony": 2516,
+   "without_labels": 2539,
+   "with_labels": 2394
+  },
+  "q4_9 Z": {
+   "libra": 2170,
+   "harmony": 2226,
+   "without_labels": 2050,
+   "with_labels": 2031
+  },
+  "q6_11 X": {
+   "libra": 2402,
+   "harmony": 2428,
+   "without_labels": 2378,
+   "with_labels": 2196
+  },
+  "q6_11 Z": {
+   "libra": 2559,
+   "harmony": 2616,
+   "without_labels": 2448,
+   "with_labels": 2373
+  },
+  "q6_3 X": {
+   "libra": 2151,
+   "harmony": 2125,
+   "without_labels": 2052,
+   "with_labels": 1944
+  },
+  "q6_3 Z": {
+   "libra": 2130,
+   "harmony": 2173,
+   "without_labels": 1946,
+   "with_labels": 1861
+  },
+  "q6_7 X": {
+   "libra": 3426,
+   "harmony": 3471,
+   "without_labels": 3324,
+   "with_labels": 3209
+  },
+  "q6_7 Z": {
+   "libra": 2673,
+   "harmony": 2720,
+   "without_labels": 2576,
+   "with_labels": 2528
+  },
+  "q8_5 X": {
+   "libra": 2572,
+   "harmony": 2628,
+   "without_labels": 2508,
+   "with_labels": 2288
+  },
+  "q8_5 Z": {
+   "libra": 2608,
+   "harmony": 2675,
+   "without_labels": 2382,
+   "with_labels": 2261
+  },
+  "q8_9 X": {
+   "libra": 3449,
+   "harmony": 3521,
+   "without_labels": 3503,
+   "with_labels": 3262
+  },
+  "q8_9 Z": {
+   "libra": 2963,
+   "harmony": 2973,
+   "without_labels": 2708,
+   "with_labels": 2668
+  },
+  "sum": {
+   "libra": 44124,
+   "harmony": 44844,
+   "without_labels": 42745,
+   "with_labels": 40572
+  },
+  "shots": 270000
+ },
+ "engine": "lt11.cpp",
+ "levels": [
+  [
+   0.001,
+   1000,
+   3.0
+  ],
+  [
+   0.0001,
+   1000,
+   0.0
+  ]
+ ],
+ "floor": 0.001,
+ "online_settings": {
+  "cut": 0.0001,
+  "K": 1000,
+  "la": 1,
+  "lag": 1
+ },
+ "score": "wlong.py: weighted straight line through ln(1-2p) over 10 to 250 rounds, per patch and basis, then the mean, as Google does. Main comparisons: Libra on the same shots, AlphaQubit as published (6.50 +- 0.06 per 1000 rounds)",
+ "runs": {
+  "q10_7": {
+   "chip": "wil",
+   "patch": "d3_at_q10_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q10_7_X.pkl",
+    "Z": "wfit3/wil_d3_at_q10_7_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "6e2d2faf4a696ff0",
+    "Z": "4b796d75cbc3595b"
+   }
+  },
+  "q2_7": {
+   "chip": "wil",
+   "patch": "d3_at_q2_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q2_7_X.pkl",
+    "Z": "wfit3/wil_d3_at_q2_7_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "78fe514393eeff08",
+    "Z": "658eacb70ff4ecbe"
+   }
+  },
+  "q4_5": {
+   "chip": "wil",
+   "patch": "d3_at_q4_5",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q4_5_X.pkl",
+    "Z": "wfit3/wil_d3_at_q4_5_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "70026ae60d5b10ba",
+    "Z": "7c264d11b299056e"
+   }
+  },
+  "q4_9": {
+   "chip": "wil",
+   "patch": "d3_at_q4_9",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q4_9_X.pkl",
+    "Z": "wfit3/wil_d3_at_q4_9_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "00da7324ea602bf5",
+    "Z": "329b11a8b1966875"
+   }
+  },
+  "q6_11": {
+   "chip": "wil",
+   "patch": "d3_at_q6_11",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q6_11_X.pkl",
+    "Z": "wfit3/wil_d3_at_q6_11_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "a7b2174896ff3c36",
+    "Z": "989b5b05dc98a425"
+   }
+  },
+  "q6_3": {
+   "chip": "wil",
+   "patch": "d3_at_q6_3",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q6_3_X.pkl",
+    "Z": "wfit3/wil_d3_at_q6_3_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "43b5d8fc9488b345",
+    "Z": "53f9a6543563e737"
+   }
+  },
+  "q6_7": {
+   "chip": "wil",
+   "patch": "d3_at_q6_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q6_7_X.pkl",
+    "Z": "wfit3/wil_d3_at_q6_7_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "54833f2c47bf27a9",
+    "Z": "e55625feb15fe405"
+   }
+  },
+  "q8_5": {
+   "chip": "wil",
+   "patch": "d3_at_q8_5",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q8_5_X.pkl",
+    "Z": "wfit3/wil_d3_at_q8_5_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "d87d7870325e8cb5",
+    "Z": "1f04b0069935f17c"
+   }
+  },
+  "q8_9": {
+   "chip": "wil",
+   "patch": "d3_at_q8_9",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q8_9_X.pkl",
+    "Z": "wfit3/wil_d3_at_q8_9_Z.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test",
+   "models_sha256": {
+    "X": "776729a002b69730",
+    "Z": "1e5a187a27aec815"
+   }
+  },
+  "q10_7_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q10_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q10_7_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q10_7_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "5903ab17e653c3d2",
+    "Z": "907abb97a0f337e0"
+   }
+  },
+  "q2_7_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q2_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q2_7_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q2_7_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "bf5807b42f707e97",
+    "Z": "72b0b6a1983db44b"
+   }
+  },
+  "q4_5_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q4_5",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q4_5_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q4_5_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "d85bdd2e16a5f833",
+    "Z": "028c44d38f65b6e5"
+   }
+  },
+  "q4_9_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q4_9",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q4_9_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q4_9_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "80406408b938e9f7",
+    "Z": "38ddd7c2746b7959"
+   }
+  },
+  "q6_11_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q6_11",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q6_11_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q6_11_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "33b3398363db4f17",
+    "Z": "eccac03a656fb5c9"
+   }
+  },
+  "q6_3_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q6_3",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q6_3_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q6_3_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "91cae4698b2b9378",
+    "Z": "2f9dd7e9d6d66cdf"
+   }
+  },
+  "q6_7_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q6_7",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q6_7_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q6_7_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "33dd6b5a77f99de6",
+    "Z": "24beb624ee8ef34b"
+   }
+  },
+  "q8_5_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q8_5",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q8_5_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q8_5_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "3825b78040af0ef4",
+    "Z": "f0387e6ad600ef37"
+   }
+  },
+  "q8_9_labels": {
+   "chip": "wil",
+   "patch": "d3_at_q8_9",
+   "sample": "wil",
+   "models": {
+    "X": "wfit3/wil_d3_at_q8_9_X_labels.pkl",
+    "Z": "wfit3/wil_d3_at_q8_9_Z_labels.pkl"
+   },
+   "shots": {
+    "10": [
+     25000,
+     35000
+    ],
+    "30": [
+     25000,
+     35000
+    ],
+    "50": [
+     25000,
+     35000
+    ],
+    "70": [
+     25000,
+     35000
+    ],
+    "90": [
+     25000,
+     35000
+    ],
+    "110": [
+     25000,
+     35000
+    ],
+    "130": [
+     25000,
+     30000
+    ],
+    "150": [
+     25000,
+     30000
+    ],
+    "170": [
+     25000,
+     30000
+    ],
+    "190": [
+     25000,
+     30000
+    ],
+    "210": [
+     25000,
+     30000
+    ],
+    "230": [
+     25000,
+     30000
+    ],
+    "250": [
+     25000,
+     30000
+    ]
+   },
+   "online": false,
+   "out": "w3test_labels",
+   "models_sha256": {
+    "X": "ac07342a3985b7da",
+    "Z": "80b92654d83e131d"
+   }
+  }
+ }
+}
